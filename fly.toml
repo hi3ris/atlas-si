@@ -10,8 +10,8 @@ primary_region = "cdg"
 [env]
   PORT = "8080"
   NODE_ENV = "production"
-  # Chacun peut demander un compte ; un administrateur le valide avant la première connexion.
-  ATLAS_INSCRIPTION = "ouverte"
+  # Chacun crée son compte ; il s’ouvre dès l’adresse confirmée par courriel (sans courriels : validation par un administrateur).
+  ATLAS_INSCRIPTION = "libre"
 
 [http_service]
   internal_port = 8080

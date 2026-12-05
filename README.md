@@ -63,7 +63,7 @@ Un classeur d'exemple fictif est dans `tests/fixtures/matrice-exemple.xlsx`.
 
 Le dossier `serveur/` contient l'API (Node.js, Hono, PostgreSQL). Quand la page est servie par ce serveur, l'interface l'utilise : écran de connexion, liste des projets, import enregistré dans le projet, bouton « Partager » (membres et liens publics), « Historique » des versions. Ouverte comme simple fichier ou sur un hébergement statique, la page fonctionne comme avant, en local.
 
-- **Comptes** : le premier compte créé devient administrateur. Ensuite, seuls les administrateurs créent des comptes, sauf si `ATLAS_INSCRIPTION=ouverte`. Un administrateur gère les comptes mais ne voit pas les projets dont il n'est pas membre.
+- **Comptes** : le premier compte créé devient administrateur. Ensuite, seuls les administrateurs créent des comptes, sauf si `ATLAS_INSCRIPTION` vaut `ouverte` (un administrateur valide chaque demande) ou `libre` (l'adresse confirmée par courriel suffit). Un administrateur gère les comptes mais ne voit pas les projets dont il n'est pas membre.
 - **Double authentification obligatoire** : à la première connexion, chaque personne lie une application d'authentification (code QR, codes à 6 chiffres) et reçoit dix codes de secours. Le mot de passe seul ne donne accès à rien.
 - **Comptes** : créés par un administrateur, ou demandés par la personne (inscription ouverte) : adresse confirmée par courriel, puis validation par un administrateur. Mot de passe oublié par lien à usage unique. Les courriels partent par SMTP (compte Google avec mot de passe d'application, ou autre) ; voir la [mise en ligne](docs/mise-en-ligne.md).
 - **Assistant** : une conversation, dans le site, qui agit avec les outils d'Atlas (créer un projet, composer un diagramme, retoucher). Réglé par un administrateur ; fonctionne avec Anthropic (SDK officiel), OpenAI, xAI et tout service compatible OpenAI. Mêmes bornes qu'un agent ; voir la [mise en ligne](docs/mise-en-ligne.md).
@@ -113,7 +113,7 @@ La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies 
 | `DATABASE_URL` | adresse de la base PostgreSQL (obligatoire) |
 | `PORT` | port d'écoute (8080 par défaut) |
 | `ATLAS_ORIGINE` | adresse publique du site, pour les liens de partage et le contrôle des requêtes |
-| `ATLAS_INSCRIPTION` | `fermee` (défaut) ou `ouverte` |
+| `ATLAS_INSCRIPTION` | `fermee` (défaut), `ouverte` ou `libre` |
 | `ATLAS_COOKIE_SECURE` | `1` en HTTPS (défaut en production) |
 
 ## Organisation

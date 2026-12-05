@@ -12,7 +12,7 @@ Ce guide est aussi dans le site : menu du compte, « Aide ».
 2. À la première connexion, configurez la double authentification : scannez le code avec une application d'authentification, puis saisissez le code à six chiffres.
 3. Notez vos dix codes de secours. Chacun sert une fois, si vous n'avez plus votre téléphone.
 
-Un administrateur peut créer votre compte. Si l'instance le permet, vous pouvez aussi le demander vous-même : « Créer un compte » sur l'écran de connexion. Vous confirmez votre adresse par le lien reçu par courriel, puis un administrateur valide le compte. Tant que ce n'est pas fait, la connexion est refusée.
+Un administrateur peut créer votre compte. Si l'instance le permet, vous pouvez aussi le demander vous-même : « Créer un compte » sur l'écran de connexion. Vous confirmez votre adresse par le lien reçu par courriel. Selon l'instance, le compte s'ouvre alors aussitôt, ou un administrateur le valide d'abord. Tant que ce n'est pas fait, la connexion est refusée.
 
 **Mot de passe oublié** : « Mot de passe oublié ? » sur l'écran de connexion. Vous recevez un lien, valable une heure, pour en choisir un nouveau. Votre double authentification reste demandée.
 

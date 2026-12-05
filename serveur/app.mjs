@@ -210,14 +210,16 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     return m.role;
   }
 
+  const inscriptionLibre = () => config.inscription === 'libre' && courriel.actif;
   app.get('/api/etat', async c => {
     const [{ n }] = await sql`select count(*)::int as n from utilisateurs`;
-    return c.json({ initialise: n > 0, inscription: n === 0 ? 'ouverte' : config.inscription, version: VERSION, courriel: courriel.actif });
+    return c.json({ initialise: n > 0, inscription: n === 0 ? 'ouverte' : config.inscription === 'libre' && !courriel.actif ? 'ouverte' : config.inscription, version: VERSION, courriel: courriel.actif });
   });
 
   // Création de compte. Le premier compte devient administrateur. Ensuite : réservée aux administrateurs, ou libre si l'inscription est ouverte.
   // Un compte créé par la personne elle-même n'ouvre rien tout de suite : elle confirme son adresse (si les courriels sont configurés),
-  // puis un administrateur valide le compte.
+  // puis un administrateur valide le compte. Inscription « libre » : l'adresse confirmée suffit.
+  // Sans courriels, « libre » se comporte comme « ouverte » : personne n'entre sans adresse vérifiée ou sans administrateur.
   app.post('/api/comptes', async c => {
     const b = await corps(c);
     const email = texte(b.email, 'email', { max: 320 }).toLowerCase(), nom = texte(b.nom, 'nom', { max: 80 });
@@ -233,7 +235,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
       await tx`lock table utilisateurs in share row exclusive mode`;
       const [{ n }] = await tx`select count(*)::int as n from utilisateurs`;
       const premier = n === 0;
-      if (!premier && config.inscription !== 'ouverte' && !(moi && moi.admin)) refus(403, 'Les inscriptions sont fermées : demandez un compte à un administrateur.');
+      if (!premier && config.inscription === 'fermee' && !(moi && moi.admin)) refus(403, 'Les inscriptions sont fermées : demandez un compte à un administrateur.');
       const [existe] = await tx`select 1 from utilisateurs where email = ${email}`;
       if (existe) refus(409, 'Un compte existe déjà avec cette adresse.');
       const libre = !premier && !(moi && moi.admin);
@@ -243,20 +245,26 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     });
     const { premier, libre, jeton } = cree; delete cree.premier; delete cree.libre; delete cree.jeton;
     if (libre) {
-      if (jeton) poster(cree.email, 'Atlas : confirmez votre adresse', [`Bonjour ${cree.nom},`, '', 'Pour confirmer votre adresse et demander l’ouverture de votre compte Atlas, ouvrez ce lien (valable 48 heures) :', site(c) + '/?confirmer=' + jeton, '', 'Un administrateur validera ensuite votre compte. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.']);
+      if (jeton) poster(cree.email, 'Atlas : confirmez votre adresse', [`Bonjour ${cree.nom},`, '', inscriptionLibre() ? 'Pour confirmer votre adresse et ouvrir votre compte Atlas, ouvrez ce lien (valable 48 heures) :' : 'Pour confirmer votre adresse et demander l’ouverture de votre compte Atlas, ouvrez ce lien (valable 48 heures) :', site(c) + '/?confirmer=' + jeton, '', inscriptionLibre() ? 'Vous pourrez ensuite vous connecter. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.' : 'Un administrateur validera ensuite votre compte. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.']);
       else await prevenirAdmins(cree.nom, cree.email, c);
       return c.json({ attente: jeton ? 'confirmation' : 'validation' }, 201);
     }
     if (premier) await ouvrirSession(c, cree.id);
     return c.json({ utilisateur: cree, a2f: premier ? 'configurer' : undefined }, 201);
   });
-  // Confirmation de l'adresse : le lien reçu par courriel. Le compte attend ensuite la validation d'un administrateur.
+  // Confirmation de l'adresse : le lien reçu par courriel. Le compte attend ensuite la validation d'un administrateur,
+  // sauf en inscription libre : il s'ouvre aussitôt.
   app.post('/api/comptes/confirmer', async c => {
     const b = await corps(c);
     const [u] = await sql`update utilisateurs u set email_verifie_le = coalesce(u.email_verifie_le, now()) from jetons_courriel j
       where j.jeton_hash = ${empreinte(String(b.jeton || ''))} and j.usage = 'confirmation' and j.utilise_le is null and j.expire_le > now() and u.id = j.utilisateur_id returning u.id, u.nom, u.email, (u.valide_le is not null) as valide`;
     if (!u) refus(400, 'Ce lien n’est plus valable : il a déjà servi ou il a expiré.');
     await sql`update jetons_courriel set utilise_le = now() where utilisateur_id = ${u.id} and usage = 'confirmation'`;
+    if (!u.valide && inscriptionLibre()) {
+      await sql`update utilisateurs set valide_le = now() where id = ${u.id} and valide_le is null`;
+      await journal(sql, u.id, null, 'compte.valide', { email: u.email, auto: true });
+      return c.json({ attente: null });
+    }
     if (!u.valide) await prevenirAdmins(u.nom, u.email, c);
     return c.json({ attente: u.valide ? null : 'validation' });
   });
