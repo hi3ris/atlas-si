@@ -1720,3 +1720,20 @@ test('fichiers du site : cache et réponse 304', async () => {
   if (police) { const f = await site.request('/fonts/' + police); assert.equal(f.status, 200); assert.match(f.headers.get('cache-control'), /max-age=604800/); await f.arrayBuffer(); }
   assert.equal((await site.request('/lib/absent.js')).status, 404);
 });
+
+test('page d’accueil : aperçu des liens avec une image absolue', async () => {
+  const { origineDe, rendreAccueil } = await import('../statique.mjs');
+  const fs = await import('node:fs');
+  const html = fs.readFileSync('index.html', 'utf8');
+  const image = /<meta property="og:image" content="([^"]+)"/.exec(html);
+  assert.ok(image, 'index.html porte og:image');
+  assert.ok(fs.existsSync(image[1]), 'l’image d’aperçu existe');
+  for (const p of ['og:title', 'og:description', 'twitter:card']) assert.match(html, new RegExp(p));
+  assert.equal(origineDe({ origine: 'https://atlas.exemple.tg' }, 'autre.tg'), 'https://atlas.exemple.tg');
+  assert.equal(origineDe({}, 'atlas.exemple.tg'), 'https://atlas.exemple.tg');
+  assert.equal(origineDe({}, 'x"><script>'), '', 'un en-tête Host étrange est ignoré');
+  const rendu = rendreAccueil(html, 'https://atlas.exemple.tg');
+  assert.match(rendu, /content="https:\/\/atlas\.exemple\.tg\/assets\/atlas-apercu\.png"/);
+  assert.match(rendu, /<meta property="og:url" content="https:\/\/atlas\.exemple\.tg\/">/);
+  assert.equal(rendreAccueil(html, ''), html);
+});

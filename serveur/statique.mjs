@@ -4,6 +4,19 @@
 export const DUREES = { '/fonts/': 'public, max-age=604800', '/assets/': 'public, max-age=604800' };
 export const REVALIDER = 'no-cache';
 
+// Aperçu des liens : LinkedIn et les messageries veulent une adresse d'image absolue.
+// L'origine vient de la configuration (ATLAS_ORIGINE), sinon de l'en-tête Host, s'il a la forme d'un nom d'hôte.
+const HOTE = /^[a-z0-9.-]{1,253}(:\d{1,5})?$/i;
+export function origineDe(config, hote) {
+  if (config && config.origine) return config.origine;
+  return HOTE.test(String(hote || '')) ? 'https://' + hote : '';
+}
+export function rendreAccueil(html, origine) {
+  if (!origine) return html;
+  return html.replace(/(<meta property="og:image" content=")([^"]+)(")/, (_, a, image, b) => a + origine + '/' + image.replace(/^\/+/, '') + b)
+    .replace('<meta property="og:type"', '<meta property="og:url" content="' + origine + '/">\n<meta property="og:type"');
+}
+
 export function cacheStatique() {
   return async (c, next) => {
     await next();
