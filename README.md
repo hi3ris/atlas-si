@@ -4,7 +4,7 @@
 
 Éditeur de schémas d'architecture, de flux réseau et de timelines, dans le navigateur.
 
-<p><img src="docs/images/atlas-demo.gif" alt="Démonstration d'Atlas sur un projet fictif : vue des flux, fiche d'un composant, simulation d'une commande pas à pas, architecture logique, baie physique, matrice des flux, synthèse et chemins d'attaque depuis le serveur web." width="960"></p>
+<p><img src="docs/images/atlas-demo.gif" alt="Démonstration d'Atlas sur un projet fictif : vue des flux, fiche d'un composant, simulation d'une commande pas à pas, architecture logique, matrice, synthèse, puis les icônes 3D et les chemins d'attaque, le thème sombre avec la baie physique, et l'interface en anglais." width="960"></p>
 
 > **État : utilisable.** Atlas importe, affiche, simule, se modifie à l'écran, enregistre des versions sur un serveur, se partage et s'exporte. L'édition simultanée fusionnée n'est pas faite : deux personnes ne fusionnent pas leurs modifications.
 
