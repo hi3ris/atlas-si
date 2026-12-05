@@ -84,7 +84,11 @@ Chaque fichier devient un diagramme du projet nommé. Relancer la commande ne cr
 
 ## 6. Inscriptions et courriels
 
-`ATLAS_INSCRIPTION` vaut `ouverte` ou `fermee` (dans `fly.toml`). Ouverte : chacun peut demander un compte, et un administrateur le valide avant la première connexion.
+`ATLAS_INSCRIPTION` se règle dans `fly.toml` :
+
+- `fermee` : seuls les administrateurs créent des comptes ;
+- `ouverte` : chacun peut demander un compte, et un administrateur le valide avant la première connexion ;
+- `libre` : chacun crée son compte. Il s'ouvre dès que la personne a confirmé son adresse par courriel, sans administrateur. Il faut donc que les courriels soient configurés : sans eux, `libre` se comporte comme `ouverte`.
 
 Pour confirmer les adresses et permettre « Mot de passe oublié », Atlas envoie des courriels par SMTP. Avec un compte Google :
 
@@ -102,7 +106,7 @@ Les liens envoyés partent de `ATLAS_ORIGINE` : vérifiez qu'elle porte bien vot
 | `ATLAS_SMTP_UTILISATEUR` | Compte d'envoi | aucun |
 | `ATLAS_SMTP_MOT_DE_PASSE` | Mot de passe d'application (secret) | aucun |
 | `ATLAS_SMTP_EXPEDITEUR` | Adresse d'expédition | le compte d'envoi |
-| `ATLAS_SMTP_HOTE`, `ATLAS_SMTP_PORT` | Serveur SMTP, TLS dès la connexion | `smtp.gmail.com`, `465` |
+| `ATLAS_SMTP_HOTE`, `ATLAS_SMTP_PORT` | Serveur SMTP, TLS dès la connexion (le port 587 avec STARTTLS n'est pas pris en charge) | `smtp.gmail.com`, `465` |
 
 Sans ces secrets, rien n'est envoyé : l'adresse n'est pas confirmée (la validation par un administrateur reste exigée) et « Mot de passe oublié » n'apparaît pas.
 

@@ -1596,6 +1596,39 @@ test('inscription libre : adresse confirmée par courriel, puis validation par u
   } finally { app = principale; }
 });
 
+test('inscription libre sans administrateur : l’adresse confirmée ouvre le compte', async () => {
+  const boite = [], principale = app, tic = () => new Promise(f => setTimeout(f, 20));
+  app = creerApp({ sql, config: { ...lireConfig({ ATLAS_INSCRIPTION: 'libre' }), origine: 'https://atlas.test' }, courriel: { actif: true, envoyer: async m => { boite.push(m); } } });
+  try {
+    const kim = client();
+    assert.equal((await kim('GET', '/api/etat')).corps.inscription, 'libre');
+    assert.deepEqual((await kim('POST', '/api/comptes', { email: 'kim@exemple.tg', nom: 'Kim', motDePasse: MDP })).corps, { attente: 'confirmation' });
+    await tic(); assert.equal(boite.length, 1); assert.match(boite[0].texte, /Vous pourrez ensuite vous connecter/);
+    // Pas de connexion tant que l'adresse n'est pas confirmée
+    assert.deepEqual((await kim('POST', '/api/session', { email: 'kim@exemple.tg', motDePasse: MDP })).corps.details, { attente: 'confirmation' });
+    const jeton = /\?confirmer=([A-Za-z0-9_-]+)/.exec(boite[0].texte)[1];
+    boite.length = 0;
+    assert.deepEqual((await kim('POST', '/api/comptes/confirmer', { jeton })).corps, { attente: null });
+    await tic(); assert.equal(boite.filter(m => /attend votre validation/.test(m.sujet)).length, 0, 'aucun administrateur n’est sollicité');
+    assert.equal((await kim('POST', '/api/session', { email: 'kim@exemple.tg', motDePasse: MDP })).corps.a2f, 'configurer', 'le compte est ouvert');
+    const [j] = await sql`select details from journal where action = 'compte.valide' and details->>'email' = 'kim@exemple.tg'`;
+    assert.equal(j.details.auto, true, 'l’ouverture est journalisée');
+    const x = (await alice('GET', '/api/comptes')).corps.comptes.find(y => y.email === 'kim@exemple.tg');
+    assert.equal(x.en_attente, false);
+    assert.equal((await alice('DELETE', `/api/comptes/${x.id}`)).statut, 204);
+  } finally { app = principale; }
+  // Sans courriels, « libre » n'ouvre rien seul : la validation d'un administrateur reste exigée.
+  app = creerApp({ sql, config: { ...lireConfig({ ATLAS_INSCRIPTION: 'libre' }), origine: 'https://atlas.test' } });
+  try {
+    const lou = client();
+    assert.equal((await lou('GET', '/api/etat')).corps.inscription, 'ouverte');
+    assert.deepEqual((await lou('POST', '/api/comptes', { email: 'lou@exemple.tg', nom: 'Lou', motDePasse: MDP })).corps, { attente: 'validation' });
+    assert.deepEqual((await lou('POST', '/api/session', { email: 'lou@exemple.tg', motDePasse: MDP })).corps.details, { attente: 'validation' });
+    const x = (await alice('GET', '/api/comptes')).corps.comptes.find(y => y.email === 'lou@exemple.tg');
+    assert.equal((await alice('DELETE', `/api/comptes/${x.id}`)).statut, 204);
+  } finally { app = principale; }
+});
+
 test('courriel : échange SMTP complet, en-têtes encodés, mot de passe jamais dans une erreur', async () => {
   const net = await import('node:net');
   const { creerCourriel, composer } = await import('../courriel.mjs');

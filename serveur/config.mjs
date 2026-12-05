@@ -5,7 +5,8 @@ export function lireConfig(env = process.env) {
     baseDeDonnees: env.DATABASE_URL || '',
     port: Number(env.PORT) || 8080,
     // 'fermee' : après le premier compte (administrateur), seuls les administrateurs créent des comptes. 'ouverte' : chacun peut s'inscrire.
-    inscription: env.ATLAS_INSCRIPTION === 'ouverte' ? 'ouverte' : 'fermee',
+    // fermee : comptes créés par un administrateur. ouverte : demande validée par un administrateur. libre : ouvert dès l'adresse confirmée.
+    inscription: ['ouverte', 'libre'].includes(env.ATLAS_INSCRIPTION) ? env.ATLAS_INSCRIPTION : 'fermee',
     cookieSecure: env.ATLAS_COOKIE_SECURE ? env.ATLAS_COOKIE_SECURE !== '0' : prod,
     // Origine publique du site (https://atlas.example.org) : sert au contrôle des requêtes et aux liens de partage.
     origine: (env.ATLAS_ORIGINE || '').replace(/\/$/, ''),
