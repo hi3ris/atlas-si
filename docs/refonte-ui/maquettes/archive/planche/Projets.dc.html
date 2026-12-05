@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Mes projets</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fa2474a1ae68facb249749feb078522d">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+.pj-bar{display:flex;align-items:center;gap:12px;height:60px;padding:0 24px;background:var(--surface)}
+.pj-main{width:100%;max-width:1280px;margin:0 auto;box-sizing:border-box;padding:40px 32px 64px;display:flex;flex-direction:column;gap:24px}
+.pj-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px}
+.pj-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pj-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pj-search{position:relative;flex:1 1 280px}
+.pj-search input{padding-left:36px;padding-right:36px;height:38px}
+.pj-empty{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:center;padding:40px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pj-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.pj-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:16px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text);text-align:left;font:inherit;cursor:pointer;text-decoration:none}
+.pj-tile:hover{background:var(--surface2)}
+.pj-tile:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pj-tile.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.pj-tile.pri .muted{color:var(--on-primary);opacity:.85}
+.pj-overlay{position:absolute;inset:0;z-index:30;background:rgba(10,17,30,.55);display:flex;align-items:flex-start;justify-content:center;padding:88px 16px}
+.ptable .pth{font:600 11px var(--font-ui,var(--f-ui));letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface2)}
+.ptable .ptd{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;justify-content:center;font-size:13px}
+@container (max-width:820px){.ptable[role="table"]{grid-template-columns:72px minmax(0,1fr) 110px 120px!important}.ptable .opt{display:none!important}}
+@container (max-width:560px){.ptable[role="table"]{grid-template-columns:60px minmax(0,1fr) 96px!important}.ptable .ptd:last-child,.ptable .pth:last-child{display:none}}
+@container (max-width:900px){.pj-empty{grid-template-columns:minmax(0,1fr)}.pj-empty .glb{display:none}.pj-tiles{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:640px){
+  .pj-main{padding:24px 16px 48px}
+  .pj-bar{padding:0 12px}
+  .acct-name,.pj-bar .comptes-txt{display:none}
+  .pj-actions{width:100%}
+  .pj-actions>*{flex:1 1 100%;justify-content:center}
+  .pj-tools .seg{width:100%}.pj-tools .seg button{flex:1;justify-content:center}
+  .pj-empty{padding:24px}
+  .pj-overlay{padding:24px 12px}
+}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 100%; min-height: 900px; position: relative; container-type: inline-size; display: flex; flex-direction: column">
+
+  <header class="pj-bar">
+    <a href="Projets.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text)" aria-label="Atlas, Mes projets">
+      <img src="{{icon}}" alt="" width="30" height="30">
+      <span style="font: 700 18px var(--font-title, var(--f-title)); letter-spacing: -.01em">Atlas</span>
+    </a>
+    <span style="flex: 1"></span>
+    <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+      <a href="#" class="btn ghost" aria-label="Comptes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/></svg><span class="comptes-txt">Comptes</span></a>
+    </sc-if>
+    <div style="position: relative">
+      <button class="btn ghost" aria-haspopup="menu" aria-expanded="{{acctOpenStr}}" onClick="{{toggleAcct}}" style="padding: 0 8px 0 4px; height: 40px">
+        <span style="width: 30px; height: 30px; border-radius: 50%; background: var(--primary-soft); color: var(--primary); font: 700 12px var(--font-ui, var(--f-ui)); display: inline-flex; align-items: center; justify-content: center">RD</span>
+        <span class="acct-name">Ramsès Dagban</span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="menu" role="menu" aria-label="Compte" style="right: 0; top: 46px">
+          <div style="padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 2px">
+            <b>Ramsès Dagban</b>
+            <span class="muted" style="font-size: 12px">ramses@example.org</span>
+            <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}"><span class="tag pri" style="align-self: flex-start; margin-top: 6px">Administrateur</span></sc-if>
+          </div>
+          <hr>
+          <button class="btn ghost" role="menuitemcheckbox" aria-checked="{{sombreStr}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg> Thème sombre<span style="flex: 1"></span><span class="mono muted">{{sombreTxt}}</span></button>
+          <a href="Connexion.dc.html" class="btn ghost" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg> Se déconnecter</a>
+        </div>
+      </sc-if>
+    </div>
+  </header>
+  <div class="scale-rule" aria-hidden="true"></div>
+
+  <main class="pj-main">
+    <div class="pj-head">
+      <div style="flex: 1 1 320px; display: flex; flex-direction: column; gap: 6px">
+        <span class="coord" style="letter-spacing: .14em">TABLE DES PLANCHES</span>
+        <h1 style="font-size: 32px; line-height: 1.15">Mes projets</h1>
+        <p class="muted">{{compteur}}</p>
+      </div>
+      <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+        <div class="pj-actions">
+          <a href="#" class="btn ghost" download=""><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Télécharger le modèle</a>
+          <button class="btn" aria-describedby="pj-import-aide"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Importer une matrice</button>
+          <button class="btn pri" onClick="{{openNew}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau projet</button>
+          <span id="pj-import-aide" class="sr">Fichier Excel ou CSV.</span>
+        </div>
+      </sc-if>
+    </div>
+
+    <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+      <div class="pj-tools" role="search">
+        <div class="pj-search">
+          <label for="pj-q" class="sr">Rechercher un projet</label>
+          <span style="position: absolute; left: 11px; top: 11px; color: var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+          <input id="pj-q" type="search" placeholder="Rechercher un projet ou une description" value="{{q}}" onChange="{{setQ}}" style="width: 100%; box-sizing: border-box; border: 1px solid var(--line2); border-radius: 8px; background: var(--surface); color: var(--text); font: 400 14px var(--font-ui, var(--f-ui))">
+          <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="ibtn" aria-label="Effacer la recherche" onClick="{{clearQ}}" style="position: absolute; right: 3px; top: 3px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></sc-if>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Filtrer">
+          <sc-for list="{{filtres}}" as="f" hint-placeholder-count="3">
+            <button role="radio" aria-checked="{{f.on}}" class="{{f.cls}}" onClick="{{f.pick}}">{{f.label}}</button>
+          </sc-for>
+        </div>
+        <div class="fld" style="flex-direction: row; align-items: center; gap: 8px">
+          <label for="pj-tri" class="sr">Trier</label>
+          <select id="pj-tri" style="width: auto; height: 38px"><option>Modifiés récemment</option><option>Nom (A à Z)</option><option>Créés récemment</option></select>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Affichage">
+          <button role="radio" aria-checked="{{vueCartesStr}}" class="{{vueCartesCls}}" onClick="{{setCartes}}" aria-label="Cartes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h7M7 14h4"/></svg></button>
+          <button role="radio" aria-checked="{{vueListeStr}}" class="{{vueListeCls}}" onClick="{{setListe}}" aria-label="Liste"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg></button>
+        </div>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+      <section class="pj-empty" aria-labelledby="pj-vide">
+        <svg class="globe glb" viewBox="0 0 260 260" width="260" height="260" aria-hidden="true" focusable="false">
+          <circle class="limb" cx="130" cy="130" r="120"></circle>
+          <path class="grat" d="{{eg.l.l0}}"></path><path class="grat" d="{{eg.l.l1}}"></path><path class="grat" d="{{eg.l.l2}}"></path><path class="grat" d="{{eg.l.l3}}"></path><path class="grat" d="{{eg.l.l4}}"></path><path class="grat" d="{{eg.l.l5}}"></path><path class="grat" d="{{eg.l.l6}}"></path><path class="grat" d="{{eg.l.l7}}"></path><path class="grat" d="{{eg.l.l8}}"></path><path class="grat" d="{{eg.l.l9}}"></path><path class="grat" d="{{eg.l.l10}}"></path><path class="grat" d="{{eg.l.l11}}"></path><path class="grat" d="{{eg.l.l12}}"></path><path class="grat" d="{{eg.l.l13}}"></path><path class="grat" d="{{eg.l.l14}}"></path><path class="grat" d="{{eg.l.l15}}"></path>
+          <path class="grat-strong" d="{{eg.s0}}"></path><path class="grat-strong" d="{{eg.s1}}"></path>
+        </svg>
+        <div style="display: flex; flex-direction: column; gap: 14px; min-width: 0">
+          <span class="coord" style="letter-spacing: .14em">PLANCHE 01 · À DRESSER</span>
+          <h2 id="pj-vide" style="font-size: 24px">Votre atlas est vide.</h2>
+          <p class="muted" style="max-width: 560px">Commencez par une matrice de flux : Atlas en tire le schéma, la matrice et l'architecture. Vous pourrez tout retoucher ensuite.</p>
+          <div class="pj-tiles" style="margin-top: 6px">
+            <button class="pj-tile pri"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><b>Importer une matrice</b><span class="muted" style="font-size: 13px">Fichier Excel ou CSV.</span></button>
+            <a href="#" class="pj-tile" download=""><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><b>Télécharger le modèle</b><span class="muted" style="font-size: 13px">Un classeur à remplir, une ligne par flux.</span></a>
+            <button class="pj-tile" onClick="{{openNew}}"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><b>Créer un projet vide</b><span class="muted" style="font-size: 13px">Pour dessiner le schéma à la main.</span></button>
+          </div>
+        </div>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{showNoResult}}" hint-placeholder-val="{{ false }}">
+      <section role="status" style="padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; background: var(--surface); border: 1px dashed var(--line2); border-radius: 12px">
+        <span class="muted"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+        <h2 style="font-size: 18px">Aucun projet ne correspond à « {{q}} ».</h2>
+        <p class="muted" style="font-size: 14px">Vérifiez l'orthographe ou changez de filtre.</p>
+        <button class="btn" onClick="{{clearQ}}">Effacer la recherche</button>
+      </section>
+    </sc-if>
+
+    <sc-if value="{{showCards}}" hint-placeholder-val="{{ true }}">
+      <div class="pgrid">
+        <sc-for list="{{items}}" as="p" hint-placeholder-count="5">
+          <article class="pcard" aria-labelledby="{{p.hid}}">
+            <div class="vignette" aria-hidden="true">
+              <svg class="globe" viewBox="0 0 150 150" width="150" height="150" focusable="false">
+                <circle class="limb" cx="75" cy="75" r="62"></circle>
+                <path class="grat" d="{{p.g.l.l0}}"></path><path class="grat" d="{{p.g.l.l1}}"></path><path class="grat" d="{{p.g.l.l2}}"></path><path class="grat" d="{{p.g.l.l3}}"></path><path class="grat" d="{{p.g.l.l4}}"></path><path class="grat" d="{{p.g.l.l5}}"></path><path class="grat" d="{{p.g.l.l6}}"></path><path class="grat" d="{{p.g.l.l7}}"></path><path class="grat" d="{{p.g.l.l8}}"></path><path class="grat" d="{{p.g.l.l9}}"></path><path class="grat" d="{{p.g.l.l10}}"></path><path class="grat" d="{{p.g.l.l11}}"></path><path class="grat" d="{{p.g.l.l12}}"></path><path class="grat" d="{{p.g.l.l13}}"></path><path class="grat" d="{{p.g.l.l14}}"></path><path class="grat" d="{{p.g.l.l15}}"></path>
+                <path class="grat-strong" d="{{p.g.s0}}"></path><path class="grat-strong" d="{{p.g.s1}}"></path>
+                <path class="route" d="{{p.g.route}}" style="stroke-width: 2"></path>
+                <circle class="node" cx="75" cy="75" r="6"></circle><circle class="node-hole" cx="75" cy="75" r="2.3"></circle>
+                <circle class="node" cx="{{p.g.b.x}}" cy="{{p.g.b.y}}" r="{{p.g.b.r}}"></circle>
+              </svg>
+              <span class="pl">{{p.num}}</span>
+              <sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="stamp">{{p.stamp}}</span></sc-if>
+              <span class="coord">{{p.coord}}</span>
+            </div>
+            <sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="sr">Mention de diffusion : {{p.stamp}}.</span></sc-if>
+            <div class="pbody">
+              <sc-if value="{{p.renaming}}" hint-placeholder-val="{{ false }}">
+                <div class="fld" style="gap: 4px; position: relative; z-index: 1">
+                  <label for="{{p.rid}}" class="sr">Nouveau nom du projet</label>
+                  <input id="{{p.rid}}" value="{{p.name}}" style="font: 700 15px var(--font-title, var(--f-title)); border: 1.5px solid var(--primary)">
+                  <span class="help">Entrée : valider · Échap : annuler</span>
+                </div>
+              </sc-if>
+              <sc-if value="{{p.notRenaming}}" hint-placeholder-val="{{ true }}">
+                <a href="Main.dc.html" class="pname" id="{{p.hid}}">{{p.name}}</a>
+              </sc-if>
+              <sc-if value="{{p.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pdesc">{{p.desc}}</p></sc-if>
+              <div class="pmeta">
+                <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg> {{p.diag}}</span>
+                <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/></svg> {{p.memb}}</span>
+                <span><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{p.date}}</span>
+              </div>
+            </div>
+            <div class="pfoot">
+              <span class="{{p.roleCls}}">{{p.role}}</span>
+              <sc-if value="{{p.owner}}" hint-placeholder-val="{{ true }}">
+                <div class="pmenu">
+                  <button class="ibtn" aria-label="Actions pour {{p.name}}" aria-haspopup="menu" aria-expanded="{{p.menuStr}}" onClick="{{p.toggleMenu}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+                  <sc-if value="{{p.menuOpen}}" hint-placeholder-val="{{ false }}">
+                    <div class="menu" role="menu" style="right: 0; bottom: 38px; min-width: 200px">
+                      <button class="btn ghost" role="menuitem" onClick="{{p.rename}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Renommer</button>
+                      <button class="btn ghost" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Paramètres du projet</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </sc-if>
+            </div>
+          </article>
+        </sc-for>
+        <sc-if value="{{showAddTile}}" hint-placeholder-val="{{ false }}">
+          <div class="pcard add">
+            <span><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+            <b style="color: var(--text)">Ajoutez une autre planche</b>
+            <span style="font-size: 13px">Un nouveau projet, ou une matrice de flux à importer.</span>
+            <div class="row" style="gap: 8px; flex-wrap: wrap; justify-content: center"><button class="btn sm" onClick="{{openNew}}">Nouveau projet</button><button class="btn sm ghost">Importer</button></div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
+      <div style="overflow-x: auto">
+        <div class="ptable" role="table" aria-label="Liste des projets" style="display: grid; grid-template-columns: 92px minmax(220px, 1fr) 120px 110px 90px 190px 140px; min-width: 0">
+          <div role="row" style="display: contents"><span role="columnheader" class="pth">Planche</span><span role="columnheader" class="pth">Nom</span><span role="columnheader" class="pth">Rôle</span><span role="columnheader" class="pth opt">Diagrammes</span><span role="columnheader" class="pth opt">Membres</span><span role="columnheader" class="pth opt">Diffusion</span><span role="columnheader" class="pth">Modifié</span></div>
+          <sc-for list="{{items}}" as="p" hint-placeholder-count="10">
+            <div role="row" style="display: contents">
+              <span role="cell" class="ptd"><span class="row" style="gap: 8px"><svg class="globe" viewBox="0 0 150 150" width="30" height="30" aria-hidden="true" focusable="false"><circle class="limb" cx="75" cy="75" r="62" style="stroke-width: 5"></circle><path class="grat-strong" d="{{p.g.s0}}" style="stroke-width: 5"></path><path class="grat-strong" d="{{p.g.s1}}" style="stroke-width: 5"></path><circle class="node" cx="75" cy="75" r="16"></circle></svg><span class="mono">{{p.num}}</span></span></span>
+              <span role="cell" class="ptd" style="min-width: 0"><a href="Main.dc.html" style="font-weight: 600; color: var(--text)">{{p.name}}</a><sc-if value="{{p.hasDesc}}" hint-placeholder-val="{{ true }}"><span class="muted" style="display: block; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.desc}}</span></sc-if></span>
+              <span role="cell" class="ptd"><span class="{{p.roleCls}}">{{p.role}}</span></span>
+              <span role="cell" class="ptd opt mono">{{p.nDiag}}</span>
+              <span role="cell" class="ptd opt mono">{{p.nMemb}}</span>
+              <span role="cell" class="ptd opt"><sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="stamp">{{p.stamp}}</span></sc-if></span>
+              <span role="cell" class="ptd muted" style="white-space: nowrap">{{p.dateShort}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+  </main>
+
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="pj-overlay">
+      <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="np-t" style="width: 540px; max-width: 100%">
+        <div class="row" style="justify-content: space-between; padding: 20px 24px 0">
+          <h2 id="np-t" style="font-size: 20px">Nouveau projet</h2>
+          <button class="ibtn" aria-label="Fermer" onClick="{{closeNew}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <form style="padding: 18px 24px 4px; display: flex; flex-direction: column; gap: 16px" onSubmit="{{noSubmit}}">
+          <div class="fld"><label for="np-nom">Nom <span class="muted" style="font-weight: 400">(obligatoire)</span></label><input id="np-nom" required="" value="{{npNom}}" onChange="{{setNpNom}}"></div>
+          <div class="fld"><label for="np-desc">Description <span class="muted" style="font-weight: 400">(facultative)</span></label><textarea id="np-desc" rows="2" maxlength="160" aria-describedby="np-desc-aide">Liaisons entre le siège et les agences du nord.</textarea><span class="help" id="np-desc-aide" style="display: flex; justify-content: space-between"><span>Deux lignes au plus sur la carte.</span><span class="mono">48 / 160</span></span></div>
+          <div class="fld"><label for="np-dif">Mention de diffusion <span class="muted" style="font-weight: 400">(facultative)</span></label><input id="np-dif" list="np-dif-liste" value="DIFFUSION RESTREINTE" class="mono" aria-describedby="np-dif-aide"><datalist id="np-dif-liste"><option value="DIFFUSION RESTREINTE"></option><option value="CONFIDENTIEL"></option><option value="INTERNE"></option></datalist><span class="help" id="np-dif-aide">Affichée sur la carte du projet et sur les exports.</span></div>
+          <div class="row" style="gap: 14px; padding: 12px; border-radius: 10px; background: var(--surface2)" aria-live="polite">
+            <svg class="globe" viewBox="0 0 150 150" width="64" height="64" aria-hidden="true" focusable="false">
+              <circle class="limb" cx="75" cy="75" r="62"></circle>
+              <path class="grat" d="{{np.l.l0}}"></path><path class="grat" d="{{np.l.l1}}"></path><path class="grat" d="{{np.l.l2}}"></path><path class="grat" d="{{np.l.l3}}"></path><path class="grat" d="{{np.l.l4}}"></path><path class="grat" d="{{np.l.l5}}"></path><path class="grat" d="{{np.l.l6}}"></path><path class="grat" d="{{np.l.l7}}"></path><path class="grat" d="{{np.l.l8}}"></path><path class="grat" d="{{np.l.l9}}"></path><path class="grat" d="{{np.l.l10}}"></path><path class="grat" d="{{np.l.l11}}"></path><path class="grat" d="{{np.l.l12}}"></path><path class="grat" d="{{np.l.l13}}"></path><path class="grat" d="{{np.l.l14}}"></path><path class="grat" d="{{np.l.l15}}"></path>
+              <path class="grat-strong" d="{{np.s0}}"></path><path class="grat-strong" d="{{np.s1}}"></path>
+              <circle class="node" cx="75" cy="75" r="8"></circle><circle class="node-hole" cx="75" cy="75" r="3"></circle>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+              <b>Planche {{npNum}} · <span class="mono" style="font-weight: 400">{{npCoord}}</span></b>
+              <span class="muted">Le signe du projet est tiré de son nom. Aucune image à fournir.</span>
+            </div>
+          </div>
+          <div class="row" style="justify-content: flex-end; gap: 8px; padding: 4px 0 20px">
+            <button type="button" class="btn ghost" onClick="{{closeNew}}">Annuler</button>
+            <button type="submit" class="btn pri">Créer le projet</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["liste","vide","aucun-resultat","un-seul","trente"],"default":"liste","section":"État"},"vue":{"editor":"enum","options":["auto","cartes","liste"],"default":"auto","section":"État"},"dialogue":{"editor":"boolean","default":false,"section":"État"},"renommer":{"editor":"boolean","default":false,"section":"État"},"menuCompte":{"editor":"boolean","default":false,"section":"État"},"admin":{"editor":"boolean","default":true,"section":"État"},"sombre":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  coords(name) {
+    const h = this.hash(name);
+    return { lat: (h % 1200) / 10 - 60, lon: ((h >>> 11) % 3600) / 10 - 180 };
+  }
+  fmt(lat, lon) {
+    const dm = (v) => { const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60); return d + '°' + String(m).padStart(2, '0') + '′'; };
+    return dm(lat) + (lat >= 0 ? 'N' : 'S') + ' · ' + dm(lon) + (lon >= 0 ? 'E' : 'O');
+  }
+  globe(lon0, lat0, R, C) {
+    const rad = Math.PI / 180, sp0 = Math.sin(lat0 * rad), cp0 = Math.cos(lat0 * rad);
+    const proj = (lon, lat) => {
+      const l = (lon - lon0) * rad, p = lat * rad;
+      const cosc = sp0 * Math.sin(p) + cp0 * Math.cos(p) * Math.cos(l);
+      return { v: cosc >= 0, x: C + R * Math.cos(p) * Math.sin(l), y: C - R * (cp0 * Math.sin(p) - sp0 * Math.cos(p) * Math.cos(l)) };
+    };
+    const path = (pts) => { let d = '', pen = false; pts.forEach((q) => { if (q.v) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; }); return d || 'M0 0'; };
+    const mer = (lon) => { const a = []; for (let la = -90; la <= 90; la += 5) a.push(proj(lon, la)); return path(a); };
+    const par = (lat) => { const a = []; for (let lo = -180; lo <= 180; lo += 5) a.push(proj(lo, lat)); return path(a); };
+    const lines = [];
+    for (let lo = -150; lo <= 180; lo += 30) if (lo !== 0) lines.push(mer(lo));
+    for (let la = -60; la <= 60; la += 30) if (la !== 0) lines.push(par(la));
+    while (lines.length < 16) lines.push('M0 0');
+    const l = {}; lines.slice(0, 16).forEach((d, i) => { l['l' + i] = d; });
+    const bLon = lon0 + 38, bLat = Math.max(-80, Math.min(80, lat0 - 22));
+    const b = proj(bLon, bLat), route = [];
+    for (let i = 0; i <= 20; i++) route.push(proj(lon0 + 38 * i / 20, lat0 + (bLat - lat0) * i / 20));
+    return { l: l, s0: mer(0), s1: par(0), route: path(route), b: { x: b.x.toFixed(1), y: b.y.toFixed(1), r: b.v ? 4 : 0 } };
+  }
+  data(etat) {
+    const base = [
+      ['Démonstration · boutique en ligne', 'Boutique fictive : 3 couches, 20 flux. Sert de modèle pour un nouveau projet.', 'Propriétaire', 1, 1, '', 'il y a 2 h'],
+      ['Réseau du siège', 'Flux entre le siège, les agences et le centre de données principal.', 'Propriétaire', 4, 3, 'DIFFUSION RESTREINTE', 'hier'],
+      ['Exercice de crise 2026', 'Rançongiciel sur la messagerie : timeline de l’incident et simulation pas à pas.', 'Éditeur', 2, 5, 'CONFIDENTIEL', 'le 24/11/2026'],
+      ['Datacenter secondaire', '', 'Lecteur', 3, 4, '', 'le 12/11/2026'],
+      ['Migration messagerie', 'Bascule vers la nouvelle plateforme : flux avant et après la migration.', 'Propriétaire', 1, 2, 'INTERNE', 'le 02/11/2026']
+    ];
+    if (etat === 'vide') return [];
+    if (etat === 'un-seul') return [base[0]];
+    if (etat !== 'trente') return base;
+    const extra = ['Agence de Kara', 'Agence de Sokodé', 'Agence d’Atakpamé', 'Bastion d’administration', 'Sauvegardes hors site', 'Annuaire et SSO', 'Supervision SOC', 'Collecte des journaux', 'Portail client', 'API partenaires', 'Paiement mobile', 'Réseau Wi-Fi invités', 'Téléphonie IP', 'Vidéoprotection', 'Plan de reprise', 'Segmentation OT', 'Laboratoire de tests', 'Messagerie sécurisée', 'Intranet', 'GED et archivage', 'Accès distants VPN', 'Postes de travail', 'Impression et scan', 'Cloud privé', 'Revue de pare-feu 2026'];
+    const roles = ['Propriétaire', 'Éditeur', 'Lecteur', 'Propriétaire', 'Propriétaire'];
+    const stamps = ['', '', 'DIFFUSION RESTREINTE', '', 'INTERNE', '', 'CONFIDENTIEL'];
+    return base.concat(extra.map((n, i) => [n, i % 3 === 1 ? '' : 'Flux et équipements du périmètre « ' + n.toLowerCase() + ' ».', roles[i % 5], 1 + (i * 7) % 5, 1 + (i * 5) % 7, stamps[i % 7], 'le ' + String(28 - (i % 27)).padStart(2, '0') + '/' + (i < 12 ? '10' : '09') + '/2026']));
+  }
+  renderVals() {
+    const st = this.state || {};
+    const etat = this.props.etat || 'liste';
+    const sombre = this.props.sombre ?? false;
+    const admin = this.props.admin ?? true;
+    const q = st.q !== undefined ? st.q : (etat === 'aucun-resultat' ? 'vpn' : '');
+    const filtre = st.filtre || 'tous';
+    const vueProp = this.props.vue || 'auto';
+    const vue = st.vue || (vueProp === 'auto' ? (etat === 'trente' ? 'liste' : 'cartes') : vueProp);
+    const all = this.data(etat);
+    const shared = all.filter((r) => r[2] !== 'Propriétaire').length;
+    const ql = q.trim().toLowerCase();
+    const rows = all.filter((r) => (filtre === 'tous' || (filtre === 'miens' ? r[2] === 'Propriétaire' : r[2] !== 'Propriétaire'))
+      && (!ql || (r[0] + ' ' + r[1]).toLowerCase().indexOf(ql) >= 0));
+    const renameIdx = st.renaming !== undefined ? st.renaming : ((this.props.renommer ?? false) ? 1 : -1);
+    const items = rows.map((r) => {
+      const idx = all.indexOf(r), c = this.coords(r[0]), owner = r[2] === 'Propriétaire';
+      return {
+        hid: 'pj-n' + idx, rid: 'pj-r' + idx, num: String(idx + 1).padStart(2, '0'), name: r[0], desc: r[1], hasDesc: !!r[1],
+        role: r[2], roleCls: owner ? 'tag pri' : (r[2] === 'Éditeur' ? 'tag ok' : 'tag'), owner: owner,
+        nDiag: r[3], nMemb: r[4],
+        diag: r[3] + (r[3] > 1 ? ' diagrammes' : ' diagramme'), memb: r[4] + (r[4] > 1 ? ' membres' : ' membre'),
+        stamp: r[5], hasStamp: !!r[5], date: 'Modifié ' + r[6], dateShort: r[6].replace(/^le /, ''),
+        coord: this.fmt(c.lat, c.lon), g: this.globe(c.lon, c.lat, 62, 75),
+        renaming: renameIdx === idx, notRenaming: renameIdx !== idx,
+        menuOpen: st.menu === idx, menuStr: st.menu === idx ? 'true' : 'false',
+        toggleMenu: () => this.setState({ menu: st.menu === idx ? -1 : idx }),
+        rename: () => this.setState({ renaming: idx, menu: -1 })
+      };
+    });
+    const n = all.length;
+    const filt = (id, label) => ({ label: label, on: filtre === id ? 'true' : 'false', cls: filtre === id ? 'on' : '', pick: () => this.setState({ filtre: id }) });
+    const npNom = st.npNom !== undefined ? st.npNom : 'Réseau des agences du nord';
+    const npc = this.coords(npNom);
+    const empty = n === 0;
+    const acctOpen = st.acct !== undefined ? st.acct : (this.props.menuCompte ?? false);
+    const dlg = st.dlg !== undefined ? st.dlg : (this.props.dialogue ?? false);
+    return {
+      rootClass: sombre ? 'at dark' : 'at',
+      icon: sombre ? '/_blob/67f5c0ef5addea343aeac970f175c0c2' : '/_blob/6ad0b733035869f723e133c0988ab79f',
+      admin: admin, acctOpen: acctOpen, acctOpenStr: acctOpen ? 'true' : 'false', toggleAcct: () => this.setState({ acct: !acctOpen }),
+      sombreStr: sombre ? 'true' : 'false', sombreTxt: sombre ? 'activé' : 'désactivé',
+      compteur: empty ? 'Aucun projet pour l’instant.' : (n + (n > 1 ? ' projets' : ' projet') + (shared ? ' · ' + shared + ' partagé' + (shared > 1 ? 's' : '') + ' avec vous' : '')),
+      notEmpty: !empty, showEmpty: empty,
+      eg: this.globe(-12, 18, 120, 130),
+      q: q, hasQ: !!q, setQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      filtres: [filt('tous', 'Tous'), filt('miens', 'Les miens'), filt('partages', 'Partagés avec moi')],
+      vueCartesStr: vue === 'cartes' ? 'true' : 'false', vueListeStr: vue === 'liste' ? 'true' : 'false',
+      vueCartesCls: vue === 'cartes' ? 'on' : '', vueListeCls: vue === 'liste' ? 'on' : '',
+      setCartes: () => this.setState({ vue: 'cartes' }), setListe: () => this.setState({ vue: 'liste' }),
+      items: items,
+      showNoResult: !empty && items.length === 0,
+      showCards: items.length > 0 && vue === 'cartes', showList: items.length > 0 && vue === 'liste',
+      showAddTile: n === 1 && items.length === 1,
+      dlgOpen: dlg, openNew: () => this.setState({ dlg: true }), closeNew: () => this.setState({ dlg: false }),
+      npNom: npNom, setNpNom: (e) => this.setState({ npNom: e.target.value }),
+      np: this.globe(npc.lon, npc.lat, 62, 75), npNum: String(n + 1).padStart(2, '0'), npCoord: this.fmt(npc.lat, npc.lon),
+      noSubmit: (e) => { e.preventDefault(); this.setState({ dlg: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

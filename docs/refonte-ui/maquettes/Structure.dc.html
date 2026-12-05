@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Architecture d'écran</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="at" style="width: 1440px; height: 1240px; padding: 56px; display: flex; flex-direction: column; gap: 32px; background: var(--bg)">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 900px">
+    <span class="ovl">Architecture d'écran</span>
+    <h1 style="font-size: 36px">Deux barres au lieu de quatre. Une action principale par mode.</h1>
+    <p class="muted" style="font-size: 16px">Le fil d'Ariane dit où l'on est. Le sélecteur de vue dit ce qu'on regarde. Le bouton bleu dit ce qu'on peut faire. Tout le reste passe dans le menu « ⋯ ».</p>
+  </div>
+
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+    <div style="width: 820px; flex: none; display: flex; flex-direction: column; gap: 16px">
+      <div class="panel" style="overflow: hidden; box-shadow: var(--shadow)">
+        <div style="height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface)">
+          <span class="num">1</span>
+          <span style="width: 22px; height: 22px; border-radius: 6px; background: var(--text)"></span>
+          <span style="font-size: 12px; color: var(--muted)">Projets › Projet › <b style="color: var(--text)">Diagramme ▾</b> › Zone</span>
+          <span style="flex: 1"></span>
+          <span class="seg" style="padding: 2px"><button class="on" style="height: 22px; font-size: 11px">Flux</button><button style="height: 22px; font-size: 11px">Archi.</button><button style="height: 22px; font-size: 11px">Matrice</button></span>
+          <span style="flex: 1"></span>
+          <span style="width: 120px; height: 24px; border-radius: 6px; border: 1px solid var(--line2)"></span>
+          <span style="width: 56px; height: 24px; border-radius: 6px; border: 1px solid var(--line2)"></span>
+          <span style="width: 64px; height: 24px; border-radius: 6px; background: var(--primary)"></span>
+          <span style="width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line2)"></span>
+          <span style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary-soft)"></span>
+        </div>
+        <div style="height: 40px; display: flex; align-items: center; gap: 6px; padding: 0 12px; border-bottom: 1px solid var(--line); background: var(--surface)">
+          <span class="num">2</span>
+          <span class="chip" style="height: 20px; width: 64px"></span><span class="chip" style="height: 20px; width: 80px"></span><span class="chip" style="height: 20px; width: 56px"></span><span class="chip" style="height: 20px; width: 64px"></span>
+          <span style="flex: 1"></span>
+          <span style="width: 104px; height: 22px; border-radius: 6px; border: 1px solid var(--line2)"></span>
+        </div>
+        <div style="height: 420px; display: flex">
+          <div class="cv" style="flex: 1; position: relative">
+            <span class="num" style="position: absolute; left: 50%; top: 16px">3</span>
+            <div class="band" style="top: 50px; height: 70px; left: 56px"></div>
+            <div class="band" style="top: 130px; height: 70px; left: 56px"></div>
+            <div class="band" style="top: 210px; height: 70px; left: 56px"></div>
+            <div class="panel" style="position: absolute; left: 12px; top: 50px; width: 32px; height: 150px; border-style: dashed"></div>
+            <span class="num" style="position: absolute; left: 17px; top: 210px">5</span>
+            <div class="panel" style="position: absolute; left: 12px; bottom: 12px; width: 150px; height: 32px"></div>
+            <span class="num" style="position: absolute; left: 170px; bottom: 17px">6</span>
+            <div class="panel" style="position: absolute; left: 50%; transform: translateX(-50%); bottom: 12px; width: 260px; height: 44px; border-color: var(--accent)"></div>
+            <span class="num" style="position: absolute; left: calc(50% + 140px); bottom: 23px">7</span>
+            <div class="panel" style="position: absolute; right: 12px; bottom: 12px; width: 90px; height: 56px"></div>
+          </div>
+          <div style="width: 210px; border-left: 1px solid var(--line); background: var(--surface); padding: 12px; display: flex; flex-direction: column; gap: 8px">
+            <span class="num">4</span>
+            <span style="height: 10px; width: 60%; border-radius: 3px; background: var(--surface2)"></span>
+            <span style="height: 18px; width: 85%; border-radius: 3px; background: var(--sunken)"></span>
+            <span style="height: 10px; width: 100%; border-radius: 3px; background: var(--surface2); margin-top: 12px"></span>
+            <span style="height: 10px; width: 90%; border-radius: 3px; background: var(--surface2)"></span>
+            <span style="height: 10px; width: 70%; border-radius: 3px; background: var(--surface2)"></span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; font-size: 13px">
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">1</span><p><b>Barre d'application.</b> Logo, fil d'Ariane cliquable, sélecteur de vue au centre, recherche, Partager, l'action du mode (Modifier ou Terminer), menu « ⋯ », compte.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">2</span><p><b>Barre de contexte.</b> Ce qui filtre la vue courante : catégories de flux, statuts, simulations. Masquée en modification.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">3</span><p><b>Canevas.</b> Molette pour défiler, Ctrl + molette pour zoomer, espace + glisser pour se déplacer, cadre de sélection.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">4</span><p><b>Inspecteur.</b> 340 px, repliable avec <span class="kbd">I</span>. Lecture d'abord ; en modification, les mêmes champs deviennent éditables sur place.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">5</span><p><b>Rail d'outils.</b> N'existe qu'en modification : sélection, déplacement, carte, lien, couche, texte, bibliothèque.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">6</span><p><b>Zoom.</b> −, niveau, +, Ajuster. Dans une zone : « Revenir à la vue d'ensemble ».</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num">7</span><p><b>Lecteur de simulation.</b> Flottant, n'apparaît qu'en lecture d'une simulation.</p></div>
+        <div class="row" style="align-items: flex-start; gap: 10px"><span class="num" style="background: var(--text)">⌫</span><p><b>Revenir.</b> <span class="kbd">Échap</span> remonte d'un niveau : sélection, puis zone, puis diagramme. L'adresse de la page suit l'état.</p></div>
+      </div>
+    </div>
+
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 20px">
+      <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+        <h3 style="font-size: 16px">Où vont les 18 boutons actuels</h3>
+        <div style="display: grid; grid-template-columns: 150px 1fr; gap: 8px 12px; font-size: 13px">
+          <span class="ovl" style="padding-top: 2px">Barre (visible)</span><span>Recherche · Partager · Modifier · Historique (icône)</span>
+          <span class="ovl" style="padding-top: 2px">Mode modification</span><span>Annuler · Rétablir · Enregistrer une version · Terminer (remplace Quitter) · ＋ Composant devient le rail d'outils</span>
+          <span class="ovl" style="padding-top: 2px">Canevas</span><span>Ajuster → contrôles de zoom · Masquer l'Inspecteur → croix du panneau et touche <span class="kbd">I</span> · Ports → bascule dans la légende</span>
+          <span class="ovl" style="padding-top: 2px">Menu « ⋯ »</span><span>Importer… · Modèle à remplir · Exporter ▸ PNG, SVG, JSON · Imprimer · Paramètres du projet</span>
+          <span class="ovl" style="padding-top: 2px">Paramètres</span><span>Réinitialiser la disposition · Supprimer le diagramme (zone de danger, confirmation par saisie du nom)</span>
+        </div>
+      </div>
+
+      <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 10px">
+        <h3 style="font-size: 16px">Menu « ⋯ »</h3>
+        <div class="panel" style="padding: 6px; box-shadow: var(--shadow-lg); width: 280px; display: flex; flex-direction: column">
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Importer une matrice…</button>
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg> Télécharger le modèle à remplir</button>
+          <span style="height: 1px; background: var(--line); margin: 4px 0"></span>
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Exporter<span style="flex: 1"></span><span class="muted mono">PNG · SVG · JSON</span></button>
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg> Imprimer<span style="flex: 1"></span><span class="kbd">Ctrl P</span></button>
+          <span style="height: 1px; background: var(--line); margin: 4px 0"></span>
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg> Historique des versions</button>
+          <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Paramètres du projet</button>
+        </div>
+      </div>
+
+      <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+        <h3 style="font-size: 16px">Deux modes, visibles d'un coup d'œil</h3>
+        <p><b>Consultation :</b> barre blanche, bouton bleu « Modifier », filtres et simulations accessibles.</p>
+        <p><b>Modification :</b> liseré bleu de 3 px en haut, barre teintée, pastille « Mode modification », rail d'outils, état du brouillon, bouton « Terminer ».</p>
+        <p class="muted">Un lecteur ne voit jamais « Modifier » : il voit « Lecture seule » à la place.</p>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

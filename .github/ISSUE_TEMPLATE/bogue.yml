@@ -1,0 +1,35 @@
+name: Bogue
+description: Quelque chose ne marche pas comme prévu.
+labels: [bogue]
+body:
+  - type: markdown
+    attributes:
+      value: "Une faille de sécurité ? N'ouvrez pas d'issue : voir SECURITY.md. N'y mettez aucune donnée réelle."
+  - type: textarea
+    id: constat
+    attributes:
+      label: Ce qui se passe
+      description: Ce que vous voyez, message d'erreur compris.
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui était attendu
+    validations:
+      required: true
+  - type: textarea
+    id: etapes
+    attributes:
+      label: Pour reproduire
+      placeholder: "1. Ouvrir…\n2. Cliquer sur…\n3. …"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version ou commit
+  - type: input
+    id: navigateur
+    attributes:
+      label: Navigateur et système

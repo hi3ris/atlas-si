@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Inspecteur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 1440px; height: 1240px; padding: 56px; display: flex; flex-direction: column; gap: 32px; background: var(--bg)">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 960px">
+    <span class="ovl">Inspecteur</span>
+    <h1 style="font-size: 36px">Éditer sur place, sans bouton « Appliquer ».</h1>
+    <p class="muted" style="font-size: 16px">Sections repliables avec un résumé d'une ligne. Chaque champ enregistre dans le brouillon dès qu'on le quitte. Annuler (Ctrl Z) reste possible.</p>
+  </div>
+
+  <div style="display: flex; gap: 40px; align-items: flex-start">
+
+    <div style="width: 380px; display: flex; flex-direction: column; gap: 12px">
+      <span class="ovl">Carte · modification</span>
+      <section class="panel" aria-label="Inspecteur de carte" style="overflow: hidden; box-shadow: var(--shadow)">
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div class="row" style="gap: 10px">
+            <button aria-label="Changer l'icône" style="width: 44px; height: 44px; border-radius: 10px; border: 1px dashed var(--line2); background: var(--surface2); color: var(--app); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></button>
+            <div style="flex: 1; display: flex; flex-direction: column; gap: 2px">
+              <label for="cn" style="position: absolute; left: -9999px">Nom</label>
+              <input id="cn" value="API commandes" style="font: 700 18px var(--f-title); border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin-left: -6px; background: transparent; color: var(--text)">
+              <label for="cs" style="position: absolute; left: -9999px">Sous-titre</label>
+              <input id="cs" value=":8443 · REST" class="mono" style="border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; margin-left: -6px; background: transparent; color: var(--muted)">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+            <div class="fld"><label for="cl">Couche</label><select id="cl"><option>Applications</option></select></div>
+            <div class="fld"><span class="lbl">Largeur</span>
+              <div class="seg" style="width: 100%"><button style="flex: 1; justify-content: center">S</button><button class="on" style="flex: 1; justify-content: center">M</button><button style="flex: 1; justify-content: center">L</button></div>
+            </div>
+          </div>
+          <div class="fld"><label for="cr">Rôle</label><textarea id="cr" rows="3">Reçoit le panier et les commandes du serveur web. Écrit dans PostgreSQL et Redis.</textarea></div>
+        </div>
+        <div style="border-top: 1px solid var(--line)">
+          <button class="btn ghost" style="width: 100%; height: 44px; border-radius: 0; justify-content: flex-start; padding: 0 16px" aria-expanded="true"><span style="transform: rotate(90deg); display: inline-flex"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span><b>Ports</b><span style="flex: 1"></span><span class="muted mono">2</span></button>
+          <div style="padding: 0 16px 14px; display: flex; flex-direction: column; gap: 6px">
+            <div class="row"><input value="8443" class="mono" aria-label="Port" style="width: 64px; height: 30px; border: 1px solid var(--line2); border-radius: 6px; padding: 0 8px; background: var(--surface); color: var(--text)"><select aria-label="Protocole" style="height: 30px; border: 1px solid var(--line2); border-radius: 6px; background: var(--surface); color: var(--text)"><option>TCP</option></select><input value="HTTPS · entrant" aria-label="Usage" style="flex: 1; min-width: 0; height: 30px; border: 1px solid var(--line2); border-radius: 6px; padding: 0 8px; background: var(--surface); color: var(--text)"><button class="ibtn" aria-label="Retirer le port 8443"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            <div class="row"><input value="22" class="mono" aria-label="Port" style="width: 64px; height: 30px; border: 1px solid var(--line2); border-radius: 6px; padding: 0 8px; background: var(--surface); color: var(--text)"><select aria-label="Protocole" style="height: 30px; border: 1px solid var(--line2); border-radius: 6px; background: var(--surface); color: var(--text)"><option>TCP</option></select><input value="SSH · via le bastion" aria-label="Usage" style="flex: 1; min-width: 0; height: 30px; border: 1px solid var(--line2); border-radius: 6px; padding: 0 8px; background: var(--surface); color: var(--text)"><button class="ibtn" aria-label="Retirer le port 22"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+            <button class="btn ghost sm" style="align-self: flex-start; color: var(--primary)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter un port</button>
+          </div>
+        </div>
+        <button class="btn ghost" style="width: 100%; height: 44px; border-radius: 0; border-top: 1px solid var(--line); justify-content: flex-start; padding: 0 16px" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Liens</b><span style="flex: 1"></span><span class="muted" style="font-size: 12px">2 entrants · 2 sortants</span></button>
+        <button class="btn ghost" style="width: 100%; height: 44px; border-radius: 0; border-top: 1px solid var(--line); justify-content: flex-start; padding: 0 16px" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Vigilance</b><span style="flex: 1"></span><span class="tag warn">1 point</span></button>
+        <button class="btn ghost" style="width: 100%; height: 44px; border-radius: 0; border-top: 1px solid var(--line); justify-content: flex-start; padding: 0 16px" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Hébergement</b><span style="flex: 1"></span><span class="muted" style="font-size: 12px">Non renseigné</span></button>
+        <button class="btn ghost" style="width: 100%; height: 44px; border-radius: 0; border-top: 1px solid var(--line); justify-content: flex-start; padding: 0 16px" aria-expanded="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg><b>Intérieur de la zone</b><span style="flex: 1"></span><span class="muted" style="font-size: 12px">3 composants</span></button>
+        <div style="padding: 12px 16px; border-top: 1px solid var(--line); display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--ok)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Enregistré dans le brouillon</div>
+      </section>
+    </div>
+
+    <div style="width: 380px; display: flex; flex-direction: column; gap: 12px">
+      <span class="ovl">Lien · modification</span>
+      <section class="panel" aria-label="Inspecteur de lien" style="overflow: hidden; box-shadow: var(--shadow)">
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+          <div class="row" style="gap: 8px">
+            <span class="chip" style="height: 32px; flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01M7 13h10M7 16.5h6"/></svg> Serveur web</span>
+            <button class="ibtn" aria-label="Inverser le sens"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+            <span class="chip" style="height: 32px; flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg> API commandes</span>
+          </div>
+          <div class="fld"><span class="lbl">Catégorie</span>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <button class="chip" aria-pressed="false"><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--internet)" stroke-width="2"></path></svg>Entrant</button>
+              <button class="chip" aria-pressed="false"><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--edge)" stroke-width="2" stroke-dasharray="5 3"></path></svg>Admin.</button>
+              <button class="chip" aria-pressed="true" style="border-color: var(--primary); background: var(--primary-soft); font-weight: 600"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Interne</button>
+              <button class="chip" aria-pressed="false"><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--data)" stroke-width="2" stroke-dasharray="9 3"></path></svg>Données</button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 100px minmax(0, 1fr); gap: 10px">
+            <div class="fld"><label for="lp">Port</label><input id="lp" value="8443" class="mono"></div>
+            <div class="fld"><label for="lpr">Protocole</label><select id="lpr"><option>TCP · HTTPS</option></select></div>
+          </div>
+          <div class="fld"><span class="lbl">Statut</span>
+            <div class="seg" style="width: 100%">
+              <button class="on" style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Ouvert</button>
+              <button style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> À ouvrir</button>
+              <button style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Fermé</button>
+            </div>
+          </div>
+          <div class="fld"><label for="lr">Raison</label><textarea id="lr" rows="2">Panier, commandes et comptes clients.</textarea></div>
+          <div class="fld"><span class="lbl">Tracé</span>
+            <div class="row">
+              <div class="seg"><button>Droit</button><button class="on">Courbe</button><button>Coudé</button></div>
+              <button class="btn ghost sm">Redresser</button>
+            </div>
+            <span class="help">Glissez le rond au milieu du trait pour le plier.</span>
+          </div>
+        </div>
+        <div class="sec">
+          <span class="ovl">Utilisé dans 2 simulations</span>
+          <button class="btn ghost sm" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Commande d'un client · étape 3</button>
+          <button class="btn ghost sm" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Panne de l'API · étape 1</button>
+        </div>
+        <div class="sec"><button class="btn dng sm" style="align-self: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Supprimer le lien</button></div>
+      </section>
+    </div>
+
+    <div style="width: 440px; display: flex; flex-direction: column; gap: 12px">
+      <span class="ovl">Équipement · vue physique</span>
+      <section class="panel" aria-label="Inspecteur d'équipement" style="overflow: hidden; box-shadow: var(--shadow)">
+        <div style="padding: 16px; display: flex; flex-direction: column; gap: 12px">
+          <div class="row" style="gap: 10px">
+            <span style="width: 44px; height: 44px; border-radius: 10px; background: var(--surface2); color: var(--edge); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10" rx="1.5"/><path d="M6 11h1.5M9.5 11H11M13 11h1.5M16.5 11H18M6 14h12"/></svg></span>
+            <div style="display: flex; flex-direction: column; gap: 2px">
+              <h2 style="font-size: 18px">Commutateur cœur</h2>
+              <span class="mono muted">sw-core-01 · Baie A · U12</span>
+            </div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px">
+            <div class="row" style="justify-content: space-between"><span class="ovl">Face avant · 12 ports</span><span class="muted" style="font-size: 12px">8 occupés</span></div>
+            <div style="padding: 10px; border-radius: 8px; background: var(--sunken); border: 1px solid var(--line); display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+              <sc-for list="{{ports}}" as="p" hint-placeholder-count="12">
+                <button aria-label="{{p.aria}}" style="{{p.style}}">{{p.n}}</button>
+              </sc-for>
+            </div>
+            <div class="row" style="gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap">
+              <span class="row" style="gap: 5px"><span style="width: 14px; height: 12px; border-radius: 3px; background: var(--edge)"></span>Câblé</span>
+              <span class="row" style="gap: 5px"><span style="width: 14px; height: 12px; border-radius: 3px; border: 1.5px solid var(--line2)"></span>Libre</span>
+              <span class="row" style="gap: 5px"><span style="width: 14px; height: 12px; border-radius: 3px; border: 1.5px dashed var(--danger)"></span>Désactivé</span>
+              <span class="row" style="gap: 5px"><span style="width: 14px; height: 12px; border-radius: 3px; background: var(--edge); outline: 2px solid var(--accent); outline-offset: 1px"></span>Sélection</span>
+            </div>
+          </div>
+          <div class="panel" style="padding: 12px; background: var(--surface2); display: flex; flex-direction: column; gap: 8px">
+            <div class="row" style="justify-content: space-between"><b class="mono" style="font-size: 13px">Gi0/3</b><span class="tag ok">Actif · 1 Gb/s</span></div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+              <div class="fld"><label for="pv">VLAN</label><input id="pv" value="20 · applications" class="mono"></div>
+              <div class="fld"><label for="pm">Mode</label><select id="pm"><option>Accès</option><option>Trunk</option></select></div>
+            </div>
+          </div>
+        </div>
+        <div class="sec">
+          <div class="row" style="justify-content: space-between"><span class="ovl">Câbles</span><button class="btn ghost sm" style="color: var(--primary)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter</button></div>
+          <div style="display: grid; grid-template-columns: 56px minmax(0, 1fr) 70px; gap: 0; font-size: 12px">
+            <span class="ovl" style="padding: 6px 0; font-size: 10px">Port</span><span class="ovl" style="padding: 6px 0; font-size: 10px">Vers</span><span class="ovl" style="padding: 6px 0; font-size: 10px">Type</span>
+            <span class="mono" style="padding: 7px 0; border-top: 1px solid var(--line)">Gi0/1</span><span style="padding: 7px 0; border-top: 1px solid var(--line)">Pare-feu · <span class="mono">port1</span></span><span style="padding: 7px 0; border-top: 1px solid var(--line)">Fibre</span>
+            <span class="mono" style="padding: 7px 0; border-top: 1px solid var(--line); background: var(--accent-soft)">Gi0/3</span><span style="padding: 7px 0; border-top: 1px solid var(--line); background: var(--accent-soft)">Serveur web · <span class="mono">eth0</span></span><span style="padding: 7px 0; border-top: 1px solid var(--line); background: var(--accent-soft)">Cuivre Cat6</span>
+            <span class="mono" style="padding: 7px 0; border-top: 1px solid var(--line)">Gi0/4</span><span style="padding: 7px 0; border-top: 1px solid var(--line)">API commandes · <span class="mono">eth0</span></span><span style="padding: 7px 0; border-top: 1px solid var(--line)">Cuivre Cat6</span>
+            <span class="mono" style="padding: 7px 0; border-top: 1px solid var(--line)">Gi0/7</span><span style="padding: 7px 0; border-top: 1px solid var(--line)">PostgreSQL · <span class="mono">eth1</span></span><span style="padding: 7px 0; border-top: 1px solid var(--line)">Cuivre Cat6</span>
+          </div>
+          <p class="help muted" style="font-size: 12px">Astuce : sur le canevas, glissez d'un port vers un autre équipement pour tirer un câble.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sombre":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const base = 'height: 34px; border-radius: 5px; font: 500 10px var(--f-mono); display: flex; align-items: center; justify-content: center; cursor: pointer;';
+    const st = {
+      c: base + 'background: var(--edge); color: var(--on-primary); border: 0;',
+      f: base + 'background: transparent; color: var(--muted); border: 1.5px solid var(--line2);',
+      d: base + 'background: transparent; color: var(--danger); border: 1.5px dashed var(--danger);',
+      s: base + 'background: var(--edge); color: var(--on-primary); border: 0; outline: 2px solid var(--accent); outline-offset: 2px;'
+    };
+    const lab = { c: 'câblé', f: 'libre', d: 'désactivé', s: 'câblé, sélectionné' };
+    const states = ['c','c','s','c','f','f','c','c','f','d','c','c'];
+    const ports = states.map((k, i) => ({ n: String(i + 1), style: st[k], aria: 'Port Gi0/' + (i + 1) + ', ' + lab[k] }));
+    return { rootClass: (this.props.sombre ?? false) ? 'at dark' : 'at', ports: ports };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Diagramme en consultation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 100%; min-height: 900px; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line)">
+  <a href="Projets.dc.html" aria-label="Atlas, retour aux projets" style="display: flex; align-items: center; gap: 8px; text-decoration: none; color: var(--text)">
+    <span style="width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+    <span style="font: 700 16px var(--f-title)">Atlas</span>
+  </a>
+  <nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted)">
+    <a href="Projets.dc.html" class="btn ghost sm" style="color: var(--muted)">Projets</a>
+    <span style="color: var(--line2)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    <span class="btn ghost sm" style="color: var(--muted)">Boutique en ligne</span>
+    <span style="color: var(--line2)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    <button class="btn ghost sm" style="font-weight: 600; color: var(--text)" aria-haspopup="listbox">Flux principaux <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    <span class="tag acc" style="margin-left: 4px">Cible</span>
+  </nav>
+  <div style="flex: 1 1 24px"></div>
+  <div class="seg" role="tablist" aria-label="Vue">
+    <button class="on" role="tab" aria-selected="true"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v6"/></svg> Flux</button>
+    <button role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg> Architecture</button>
+    <button role="tab" aria-selected="false"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg> Matrice</button>
+  </div>
+  <div style="flex: 1 1 24px"></div>
+  <button class="btn" style="width: 220px; justify-content: flex-start; color: var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg> Rechercher<span style="flex: 1"></span><span class="kbd">Ctrl K</span></button>
+  <button class="ibtn" aria-label="Historique des versions"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg></button>
+  <button class="btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg> Partager</button>
+  <a href="Edition.dc.html" class="btn pri"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Modifier</a>
+  <button class="ibtn" aria-label="Plus d'actions : importer, exporter, imprimer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+  <button aria-label="Compte de Ramsès Dagban" style="width: 32px; height: 32px; border-radius: 50%; border: 0; background: var(--primary-soft); color: var(--primary); font: 700 12px var(--f-ui)">RD</button>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; background: var(--surface); border-bottom: 1px solid var(--line)">
+  <span class="ovl" style="margin-right: 4px">Flux</span>
+  <button class="chip"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--internet)" stroke-width="2"></path></svg>Entrant</button>
+  <button class="chip"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--edge)" stroke-width="2" stroke-dasharray="5 3"></path></svg>Administration</button>
+  <button class="chip"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--faint)" stroke-width="1.5"></path></svg>Interne</button>
+  <button class="chip"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--data)" stroke-width="2" stroke-dasharray="9 3"></path></svg>Données</button>
+  <button class="chip off"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--ad)" stroke-width="2" stroke-dasharray="1 3" stroke-linecap="round"></path></svg>Services communs</button>
+  <button class="chip"><svg width="22" height="6" aria-hidden="true"><path d="M1 3h20" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="2 4" stroke-linecap="round"></path></svg>Attaque (exercice)</button>
+  <span style="width: 1px; height: 20px; background: var(--line); margin: 0 4px"></span>
+  <button class="btn ghost sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-6 8v6l-4-1v-5z"/></svg> Statut : tous <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+  <div style="flex: 1"></div>
+  <button class="btn sm" onClick="{{toggleSim}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Simuler un flux <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+</div>
+
+<div style="flex: 1 1 auto; display: flex; flex-wrap: wrap; min-height: 796px">
+
+  <main class="cv" aria-label="Schéma des flux" style="flex: 999 1 560px; min-width: 0; height: 796px">
+    <div class="band" style="top: 16px; height: 128px"><span class="bl"><i style="background: var(--internet)"></i>Utilisateurs</span></div>
+    <div class="band" style="top: 156px; height: 128px"><span class="bl"><i style="background: var(--edge)"></i>Périmètre</span></div>
+    <div class="band" style="top: 296px; height: 128px"><span class="bl"><i style="background: var(--app)"></i>Applications</span></div>
+    <div class="band" style="top: 436px; height: 128px"><span class="bl"><i style="background: var(--data)"></i>Données</span></div>
+    <div class="band" style="top: 576px; height: 128px"><span class="bl"><i style="background: var(--ad)"></i>Services communs</span></div>
+
+    <svg width="1100" height="720" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true">
+      <defs>
+        <marker id="m-i" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--internet)"></path></marker>
+        <marker id="m-e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--edge)"></path></marker>
+        <marker id="m-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--faint)"></path></marker>
+        <marker id="m-d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--data)"></path></marker>
+        <marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"></path></marker>
+      </defs>
+      <g opacity="{{dimOp}}">
+        <path class="lnk" d="M644 106V192" stroke="var(--edge)" stroke-dasharray="5 3" marker-end="url(#m-e)"></path>
+        <path class="lnk" d="M630 246C630 300 440 290 440 332" stroke="var(--edge)" stroke-dasharray="5 3" marker-end="url(#m-e)"></path>
+        <path class="lnk" d="M660 246V332" stroke="var(--edge)" stroke-dasharray="5 3" marker-end="url(#m-e)"></path>
+        <path class="lnk" d="M610 386C610 432 400 428 400 472" stroke="var(--data)" stroke-dasharray="9 3" marker-end="url(#m-d)"></path>
+        <path class="lnk" d="M644 386V472" stroke="var(--data)" stroke-dasharray="9 3" marker-end="url(#m-d)"></path>
+        <path class="lnk" d="M884 386C884 432 690 428 690 472" stroke="var(--data)" stroke-dasharray="9 3" marker-end="url(#m-d)"></path>
+        <path class="lnk" d="M904 386V472" stroke="var(--data)" stroke-dasharray="9 3" marker-end="url(#m-d)"></path>
+        <path class="lnk" d="M944 106C944 150 452 150 452 192" stroke="var(--accent)" stroke-width="2.4" stroke-dasharray="2 4" stroke-linecap="round" marker-end="url(#m-a)"></path>
+      </g>
+      <path class="lnk" d="M384 106V192" stroke="{{litIn}}" stroke-width="{{litW}}" marker-end="{{litMarkI}}"></path>
+      <path class="lnk" d="M384 246V332" stroke="{{litIn}}" stroke-width="{{litW}}" marker-end="{{litMarkI}}"></path>
+      <path class="lnk" d="M470 360H558" stroke="{{litInt}}" stroke-width="{{litW}}" marker-end="{{litMarkF}}"></path>
+    </svg>
+
+    <div class="callout" style="left: 486px; top: 336px; background: var(--surface); color: var(--text); border: 1px solid var(--line2)"><span class="mono">8443</span></div>
+
+    <div class="nd {{k.cli}}" style="left: 300px; top: 54px"><span class="ni" style="color: var(--internet)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18l-2-4H5z"/></svg></span><span><b>Clients</b><small>navigateurs · mobiles</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 560px; top: 54px"><span class="ni" style="color: var(--internet)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><b>Administrateurs</b><small>réseau interne</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 860px; top: 54px; border-style: dashed"><span class="ni" style="color: var(--wan)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="5"/><path d="M9.5 9h.01M14.5 9h.01M10 12h4M7 20l2-4h6l2 4"/></svg></span><span><b>Attaquant (exercice)</b><small>198.51.100.7</small></span></div>
+    <div class="nd {{k.waf}}" style="left: 300px; top: 194px"><span class="ni" style="color: var(--edge)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg></span><span><b>Pare-feu applicatif</b><small>:443 TLS · filtrage</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 560px; top: 194px"><span class="ni" style="color: var(--edge)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3.5"/></svg></span><span><b>Bastion SSH</b><small>:22 · clés uniquement</small></span></div>
+    <div class="nd {{k.web}}" style="left: 300px; top: 334px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01M7 13h10M7 16.5h6"/></svg></span><span><b>Serveur web</b><small>:8080 · pages, panier</small></span><span class="zoom"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> 4</span></div>
+    <div class="nd {{k.api}}" style="left: 560px; top: 334px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>API commandes</b><small>:8443 · REST</small></span><span class="zoom"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> 3</span></div>
+    <div class="nd {{k.dim}}" style="left: 820px; top: 334px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="5" height="14" rx="1"/><rect x="10" y="5" width="5" height="14" rx="1"/><path d="M17.5 12h4M19.5 10l2 2-2 2"/></svg></span><span><b>Tâches de fond</b><small>e-mails · factures</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 300px; top: 474px"><span class="ni" style="color: var(--data)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span><b>PostgreSQL</b><small>:5432 · commandes</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 560px; top: 474px"><span class="ni" style="color: var(--data)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span><b>Redis</b><small>:6379 · sessions</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 820px; top: 474px"><span class="ni" style="color: var(--data)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h.01M10 14h.01M14 10h4"/></svg></span><span><b>Stockage objets</b><small>:9000 · factures PDF</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 300px; top: 614px"><span class="ni" style="color: var(--ad)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="6" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 8.5V13M5 15.5V13h14v2.5"/></svg></span><span><b>Annuaire · SSO</b><small>:443 OIDC</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 560px; top: 614px"><span class="ni" style="color: var(--ad)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg></span><span><b>Journaux</b><small>:6514 syslog TLS</small></span></div>
+    <div class="nd {{k.dim}}" style="left: 820px; top: 614px"><span class="ni" style="color: var(--ad)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span><span><b>Messagerie</b><small>:587 STARTTLS</small></span></div>
+
+    <div class="panel" style="position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 2px; padding: 4px; box-shadow: var(--shadow)">
+      <button class="ibtn" aria-label="Dézoomer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+      <button class="btn ghost sm mono" style="min-width: 56px; justify-content: center">100 %</button>
+      <button class="ibtn" aria-label="Zoomer"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="ibtn" aria-label="Ajuster à l'écran"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      <span style="width: 1px; height: 20px; background: var(--line); margin: 0 4px"></span>
+      <button class="btn ghost sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg> Légende</button>
+    </div>
+
+    <sc-if value="{{sim}}" hint-placeholder-val="{{ true }}">
+      <div class="panel" role="region" aria-label="Lecture de la simulation" style="position: absolute; left: 50%; transform: translateX(-50%); bottom: 16px; width: 640px; max-width: calc(100% - 32px); padding: 10px 12px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px">
+        <div class="row">
+          <button class="ibtn" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14L8 12zM6 5v14"/></svg></button>
+          <button class="ibtn on" aria-label="Pause"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+          <button class="ibtn" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l10-7zM18 5v14"/></svg></button>
+          <div style="display: flex; flex-direction: column; margin-left: 4px">
+            <span style="font-weight: 600">Commande d'un client</span>
+            <span class="muted" style="font-size: 12px">Étape 3 sur 5 · <span class="mono">30/11/2026 14:02</span></span>
+          </div>
+          <div style="flex: 1"></div>
+          <button class="btn ghost sm mono">1×</button>
+          <button class="btn ghost sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Éditer</button>
+          <button class="ibtn" aria-label="Fermer la simulation" onClick="{{toggleSim}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div style="position: relative; height: 18px; display: flex; align-items: center">
+          <div style="position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 2px; background: var(--line)"></div>
+          <div style="position: absolute; left: 6px; width: 50%; height: 3px; border-radius: 2px; background: var(--accent)"></div>
+          <div style="position: relative; display: flex; justify-content: space-between; width: 100%">
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span>
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--accent)"></span>
+            <span style="width: 16px; height: 16px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft)"></span>
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line2)"></span>
+            <span style="width: 12px; height: 12px; border-radius: 50%; background: var(--surface); border: 2px solid var(--line2)"></span>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <div class="panel" aria-hidden="true" style="position: absolute; right: 16px; bottom: 16px; width: 150px; height: 96px; padding: 6px; display: flex; flex-direction: column; gap: 4px">
+      <div style="height: 14px; border-radius: 3px; background: var(--surface2)"></div>
+      <div style="height: 14px; border-radius: 3px; background: var(--surface2)"></div>
+      <div style="height: 14px; border-radius: 3px; background: var(--surface2)"></div>
+      <div style="height: 14px; border-radius: 3px; background: var(--surface2)"></div>
+      <div style="position: absolute; left: 20px; top: 10px; width: 90px; height: 60px; border: 2px solid var(--primary); border-radius: 4px"></div>
+    </div>
+  </main>
+
+  <aside aria-label="Inspecteur" style="flex: 1 1 340px; min-width: 0; background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column; min-height: 796px">
+    <div style="padding: 16px; display: flex; flex-direction: column; gap: 10px">
+      <div class="row" style="justify-content: space-between">
+        <span class="ovl">Carte</span>
+        <button class="ibtn" aria-label="Fermer l'Inspecteur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="row" style="gap: 12px; align-items: flex-start">
+        <span style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface2); color: var(--app); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span>
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <h2 style="font-size: 18px">API commandes</h2>
+          <span class="mono muted">:8443 · REST</span>
+        </div>
+      </div>
+      <div class="row" style="flex-wrap: wrap; gap: 6px">
+        <span class="tag"><i style="width: 8px; height: 8px; border-radius: 2px; background: var(--app); display: inline-block"></i>Applications</span>
+        <span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> En service</span>
+      </div>
+      <div class="row" style="gap: 6px; margin-top: 4px">
+        <button class="btn sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> Ouvrir la zone</button>
+        <a href="Edition.dc.html" class="btn sm ghost"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Modifier</a>
+      </div>
+    </div>
+    <div class="sec">
+      <span class="ovl">Rôle</span>
+      <p>Reçoit le panier et les commandes du serveur web. Écrit les commandes dans PostgreSQL et les sessions dans Redis.</p>
+    </div>
+    <div class="sec">
+      <span class="ovl">Ports</span>
+      <div class="row" style="justify-content: space-between"><span class="mono">8443/tcp</span><span class="muted" style="font-size: 12px">HTTPS · entrant</span></div>
+      <div class="row" style="justify-content: space-between"><span class="mono">22/tcp</span><span class="muted" style="font-size: 12px">SSH · via le bastion</span></div>
+    </div>
+    <div class="sec">
+      <div class="row" style="justify-content: space-between"><span class="ovl">Liens</span><span class="muted" style="font-size: 12px">2 entrants · 2 sortants</span></div>
+      <button class="btn ghost" style="justify-content: flex-start; height: 30px; padding: 0 6px"><span class="muted"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Serveur web<span style="flex: 1"></span><span class="mono muted">8443</span><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--faint)" stroke-width="1.5"></path></svg></button>
+      <button class="btn ghost" style="justify-content: flex-start; height: 30px; padding: 0 6px"><span class="muted"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></span>Bastion SSH<span style="flex: 1"></span><span class="mono muted">22</span><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--edge)" stroke-width="2" stroke-dasharray="5 3"></path></svg></button>
+      <button class="btn ghost" style="justify-content: flex-start; height: 30px; padding: 0 6px"><span class="muted"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>PostgreSQL<span style="flex: 1"></span><span class="mono muted">5432</span><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--data)" stroke-width="2" stroke-dasharray="9 3"></path></svg></button>
+      <button class="btn ghost" style="justify-content: flex-start; height: 30px; padding: 0 6px"><span class="muted"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>Redis<span style="flex: 1"></span><span class="mono muted">6379</span><svg width="18" height="6" aria-hidden="true"><path d="M1 3h16" stroke="var(--data)" stroke-width="2" stroke-dasharray="9 3"></path></svg></button>
+    </div>
+    <div class="sec">
+      <span class="ovl">Vigilance</span>
+      <div class="row" style="align-items: flex-start; gap: 8px; padding: 10px; border-radius: 8px; background: var(--warn-soft); color: var(--warn)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg><span style="color: var(--text)">Exposée indirectement par le serveur web. Surveiller les erreurs 4xx et 5xx dans les journaux.</span></div>
+    </div>
+    <div class="sec">
+      <span class="ovl">Hébergement</span>
+      <p class="muted">Non renseigné.</p>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sombre":{"editor":"boolean","default":false,"section":"Thème"},"simulation":{"editor":"boolean","default":false,"section":"État"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sim = (this.state && this.state.sim !== undefined) ? this.state.sim : !!this.props.simulation;
+    const sombre = this.props.sombre ?? false;
+    const hot = sim ? 'hot' : '';
+    return {
+      rootClass: sombre ? 'at dark' : 'at',
+      sim: sim,
+      toggleSim: () => this.setState({ sim: !sim }),
+      dimOp: sim ? 0.25 : 1,
+      litIn: sim ? 'var(--accent)' : 'var(--internet)',
+      litInt: sim ? 'var(--accent)' : 'var(--faint)',
+      litW: sim ? 2.6 : 1.6,
+      litMarkI: sim ? 'url(#m-a)' : 'url(#m-i)',
+      litMarkF: sim ? 'url(#m-a)' : 'url(#m-f)',
+      k: { cli: hot, waf: hot, web: hot, api: sim ? 'hot sel' : 'sel', dim: sim ? 'dim' : '' }
+    };
+  }
+}
+</script>
+</body>
+</html>

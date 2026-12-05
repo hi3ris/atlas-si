@@ -1,0 +1,18 @@
+%% Organigramme d'exemple (données fictives)
+flowchart LR
+  subgraph ext [Internet]
+    cli([Clients])
+    adm[Administrateurs]
+  end
+  subgraph Salle A
+    fw{{Pare-feu}}
+    web[Portail web]
+    api["API / REST"]
+    bdd[(PostgreSQL)]
+  end
+  cli -->|443| fw --> web
+  web -- TCP 8443 --> api
+  api -.->|lecture et écriture| bdd
+  adm & cli --> fw
+  seul[Forme isolée]
+  classDef rouge fill:#f00

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas · maquettes</title>
+<link rel="stylesheet" href="../atlas.css">
+<link rel="stylesheet" href="../atlas-accueil.css">
+<style>
+body{margin:0}
+main{max-width:1280px;margin:0 auto;padding:40px 24px 64px;display:flex;flex-direction:column;gap:32px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.g a{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-decoration:none;box-shadow:var(--shadow-card)}
+.g a:hover{border-color:var(--line2)}
+.g a:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.g img{width:100%;height:180px;object-fit:cover;object-position:top left;border-radius:8px;border:1px solid var(--line);background:var(--surface2)}
+.g small{font:400 11px var(--font-mono,var(--f-mono));color:var(--muted);word-break:break-all}
+</style>
+</head>
+<body class="at">
+<main>
+<header style="display:flex;flex-direction:column;gap:6px">
+<span class="coord" style="letter-spacing:.14em">ATLAS · MAQUETTES</span>
+<h1 style="font-size:32px">Maquettes de la refonte</h1>
+<p class="muted">Chaque vignette ouvre la maquette interactive ; les propriétés passent dans l'adresse. Première version de l'accueil (« planche d'atlas ») : <a href="archive/planche/Connexion.dc.html">archive</a>.</p>
+</header>
+<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:20px">Connexion</h2><div class="g">
+<a href="Connexion.dc.html?animation=false"><img src="rendus/connexion.png" alt="" loading="lazy"><b>Connexion</b><small>Connexion.dc.html?animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=inscription&amp;animation=false"><img src="rendus/connexion-inscription.png" alt="" loading="lazy"><b>Connexion inscription</b><small>Connexion.dc.html?etat=inscription&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=premier&amp;animation=false"><img src="rendus/connexion-premier-lancement.png" alt="" loading="lazy"><b>Connexion premier lancement</b><small>Connexion.dc.html?etat=premier&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=erreur&amp;animation=false"><img src="rendus/connexion-erreur.png" alt="" loading="lazy"><b>Connexion erreur</b><small>Connexion.dc.html?etat=erreur&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=essais&amp;animation=false"><img src="rendus/connexion-trop-d-essais.png" alt="" loading="lazy"><b>Connexion trop d essais</b><small>Connexion.dc.html?etat=essais&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=envoi&amp;animation=false"><img src="rendus/connexion-envoi.png" alt="" loading="lazy"><b>Connexion envoi</b><small>Connexion.dc.html?etat=envoi&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?sombre=true&amp;animation=false"><img src="rendus/connexion-sombre.png" alt="" loading="lazy"><b>Connexion sombre</b><small>Connexion.dc.html?sombre=true&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?etat=premier&amp;sombre=true&amp;animation=false"><img src="rendus/connexion-premier-lancement-sombre.png" alt="" loading="lazy"><b>Connexion premier lancement sombre</b><small>Connexion.dc.html?etat=premier&amp;sombre=true&amp;animation=false · 1440 px</small></a>
+<a href="Connexion.dc.html?animation=false"><img src="rendus/connexion-1024.png" alt="" loading="lazy"><b>Connexion 1024</b><small>Connexion.dc.html?animation=false · 1024 px</small></a>
+<a href="Connexion.dc.html?animation=false"><img src="rendus/connexion-390.png" alt="" loading="lazy"><b>Connexion 390</b><small>Connexion.dc.html?animation=false · 390 px</small></a>
+<a href="Connexion.dc.html?etat=erreur&amp;sombre=true&amp;animation=false"><img src="rendus/connexion-390-sombre-erreur.png" alt="" loading="lazy"><b>Connexion 390 sombre erreur</b><small>Connexion.dc.html?etat=erreur&amp;sombre=true&amp;animation=false · 390 px</small></a>
+</div></section>
+<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:20px">Mes projets</h2><div class="g">
+<a href="Projets.dc.html"><img src="rendus/projets.png" alt="" loading="lazy"><b>Projets</b><small>Projets.dc.html · 1440 px</small></a>
+<a href="Projets.dc.html?etat=vide"><img src="rendus/projets-vide.png" alt="" loading="lazy"><b>Projets vide</b><small>Projets.dc.html?etat=vide · 1440 px</small></a>
+<a href="Projets.dc.html?etat=aucun-resultat"><img src="rendus/projets-recherche-sans-resultat.png" alt="" loading="lazy"><b>Projets recherche sans resultat</b><small>Projets.dc.html?etat=aucun-resultat · 1440 px</small></a>
+<a href="Projets.dc.html?etat=un-seul"><img src="rendus/projets-un-seul.png" alt="" loading="lazy"><b>Projets un seul</b><small>Projets.dc.html?etat=un-seul · 1440 px</small></a>
+<a href="Projets.dc.html?etat=trente"><img src="rendus/projets-trente.png" alt="" loading="lazy"><b>Projets trente</b><small>Projets.dc.html?etat=trente · 1440 px</small></a>
+<a href="Projets.dc.html?dialogue=true"><img src="rendus/projets-nouveau-projet.png" alt="" loading="lazy"><b>Projets nouveau projet</b><small>Projets.dc.html?dialogue=true · 1440 px</small></a>
+<a href="Projets.dc.html?renommer=true&amp;menuCompte=true"><img src="rendus/projets-renommer-menu-compte.png" alt="" loading="lazy"><b>Projets renommer menu compte</b><small>Projets.dc.html?renommer=true&amp;menuCompte=true · 1440 px</small></a>
+<a href="Projets.dc.html?sombre=true"><img src="rendus/projets-sombre.png" alt="" loading="lazy"><b>Projets sombre</b><small>Projets.dc.html?sombre=true · 1440 px</small></a>
+<a href="Projets.dc.html?etat=vide&amp;sombre=true&amp;admin=false"><img src="rendus/projets-vide-sombre-lecteur.png" alt="" loading="lazy"><b>Projets vide sombre lecteur</b><small>Projets.dc.html?etat=vide&amp;sombre=true&amp;admin=false · 1440 px</small></a>
+<a href="Projets.dc.html"><img src="rendus/projets-1024.png" alt="" loading="lazy"><b>Projets 1024</b><small>Projets.dc.html · 1024 px</small></a>
+<a href="Projets.dc.html"><img src="rendus/projets-390.png" alt="" loading="lazy"><b>Projets 390</b><small>Projets.dc.html · 390 px</small></a>
+<a href="Projets.dc.html?etat=trente&amp;sombre=true"><img src="rendus/projets-390-trente-sombre.png" alt="" loading="lazy"><b>Projets 390 trente sombre</b><small>Projets.dc.html?etat=trente&amp;sombre=true · 390 px</small></a>
+</div></section>
+<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:20px">Architecture physique</h2><div class="g">
+<a href="Physique.dc.html"><img src="rendus/physique.png" alt="" loading="lazy"><b>Physique</b><small>Physique.dc.html · 1440 px</small></a>
+<a href="Physique.dc.html?simulation=true"><img src="rendus/physique-simulation.png" alt="" loading="lazy"><b>Physique simulation</b><small>Physique.dc.html?simulation=true · 1440 px</small></a>
+<a href="Physique.dc.html?face=avant&amp;selection=swc&amp;sombre=true"><img src="rendus/physique-face-avant-sombre.png" alt="" loading="lazy"><b>Physique face avant sombre</b><small>Physique.dc.html?face=avant&amp;selection=swc&amp;sombre=true · 1440 px</small></a>
+<a href="Physique.dc.html?cables=tous&amp;selection=swc"><img src="rendus/physique-tous-les-cables.png" alt="" loading="lazy"><b>Physique tous les cables</b><small>Physique.dc.html?cables=tous&amp;selection=swc · 1440 px</small></a>
+<a href="Physique.dc.html?selection=db"><img src="rendus/physique-serveur-db.png" alt="" loading="lazy"><b>Physique serveur db</b><small>Physique.dc.html?selection=db · 1440 px</small></a>
+</div></section>
+<section style="display:flex;flex-direction:column;gap:12px"><h2 style="font-size:20px">Éditeur</h2><div class="g">
+<a href="Main.dc.html"><img src="rendus/editeur-consultation.png" alt="" loading="lazy"><b>Editeur consultation</b><small>Main.dc.html · 1440 px</small></a>
+<a href="Main.dc.html?simulation=true"><img src="rendus/editeur-simulation.png" alt="" loading="lazy"><b>Editeur simulation</b><small>Main.dc.html?simulation=true · 1440 px</small></a>
+<a href="Edition.dc.html"><img src="rendus/editeur-modification.png" alt="" loading="lazy"><b>Editeur modification</b><small>Edition.dc.html · 1440 px</small></a>
+<a href="Structure.dc.html"><img src="rendus/architecture-ecran.png" alt="" loading="lazy"><b>Architecture ecran</b><small>Structure.dc.html · 1440 px</small></a>
+<a href="Inspecteur.dc.html"><img src="rendus/inspecteur.png" alt="" loading="lazy"><b>Inspecteur</b><small>Inspecteur.dc.html · 1440 px</small></a>
+<a href="Simulation.dc.html"><img src="rendus/editeur-de-simulation.png" alt="" loading="lazy"><b>Editeur de simulation</b><small>Simulation.dc.html · 1440 px</small></a>
+<a href="Partage.dc.html"><img src="rendus/partage.png" alt="" loading="lazy"><b>Partage</b><small>Partage.dc.html · 1440 px</small></a>
+<a href="PremierUsage.dc.html"><img src="rendus/premier-usage.png" alt="" loading="lazy"><b>Premier usage</b><small>PremierUsage.dc.html · 1440 px</small></a>
+<a href="Systeme.dc.html"><img src="rendus/systeme-de-design.png" alt="" loading="lazy"><b>Systeme de design</b><small>Systeme.dc.html · 1440 px</small></a>
+</div></section>
+</main>
+</body>
+</html>

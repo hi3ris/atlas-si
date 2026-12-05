@@ -1,0 +1,39 @@
+version: "3.9"   # exemple
+x-commun: &commun
+  restart: unless-stopped
+services:
+  web:
+    <<: *commun
+    image: nginx:1.27
+    ports:
+      - "443:443"
+      - "127.0.0.1:8080:80/tcp"
+    depends_on:
+      - api
+    networks: [front]
+  api:
+    build: ./api
+    expose: ["8000"]
+    environment:
+      DATABASE_URL: "postgres://app:NE-PAS-REPRENDRE@db:5432/app"
+      CACHE_HOST: cache
+      NOTE: "db # pas un commentaire"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - front
+      - back
+  db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=NE-PAS-REPRENDRE
+    networks:
+      back: {}
+  cache:
+    image: redis:7
+    networks: [back]
+  seul:
+    image: busybox
+volumes:
+  data: {}

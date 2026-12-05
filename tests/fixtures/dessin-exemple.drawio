@@ -1,0 +1,12 @@
+<mxfile host="app.diagrams.net"><diagram name="Réseau" id="p1"><mxGraphModel><root>
+<mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="z1" value="Salle A" style="swimlane;" vertex="1" parent="1"><mxGeometry x="200" y="20" width="400" height="300" as="geometry"/></mxCell>
+<mxCell id="a" value="Clients" style="rounded=1;" vertex="1" parent="1"><mxGeometry x="20" y="40" width="120" height="60" as="geometry"/></mxCell>
+<mxCell id="b" value="&lt;b&gt;Portail&lt;/b&gt;&lt;br&gt;web" style="rounded=0;html=1;" vertex="1" parent="z1"><mxGeometry x="20" y="40" width="120" height="60" as="geometry"/></mxCell>
+<object label="Base &amp; cache" id="c"><mxCell style="shape=cylinder;" vertex="1" parent="z1"><mxGeometry x="200" y="40" width="80" height="80" as="geometry"/></mxCell></object>
+<mxCell id="n" value="Note libre" vertex="1" parent="1"/>
+<mxCell id="e1" value="443" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" edge="1" parent="1" source="b" target="c"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2l" value="lecture" style="edgeLabel;" vertex="1" connectable="0" parent="e2"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e3" value="perdu" edge="1" parent="1" source="a"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram><diagram name="Brouillon" id="p2"><mxGraphModel><root><mxCell id="0"/></root></mxGraphModel></diagram></mxfile>

@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Éditeur de simulation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 100%; min-height: 900px; display: flex; flex-direction: column; border-top: 3px solid var(--primary)">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 56px; padding: 8px 16px; background: var(--primary-soft); border-bottom: 1px solid var(--line)">
+  <span style="width: 28px; height: 28px; border-radius: 8px; background: var(--text); color: var(--bg); display: flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+  <nav aria-label="Fil d'Ariane" style="display: flex; align-items: center; gap: 4px; font-size: 13px; color: var(--muted)">
+    <span class="btn ghost sm" style="color: var(--muted)">Boutique en ligne</span><span style="color: var(--line2)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    <span class="btn ghost sm" style="color: var(--muted)">Flux principaux</span><span style="color: var(--line2)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    <span class="btn ghost sm" style="font-weight: 600; color: var(--text)">Simulation : Commande d'un client</span>
+  </nav>
+  <span class="tag pri" style="height: 26px; font-weight: 600"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Mode modification</span>
+  <div style="flex: 1"></div>
+  <button class="ibtn" aria-label="Annuler"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="ibtn" aria-label="Rétablir"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <button class="btn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Lire depuis le début</button>
+  <a href="Main.dc.html" class="btn pri"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Terminer</a>
+</header>
+
+<div style="flex: 1; display: flex; flex-wrap: wrap; min-height: 841px">
+
+  <nav aria-label="Simulations et étapes" style="flex: 1 1 260px; max-width: 280px; background: var(--surface); border-right: 1px solid var(--line); display: flex; flex-direction: column">
+    <div style="padding: 16px 12px 8px; display: flex; flex-direction: column; gap: 4px">
+      <div class="row" style="justify-content: space-between; padding: 0 4px"><span class="ovl">Simulations</span><button class="ibtn" aria-label="Nouvelle simulation"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
+      <button class="btn ghost" style="justify-content: flex-start; background: var(--primary-soft); color: var(--primary); font-weight: 600"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Commande d'un client<span style="flex: 1"></span><span class="mono" style="font-size: 11px">5</span></button>
+      <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Panne de l'API<span style="flex: 1"></span><span class="mono muted" style="font-size: 11px">3</span></button>
+      <button class="btn ghost" style="justify-content: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg> Intrusion (exercice)<span style="flex: 1"></span><span class="mono muted" style="font-size: 11px">7</span></button>
+    </div>
+    <div style="padding: 12px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px">
+      <div class="row" style="justify-content: space-between; padding: 0 4px"><span class="ovl">Étapes</span><span class="muted" style="font-size: 12px">glisser pour réordonner</span></div>
+      <sc-for list="{{steps}}" as="s" hint-placeholder-count="5">
+        <button onClick="{{s.pick}}" style="{{s.style}}">
+          <span style="color: var(--faint)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg></span>
+          <span style="width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font: 700 11px var(--f-ui); background: var(--surface2)">{{s.n}}</span>
+          <span style="display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 0">
+            <span style="font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px">{{s.t}}</span>
+            <span class="mono muted" style="font-size: 11px">{{s.d}}</span>
+          </span>
+        </button>
+      </sc-for>
+      <button class="btn ghost sm" style="justify-content: flex-start; color: var(--primary); margin-top: 4px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter une étape</button>
+    </div>
+  </nav>
+
+  <main style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column">
+    <div class="cv" style="flex: 1; min-height: 600px">
+      <div class="panel" style="position: absolute; left: 50%; transform: translateX(-50%); top: 16px; z-index: 2; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-size: 13px; box-shadow: var(--shadow)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> Cliquez un trait ou une carte pour l'allumer à l'étape {{cur}}.</div>
+      <div class="band" style="top: 70px; height: 130px"><span class="bl"><i style="background: var(--internet)"></i>Utilisateurs</span></div>
+      <div class="band" style="top: 212px; height: 130px"><span class="bl"><i style="background: var(--edge)"></i>Périmètre</span></div>
+      <div class="band" style="top: 354px; height: 130px"><span class="bl"><i style="background: var(--app)"></i>Applications</span></div>
+      <div class="band" style="top: 496px; height: 100px"><span class="bl"><i style="background: var(--data)"></i>Données</span></div>
+      <svg width="900" height="620" style="position: absolute; left: 0; top: 0; overflow: visible" aria-hidden="true">
+        <defs><marker id="s-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--accent)"></path></marker>
+        <marker id="s-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--line2)"></path></marker></defs>
+        <path class="lnk" d="M284 162V248" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#s-a)"></path>
+        <path class="lnk" d="M284 302V390" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#s-a)"></path>
+        <path class="lnk" d="M370 416H458" stroke="var(--accent)" stroke-width="2.6" marker-end="url(#s-a)"></path>
+        <path class="lnk" d="M544 162V248" stroke="var(--line2)" stroke-dasharray="5 3" marker-end="url(#s-f)"></path>
+        <path class="lnk" d="M544 302V390" stroke="var(--line2)" stroke-dasharray="5 3" marker-end="url(#s-f)"></path>
+        <path class="lnk" d="M520 442C520 490 300 480 300 524" stroke="var(--line2)" stroke-dasharray="9 3" marker-end="url(#s-f)"></path>
+      </svg>
+      <span style="position: absolute; left: 380px; top: 398px; width: 30px; height: 18px"></span>
+      <div class="nd hot" style="left: 200px; top: 110px"><span class="ni" style="color: var(--internet)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18l-2-4H5z"/></svg></span><span><b>Clients</b><small>navigateurs</small></span></div>
+      <div class="nd dim" style="left: 460px; top: 110px"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span><span><b>Administrateurs</b><small>réseau interne</small></span></div>
+      <div class="nd hot" style="left: 200px; top: 250px"><span class="ni" style="color: var(--edge)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg></span><span><b>Pare-feu applicatif</b><small>:443</small></span></div>
+      <div class="nd dim" style="left: 460px; top: 250px"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><circle cx="12" cy="11" r="2"/><path d="M12 13v3.5"/></svg></span><span><b>Bastion SSH</b><small>:22</small></span></div>
+      <div class="nd hot" style="left: 200px; top: 390px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01M7 13h10M7 16.5h6"/></svg></span><span><b>Serveur web</b><small>:8080</small></span></div>
+      <div class="nd hot" style="left: 460px; top: 390px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>API commandes</b><small>:8443</small></span><span class="tag acc" style="position: absolute; right: -8px; top: -10px; height: 20px; font-size: 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> alerte</span></div>
+      <div class="nd dim" style="left: 200px; top: 526px"><span class="ni"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span><b>PostgreSQL</b><small>:5432</small></span></div>
+      <div class="callout" style="left: 476px; top: 342px">Allumé à l'étape 3 · clic pour éteindre</div>
+    </div>
+
+    <section aria-label="Chronologie" style="background: var(--surface); border-top: 1px solid var(--line); padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 10px">
+      <div class="row">
+        <button class="ibtn" aria-label="Étape précédente"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5v14L8 12zM6 5v14"/></svg></button>
+        <button class="ibtn on" aria-label="Lire"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg></button>
+        <button class="ibtn" aria-label="Étape suivante"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 5v14l10-7zM18 5v14"/></svg></button>
+        <span class="mono" style="margin-left: 8px">30/11/2026 · 14:02:10</span>
+        <span style="flex: 1"></span>
+        <span class="muted" style="font-size: 12px">Vitesse</span>
+        <div class="seg"><button>0,5×</button><button class="on">1×</button><button>2×</button></div>
+        <button class="btn ghost sm">Étapes à intervalles égaux</button>
+      </div>
+      <div style="position: relative; height: 64px">
+        <div style="position: absolute; left: 0; right: 0; top: 24px; height: 28px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--line)"></div>
+        <div style="position: absolute; left: 0%; top: 24px; width: 14%; height: 28px; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 11px; padding: 6px 8px; color: var(--text); overflow: hidden; white-space: nowrap">1 · Arrivée</div>
+        <div style="position: absolute; left: 15%; top: 24px; width: 14%; height: 28px; border-radius: 6px; background: var(--accent-soft); border: 1px solid var(--accent); font-size: 11px; padding: 6px 8px; color: var(--text); overflow: hidden; white-space: nowrap">2 · Filtrage</div>
+        <div style="position: absolute; left: 30%; top: 22px; width: 22%; height: 32px; border-radius: 6px; background: var(--accent); font-size: 12px; font-weight: 600; padding: 7px 8px; color: var(--on-primary); overflow: hidden; white-space: nowrap; box-shadow: 0 0 0 3px var(--accent-soft)">3 · Passage de commande</div>
+        <div style="position: absolute; left: 53%; top: 24px; width: 24%; height: 28px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line2); font-size: 11px; padding: 6px 8px; color: var(--muted); overflow: hidden; white-space: nowrap">4 · Écriture en base</div>
+        <div style="position: absolute; left: 78%; top: 24px; width: 22%; height: 28px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line2); font-size: 11px; padding: 6px 8px; color: var(--muted); overflow: hidden; white-space: nowrap">5 · Confirmation</div>
+        <div style="position: absolute; left: 41%; top: 12px; width: 2px; height: 50px; background: var(--text)"></div>
+        <div class="mono muted" style="position: absolute; left: 0; top: 0; font-size: 11px">14:00</div>
+        <div class="mono muted" style="position: absolute; left: 30%; top: 0; font-size: 11px">14:02</div>
+        <div class="mono muted" style="position: absolute; left: 53%; top: 0; font-size: 11px">14:04</div>
+        <div class="mono muted" style="position: absolute; right: 0; top: 0; font-size: 11px">14:10</div>
+      </div>
+    </section>
+  </main>
+
+  <aside aria-label="Étape" style="flex: 1 1 340px; max-width: 360px; background: var(--surface); border-left: 1px solid var(--line); display: flex; flex-direction: column">
+    <div style="padding: 16px; display: flex; flex-direction: column; gap: 14px">
+      <div class="row" style="justify-content: space-between"><span class="ovl">Étape {{cur}} sur 5</span><button class="ibtn" aria-label="Autres actions"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button></div>
+      <div class="fld"><label for="st">Titre</label><input id="st" value="{{curTitle}}"></div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+        <div class="fld"><label for="sd">Date</label><input id="sd" value="30/11/2026" class="mono"></div>
+        <div class="fld"><label for="sh">Heure</label><input id="sh" value="{{curTime}}" class="mono"></div>
+      </div>
+      <div class="fld"><span class="lbl">Niveau</span>
+        <div class="seg" style="width: 100%">
+          <button class="on" style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> Info</button>
+          <button style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> Alerte</button>
+          <button style="flex: 1; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Critique</button>
+        </div>
+      </div>
+      <div class="fld"><label for="sx">Description</label><textarea id="sx" rows="3">Le serveur web transmet le panier à l'API, qui crée la commande.</textarea></div>
+    </div>
+    <div class="sec">
+      <div class="row" style="justify-content: space-between"><span class="ovl">Liens allumés</span><span class="muted" style="font-size: 12px">3</span></div>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px">
+        <span class="chip">Clients → Pare-feu<button class="ibtn" aria-label="Éteindre ce lien" style="width: 20px; height: 20px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+        <span class="chip">Pare-feu → Web<button class="ibtn" aria-label="Éteindre ce lien" style="width: 20px; height: 20px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+        <span class="chip">Web → API<button class="ibtn" aria-label="Éteindre ce lien" style="width: 20px; height: 20px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span>
+      </div>
+      <button class="btn ghost sm" style="align-self: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg> Reprendre les liens de l'étape 2</button>
+    </div>
+    <div class="sec">
+      <span class="ovl">Cartes en alerte</span>
+      <div style="display: flex; flex-wrap: wrap; gap: 6px"><span class="chip" style="border-color: var(--accent)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> API commandes<button class="ibtn" aria-label="Retirer l'alerte" style="width: 20px; height: 20px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></span></div>
+    </div>
+    <div style="flex: 1"></div>
+    <div class="sec" style="flex-direction: row">
+      <button class="btn sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg> Dupliquer</button>
+      <button class="btn dng sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Supprimer l'étape</button>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sombre":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const data = [
+      ['Arrivée du client', '14:00:00'],
+      ['Filtrage par le pare-feu', '14:01:05'],
+      ['Passage de commande', '14:02:10'],
+      ['Écriture en base', '14:04:00'],
+      ['Confirmation par e-mail', '14:07:30']
+    ];
+    const cur = (this.state && this.state.cur) || 3;
+    const base = 'display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px; border-radius: 8px; font: inherit; color: var(--text); cursor: pointer; text-align: left;';
+    const steps = data.map((d, i) => ({
+      n: String(i + 1), t: d[0], d: '30/11 · ' + d[1],
+      style: base + (i + 1 === cur ? 'background: var(--accent-soft); border: 1px solid var(--accent);' : 'background: transparent; border: 1px solid transparent;'),
+      pick: () => this.setState({ cur: i + 1 })
+    }));
+    return {
+      rootClass: (this.props.sombre ?? false) ? 'at dark' : 'at',
+      steps: steps, cur: String(cur), curTitle: data[cur - 1][0], curTime: data[cur - 1][1]
+    };
+  }
+}
+</script>
+</body>
+</html>

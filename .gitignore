@@ -1,0 +1,10 @@
+.DS_Store
+.netlify/
+node_modules/
+*.log
+# pages de partage générées au build (tools/partage.mjs)
+partage/
+.env
+.env.local
+.env.*.local
+.neon

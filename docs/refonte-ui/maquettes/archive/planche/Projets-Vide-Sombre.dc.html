@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Liste vide · sombre · non administrateur</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fa2474a1ae68facb249749feb078522d">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 900px; font-family: 'Plex', system-ui, sans-serif"><dc-import name="Projets" etat="vide" sombre="{{ true }}" admin="{{ false }}" hint-size="1440px,900px"></dc-import></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

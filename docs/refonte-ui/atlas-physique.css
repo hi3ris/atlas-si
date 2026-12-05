@@ -1,0 +1,20 @@
+/* ==========================================================================
+   AJOUTS — Architecture physique (baie, façades réalistes, câbles)
+   Les façades sont dessinées par faces.js (couleurs physiques fixes, identiques
+   dans les deux thèmes : un switch reste gris anthracite). Ici : animation des
+   LED, câbles allumés, zones cliquables par équipement.
+   ========================================================================== */
+@keyframes ph-blink{50%{opacity:.2}}
+.led-actif{animation:ph-blink .7s steps(2) infinite}
+@media (prefers-reduced-motion:reduce){.led-actif{animation:none}}
+.cab{fill:none;stroke-linecap:round}
+.cab-cuivre{stroke:#2F80ED}
+.cab-fibre{stroke:#C9A227;stroke-dasharray:7 3}
+.cab-admin{stroke:#8A96A8;stroke-dasharray:2 3}
+.cab.lit{stroke:var(--brand-ocre,#D9A441);stroke-width:3;stroke-dasharray:none;filter:drop-shadow(0 0 3px rgba(217,164,65,.75))}
+.ph-dev{position:absolute;border:0;padding:0;background:transparent;cursor:pointer;border-radius:3px}
+.ph-dev:hover{outline:2px solid rgba(127,176,236,.6);outline-offset:1px}
+.ph-dev:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.ph-dev.sel{outline:2.5px solid var(--primary);outline-offset:2px;box-shadow:0 0 0 6px rgba(31,95,173,.18)}
+.ph-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.ph-sw{display:inline-block;width:22px;height:0;border-top-width:3px;vertical-align:middle}

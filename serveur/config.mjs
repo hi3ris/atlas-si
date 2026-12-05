@@ -1,0 +1,30 @@
+// Configuration lue dans l'environnement. Aucun secret n'a de valeur par défaut.
+export function lireConfig(env = process.env) {
+  const prod = env.NODE_ENV === 'production';
+  return {
+    baseDeDonnees: env.DATABASE_URL || '',
+    port: Number(env.PORT) || 8080,
+    // 'fermee' : après le premier compte (administrateur), seuls les administrateurs créent des comptes. 'ouverte' : chacun peut s'inscrire.
+    inscription: env.ATLAS_INSCRIPTION === 'ouverte' ? 'ouverte' : 'fermee',
+    cookieSecure: env.ATLAS_COOKIE_SECURE ? env.ATLAS_COOKIE_SECURE !== '0' : prod,
+    // Origine publique du site (https://atlas.example.org) : sert au contrôle des requêtes et aux liens de partage.
+    origine: (env.ATLAS_ORIGINE || '').replace(/\/$/, ''),
+    // Courriels (confirmation d'adresse, réinitialisation du mot de passe). Par défaut : Gmail avec un mot de passe d'application.
+    // Le mot de passe n'a pas de valeur par défaut ; les espaces d'affichage de Google sont retirés.
+    courriel: {
+      hote: env.ATLAS_SMTP_HOTE || 'smtp.gmail.com', port: Number(env.ATLAS_SMTP_PORT) || 465, tls: env.ATLAS_SMTP_TLS !== '0',
+      utilisateur: (env.ATLAS_SMTP_UTILISATEUR || '').trim(), motDePasse: (env.ATLAS_SMTP_MOT_DE_PASSE || '').replace(/\s+/g, ''),
+      expediteur: (env.ATLAS_SMTP_EXPEDITEUR || env.ATLAS_SMTP_UTILISATEUR || '').trim(),
+    },
+    // Support : numéro WhatsApp à joindre, au format international, chiffres seuls (les autres signes sont retirés). Vide : pas de lien.
+    supportWhatsapp: (env.ATLAS_SUPPORT_WHATSAPP || '').replace(/\D/g, '').slice(0, 15),
+    // Assistant : la clé d'API du fournisseur, donnée par l'environnement (prioritaire), ou enregistrée par un administrateur
+    // dans le site : elle est alors chiffrée avec ATLAS_CLE_SECRETS, que seul le serveur connaît.
+    assistantCle: (env.ATLAS_ASSISTANT_CLE_API || '').trim(),
+    cleSecrets: (env.ATLAS_CLE_SECRETS || '').trim(),
+    // Adresse imposée par l'opérateur pour un service compatible OpenAI (un modèle local, un relais). Elle prime sur le réglage du site.
+    assistantAdresse: (env.ATLAS_ASSISTANT_ADRESSE || '').trim().replace(/\/+$/, ''),
+    dureeSessionJours: 14,
+    tailleMaxCorps: 3 * 1024 * 1024,
+  };
+}

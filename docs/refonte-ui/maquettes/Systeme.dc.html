@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Système de design</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="at" style="width: 1440px; height: 1900px; padding: 56px; display: flex; flex-direction: column; gap: 40px; background: var(--bg)">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 960px">
+    <span class="ovl">Système de design</span>
+    <h1 style="font-size: 36px">Sobre, lisible, auto-hébergé.</h1>
+    <p class="muted" style="font-size: 16px">Trois polices servies par l'application, une seule couleur d'action, un ocre réservé à la simulation et à l'attention. La chasse fixe ne sert plus qu'aux valeurs techniques.</p>
+  </div>
+
+  <section style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+    <div class="at" style="padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 12px">
+      <b>Thème clair</b>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{tokens}}" as="t" hint-placeholder-count="10">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="{{t.sw}}"></span><span style="font-size: 12px; font-weight: 600">{{t.n}}</span><span class="mono muted" style="font-size: 11px">{{t.l}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="at dark" style="padding: 20px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); display: flex; flex-direction: column; gap: 12px">
+      <b>Thème sombre</b>
+      <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px">
+        <sc-for list="{{tokens}}" as="t" hint-placeholder-count="10">
+          <div style="display: flex; flex-direction: column; gap: 4px"><span style="{{t.sw}}"></span><span style="font-size: 12px; font-weight: 600">{{t.n}}</span><span class="mono muted" style="font-size: 11px">{{t.d}}</span></div>
+        </sc-for>
+      </div>
+    </div>
+  </section>
+
+  <section style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px">
+    <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 12px">
+      <b>Couches et catégories de flux</b>
+      <p class="muted" style="font-size: 13px">Chaque catégorie a une couleur <b>et</b> un motif de trait : la légende reste lisible en niveaux de gris.</p>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; font-size: 13px">
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--internet)" stroke-width="2.4"></path></svg>Entrant · plein</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--edge)" stroke-width="2.4" stroke-dasharray="5 3"></path></svg>Administration · tirets</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--faint)" stroke-width="1.6"></path></svg>Interne · fin</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--data)" stroke-width="2.4" stroke-dasharray="9 3"></path></svg>Données · tirets longs</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--ad)" stroke-width="2.4" stroke-dasharray="1 4" stroke-linecap="round"></path></svg>Services communs · points</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--accent)" stroke-width="2.8" stroke-dasharray="2 4" stroke-linecap="round"></path></svg>Attaque · gros points</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--line2)" stroke-width="2" stroke-dasharray="3 3"></path><path d="M20 1l8 6M28 1l-8 6" stroke="var(--danger)" stroke-width="1.6"></path></svg>Fermé · croix</span>
+        <span class="row"><svg width="48" height="8" aria-hidden="true"><path d="M2 4h44" stroke="var(--accent)" stroke-width="3"></path></svg>Allumé (simulation) · épais</span>
+      </div>
+    </div>
+    <div class="panel" style="padding: 20px; display: flex; flex-direction: column; gap: 14px">
+      <b>Typographie</b>
+      <div class="row" style="justify-content: space-between; align-items: baseline"><span style="font: 700 36px/1.1 var(--f-title)">Titre d'écran</span><span class="mono muted">Jakarta 700 · 36</span></div>
+      <div class="row" style="justify-content: space-between; align-items: baseline"><span style="font: 700 22px var(--f-title)">Titre de panneau</span><span class="mono muted">Jakarta 700 · 22 / 18</span></div>
+      <div class="row" style="justify-content: space-between; align-items: baseline"><span style="font: 500 14px var(--f-ui)">Texte courant et boutons</span><span class="mono muted">Plex Sans 400–600 · 14 / 13</span></div>
+      <div class="row" style="justify-content: space-between; align-items: baseline"><span class="ovl">Libellé de section</span><span class="mono muted">Plex Sans 600 · 11 · capitales</span></div>
+      <div class="row" style="justify-content: space-between; align-items: baseline"><span class="mono" style="font-size: 13px">10.0.20.14 · :8443 · 14:02:10</span><span class="mono muted">JetBrains Mono · 12 · valeurs seules</span></div>
+    </div>
+  </section>
+
+  <section class="panel" style="padding: 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px">
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <b>Boutons</b>
+      <div class="row" style="flex-wrap: wrap; gap: 10px">
+        <button class="btn pri"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Principal</button>
+        <button class="btn">Secondaire</button>
+        <button class="btn ghost">Discret</button>
+        <button class="btn dng"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg> Destructif</button>
+        <button class="ibtn" aria-label="Icône seule" style="border-color: var(--line2)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      </div>
+      <div class="row" style="flex-wrap: wrap; gap: 10px">
+        <button class="btn pri sm">Petit · 28</button>
+        <button class="btn pri">Moyen · 32</button>
+        <button class="btn pri lg">Grand · 40</button>
+        <button class="btn" style="outline: 2px solid var(--primary); outline-offset: 2px">Focus clavier</button>
+        <button class="btn" disabled style="opacity: .45; cursor: not-allowed">Indisponible</button>
+      </div>
+      <p class="muted" style="font-size: 13px">Un seul bouton principal par zone. Les boutons icône ont toujours une infobulle et un nom accessible. Cible tactile 44 px sur tablette.</p>
+      <b style="margin-top: 8px">Pastilles et sélecteurs</b>
+      <div class="row" style="flex-wrap: wrap; gap: 8px">
+        <span class="chip">Filtre actif</span><span class="chip off">Filtre masqué</span>
+        <span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Ouvert</span><span class="tag warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> À ouvrir</span><span class="tag dng"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg> Fermé</span><span class="tag pri">Éditeur</span><span class="tag acc">Cible</span>
+      </div>
+      <div class="seg"><button class="on"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h6a4 4 0 0 1 4 4v6"/></svg> Flux</button><button><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg> Architecture</button><button><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></svg> Matrice</button></div>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 14px">
+      <b>Champs</b>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px">
+        <div class="fld"><label for="f1">Nom</label><input id="f1" value="API commandes"><span class="help">Visible sur la carte.</span></div>
+        <div class="fld err"><label for="f2">Port</label><input id="f2" value="84433" class="mono"><span class="help"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> Un port va de 1 à 65535.</span></div>
+        <div class="fld"><label for="f3">Couche</label><select id="f3"><option>Applications</option></select></div>
+        <div class="fld"><label for="f4">Date</label><input id="f4" value="30/11/2026" class="mono"></div>
+      </div>
+      <div class="fld"><label for="f5">Rôle</label><textarea id="f5" rows="2">Reçoit le panier et les commandes.</textarea></div>
+      <label class="row" style="gap: 10px; font-size: 13px"><span style="width: 36px; height: 20px; border-radius: 999px; background: var(--primary); position: relative; display: inline-block"><span style="position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--surface)"></span></span>Afficher les ports sur les cartes</label>
+    </div>
+  </section>
+
+  <section class="panel cv" style="height: 300px; padding: 24px">
+    <b style="position: absolute; left: 24px; top: 20px">Cartes du schéma</b>
+    <div class="nd" style="left: 24px; top: 70px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>Normale</b><small>:8443 · REST</small></span></div>
+    <div class="nd" style="left: 232px; top: 70px; border-color: var(--primary)"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>Survol (édition)</b><small>:8443 · REST</small></span></div>
+    <button class="btn sm" style="position: absolute; left: 332px; top: 42px; height: 24px; padding: 0 8px; font-size: 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> Ouvrir</button>
+    <span style="position: absolute; left: 390px; top: 84px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: var(--on-primary); display: flex; align-items: center; justify-content: center"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></span>
+    <div class="nd sel" style="left: 450px; top: 70px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>Sélectionnée</b><small>:8443 · REST</small></span></div>
+    <div class="nd hot" style="left: 658px; top: 70px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>Allumée</b><small>simulation</small></span></div>
+    <div class="nd dim" style="left: 866px; top: 70px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>Atténuée</b><small>hors filtre</small></span></div>
+    <div class="nd" style="left: 1074px; top: 70px; border-style: dashed"><span class="ni" style="color: var(--wan)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/></svg></span><span><b>Externe</b><small>hors périmètre</small></span></div>
+    <div class="nd" style="left: 24px; top: 170px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8.5h18M6 6.3h.01M8.5 6.3h.01M7 13h10M7 16.5h6"/></svg></span><span><b>Avec intérieur</b><small>3 composants</small></span><span class="zoom"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> 3</span></div>
+    <div class="nd" style="left: 232px; top: 170px"><span class="ni" style="color: var(--data)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5.5" rx="7.5" ry="2.8"/><path d="M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8"/></svg></span><span><b>Avec alerte</b><small>vigilance</small></span><span class="tag warn" style="position: absolute; right: -8px; top: -10px; height: 20px; font-size: 11px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> 1</span></div>
+    <p class="muted" style="position: absolute; left: 470px; top: 176px; width: 720px; font-size: 13px">Rayon 10 px, bordure 1 px, ombre légère. La couche est portée par la couleur de l'icône et par le libellé de la bande, pas par un liseré. La sélection utilise un contour décalé bleu ; la simulation un halo ocre.</p>
+  </section>
+
+  <section class="panel" style="padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <b>Icônes d'équipement</b>
+    <p class="muted" style="font-size: 13px">Trait de 1,8 px sur grille de 24, extrémités arrondies, couleur héritée. Fichier SVG unique servi par l'application.</p>
+    <div style="display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px">
+      <sc-for list="{{icons}}" as="i" hint-placeholder-count="20">
+        <div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 6px; border-radius: 10px; background: var(--surface2)">
+          <span style="width: 40px; height: 40px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; color: var(--text)" aria-hidden="true">
+            <svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{i.d}}"></path></svg>
+          </span>
+          <span style="font-size: 12px; text-align: center">{{i.n}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1900}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (v) => 'height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(' + v + ');';
+    const tokens = [
+      ['Fond', '--bg', '#F3F5F8', '#0A111E'], ['Surface', '--surface', '#FFFFFF', '#0E1726'], ['Surface 2', '--surface2', '#EEF2F7', '#131D2F'],
+      ['Trait', '--line2', '#C6D0DC', '#33445C'], ['Texte', '--text', '#15243B', '#EEF2F8'], ['Secondaire', '--muted', '#566479', '#A3B0C3'],
+      ['Action', '--primary', '#1F5FAD', '#7FB0EC'], ['Attention', '--accent', '#8A6115', '#D9A441'], ['Succès', '--ok', '#2F7347', '#6CC08A'], ['Danger', '--danger', '#B3323F', '#EE7A86']
+    ].map((t) => ({ n: t[0], sw: sw(t[1]), l: t[2], d: t[3] }));
+    const icons = [
+      ['Serveur', 'M4 3h16v7H4zM4 14h16v7H4zM8 6.5h.01M8 17.5h.01M12 6.5h5M12 17.5h5'],
+      ['Pare-feu', 'M3 4h18v16H3zM3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20'],
+      ['Routeur', 'M3 13h18v7H3zM7 16.5h.01M11 16.5h.01M8 13l-2-5M16 13l2-5M9 6a4.5 4.5 0 0 1 6 0'],
+      ['Commutateur', 'M2.5 7h19v10h-19zM6 11h1.5M9.5 11H11M13 11h1.5M16.5 11H18M6 14h12'],
+      ['Base de données', 'M4.5 5.5a7.5 2.8 0 1 0 15 0a7.5 2.8 0 1 0-15 0M4.5 5.5v13c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8v-13M4.5 12c0 1.5 3.4 2.8 7.5 2.8s7.5-1.3 7.5-2.8'],
+      ['Stockage', 'M3 6h18v12H3zM7 14h.01M10 14h.01M14 10h4'],
+      ['Poste', 'M5 5h14v10H5zM3 19h18l-2-4H5z'],
+      ['Utilisateurs', 'M5.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5'],
+      ['Nuage', 'M7 18h10a4 4 0 0 0 .6-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z'],
+      ['Internet', 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18'],
+      ['Bastion', 'M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6zM10 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 13v3.5'],
+      ['Annuaire', 'M9.5 6a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M2.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M16.5 18a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0M12 8.5V13M5 15.5V13h14v2.5'],
+      ['Journaux', 'M6 3h9l3 3v15H6zM9 9h6M9 13h6M9 17h4'],
+      ['Messagerie', 'M3 5h18v14H3zM3 7l9 6 9-6'],
+      ['Wi-Fi', 'M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01'],
+      ['Application web', 'M3 4h18v16H3zM3 8.5h18M6 6.3h.01M8.5 6.3h.01M7 13h10M7 16.5h6'],
+      ['API', 'M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16'],
+      ['File de tâches', 'M3 5h5v14H3zM10 5h5v14h-5zM17.5 12h4M19.5 10l2 2-2 2'],
+      ['Câble', 'M4 7h4v4H4zM16 13h4v4h-4zM8 9c6 0 2 6 8 6'],
+      ['Attaquant', 'M7 9a5 5 0 1 0 10 0a5 5 0 1 0-10 0M9.5 9h.01M14.5 9h.01M10 12h4M7 20l2-4h6l2 4']
+    ].map((i) => ({ n: i[0], d: i[1] }));
+    return { tokens: tokens, icons: icons };
+  }
+}
+</script>
+</body>
+</html>

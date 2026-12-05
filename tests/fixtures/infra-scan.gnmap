@@ -1,0 +1,3 @@
+# Nmap 7.94 scan initiated
+Host: 192.0.2.10 (web.exemple.tg)	Status: Up
+Host: 192.0.2.10 (web.exemple.tg)	Ports: 22/open/tcp//ssh///, 80/closed/tcp//http///, 443/open/tcp//https///

@@ -1,0 +1,33 @@
+# Déploiement sur Fly.io. La base est externe (Neon ou autre PostgreSQL) :
+#   fly launch --no-deploy --copy-config        (choisir un nom d'application)
+#   fly secrets set DATABASE_URL="postgres://…" ATLAS_ORIGINE="https://<application>.fly.dev"
+#   fly deploy
+app = "atlas"
+primary_region = "cdg"
+
+[build]
+
+[env]
+  PORT = "8080"
+  NODE_ENV = "production"
+  # Chacun peut demander un compte ; un administrateur le valide avant la première connexion.
+  ATLAS_INSCRIPTION = "ouverte"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  # La machine s'arrête quand personne n'est connecté et redémarre à la première visite.
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [[http_service.checks]]
+    interval = "30s"
+    timeout = "5s"
+    grace_period = "10s"
+    method = "GET"
+    path = "/sante"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

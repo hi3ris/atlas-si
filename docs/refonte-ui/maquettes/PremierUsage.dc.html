@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Premier usage et états vides</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 1440px; height: 1660px; padding: 56px; display: flex; flex-direction: column; gap: 32px; background: var(--bg)">
+  <div style="display: flex; flex-direction: column; gap: 8px; max-width: 960px">
+    <span class="ovl">Premier usage</span>
+    <h1 style="font-size: 36px">Du tableur au schéma en trois gestes.</h1>
+    <p class="muted" style="font-size: 16px">Télécharger le modèle, le remplir, l'importer. Atlas montre ce qu'il a compris avant de créer quoi que ce soit.</p>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px">
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="row"><span class="num">1</span><b>Nouveau compte : Mes projets est vide</b></div>
+      <div class="panel" style="height: 560px; box-shadow: var(--shadow); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: 32px; text-align: center">
+        <span style="width: 56px; height: 56px; border-radius: 16px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <h2 style="font-size: 22px">Bienvenue dans Atlas</h2>
+          <p class="muted">Décrivez votre système d'information à partir d'une matrice de flux.</p>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 380px">
+          <button class="btn pri lg" style="justify-content: flex-start; height: 56px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><b>Importer une matrice de flux</b><span style="font-size: 12px; font-weight: 400; opacity: .85">Excel ou CSV</span></span></button>
+          <button class="btn lg" style="justify-content: flex-start; height: 56px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><b>Télécharger le modèle à remplir</b><span class="muted" style="font-size: 12px; font-weight: 400">Une ligne par flux</span></span></button>
+          <button class="btn lg ghost" style="justify-content: flex-start; height: 56px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><span style="display: flex; flex-direction: column; align-items: flex-start; gap: 2px"><b>Explorer la démonstration</b><span class="muted" style="font-size: 12px; font-weight: 400">Boutique en ligne fictive</span></span></button>
+        </div>
+        <p class="muted" style="font-size: 12px">Le fichier est traité sur votre serveur Atlas. Rien ne part ailleurs.</p>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="row"><span class="num">2</span><b>Le modèle à remplir</b></div>
+      <div class="panel" style="height: 560px; box-shadow: var(--shadow); padding: 24px; display: flex; flex-direction: column; gap: 18px">
+        <div class="row" style="gap: 10px"><span style="color: var(--ok)"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><b class="mono" style="font-size: 13px">atlas-modele.xlsx</b><span class="tag">3 onglets</span></div>
+        <div style="border: 1px solid var(--line); border-radius: 8px; overflow: hidden; font-size: 12px">
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--surface2); font-weight: 600">
+            <span style="padding: 8px; border-right: 1px solid var(--line)">Source</span><span style="padding: 8px; border-right: 1px solid var(--line)">Destination</span><span style="padding: 8px; border-right: 1px solid var(--line)">Port</span><span style="padding: 8px; border-right: 1px solid var(--line)">Catégorie</span><span style="padding: 8px">Raison</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line)">
+            <span style="padding: 8px; border-right: 1px solid var(--line)">Clients</span><span style="padding: 8px; border-right: 1px solid var(--line)">Pare-feu</span><span class="mono" style="padding: 8px; border-right: 1px solid var(--line)">443</span><span style="padding: 8px; border-right: 1px solid var(--line)">Entrant</span><span style="padding: 8px">Navigation</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line)">
+            <span style="padding: 8px; border-right: 1px solid var(--line)">API</span><span style="padding: 8px; border-right: 1px solid var(--line)">PostgreSQL</span><span class="mono" style="padding: 8px; border-right: 1px solid var(--line)">5432</span><span style="padding: 8px; border-right: 1px solid var(--line)">Données</span><span style="padding: 8px">Commandes</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); color: var(--faint)">
+            <span style="padding: 8px; border-right: 1px solid var(--line)">…</span><span style="padding: 8px; border-right: 1px solid var(--line)"></span><span style="padding: 8px; border-right: 1px solid var(--line)"></span><span style="padding: 8px; border-right: 1px solid var(--line)"></span><span style="padding: 8px"></span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 10px; font-size: 13px">
+          <div class="row" style="gap: 10px; align-items: flex-start"><span class="tag pri">Flux</span><span>Une ligne par flux. Les cartes sont déduites des noms.</span></div>
+          <div class="row" style="gap: 10px; align-items: flex-start"><span class="tag">Cartes</span><span>Facultatif : couche, sous-titre, rôle de chaque carte.</span></div>
+          <div class="row" style="gap: 10px; align-items: flex-start"><span class="tag">Câblage</span><span>Facultatif : équipements, ports et câbles pour la vue physique.</span></div>
+        </div>
+        <div style="flex: 1"></div>
+        <div class="row" style="gap: 8px"><button class="btn pri"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Télécharger le modèle</button><button class="btn ghost">Voir un exemple rempli</button></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="row"><span class="num">3</span><b>Import : Atlas montre ce qu'il a compris</b></div>
+      <div class="panel" style="height: 560px; box-shadow: var(--shadow); padding: 24px; display: flex; flex-direction: column; gap: 16px">
+        <div class="row" style="gap: 10px; padding: 12px; border-radius: 10px; background: var(--ok-soft)"><span style="color: var(--ok)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg></span><span class="mono" style="font-size: 13px">matrice-flux.xlsx</span><span style="flex: 1"></span><button class="btn ghost sm">Changer</button></div>
+        <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+          <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 2px"><b style="font: 700 22px var(--f-title)">20</b><span class="muted" style="font-size: 12px">flux</span></div>
+          <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 2px"><b style="font: 700 22px var(--f-title)">17</b><span class="muted" style="font-size: 12px">cartes</span></div>
+          <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 2px"><b style="font: 700 22px var(--f-title)">6</b><span class="muted" style="font-size: 12px">couches</span></div>
+          <div class="panel" style="padding: 12px; display: flex; flex-direction: column; gap: 2px; border-color: var(--warn)"><b style="font: 700 22px var(--f-title); color: var(--warn)">2</b><span class="muted" style="font-size: 12px">à vérifier</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span class="ovl">Colonnes reconnues</span>
+          <div class="row" style="flex-wrap: wrap; gap: 6px">
+            <span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Source</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Destination</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Port</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Catégorie</span><span class="tag ok"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7"/></svg> Raison</span><span class="tag warn"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg> « Proto » → Protocole ?</span>
+          </div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px; font-size: 13px">
+          <span class="ovl">À vérifier</span>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft)"><span style="color: var(--warn)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>Ligne 14 : port vide. Le flux sera créé sans port.</div>
+          <div class="row" style="gap: 8px; padding: 8px 10px; border-radius: 8px; background: var(--warn-soft)"><span style="color: var(--warn)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg></span>« Serveur Web » et « serveur web » : fusionner ?<span style="flex: 1"></span><button class="btn sm">Fusionner</button></div>
+        </div>
+        <div style="flex: 1"></div>
+        <div class="row" style="justify-content: flex-end; gap: 8px"><button class="btn ghost">Annuler</button><button class="btn pri">Créer le projet</button></div>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div class="row"><span class="num">4</span><b>Premier schéma : trois repères, puis on laisse faire</b></div>
+      <div class="panel cv" style="height: 560px; box-shadow: var(--shadow)">
+        <div class="band" style="top: 24px; height: 110px"><span class="bl"><i style="background: var(--internet)"></i>Utilisateurs</span></div>
+        <div class="band" style="top: 146px; height: 110px"><span class="bl"><i style="background: var(--edge)"></i>Périmètre</span></div>
+        <div class="band" style="top: 268px; height: 110px"><span class="bl"><i style="background: var(--app)"></i>Applications</span></div>
+        <div class="nd" style="left: 150px; top: 56px"><span class="ni" style="color: var(--internet)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="10" rx="1.5"/><path d="M3 19h18l-2-4H5z"/></svg></span><span><b>Clients</b><small>navigateurs</small></span></div>
+        <div class="nd sel" style="left: 150px; top: 178px"><span class="ni" style="color: var(--edge)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9.3h18M3 14.7h18M9 4v5.3M15 9.3v5.4M9 14.7V20"/></svg></span><span><b>Pare-feu applicatif</b><small>:443</small></span></div>
+        <div class="nd" style="left: 380px; top: 300px"><span class="ni" style="color: var(--app)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6 3 12l5 6M16 6l5 6-5 6M13.5 4l-3 16"/></svg></span><span><b>API commandes</b><small>:8443</small></span><span class="zoom" style="color: var(--primary)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2M11 8.5v5M8.5 11h5"/></svg> 3</span></div>
+        <span class="num" style="position: absolute; left: 330px; top: 170px">1</span>
+        <span class="num" style="position: absolute; left: 556px; top: 330px">2</span>
+        <div class="panel" role="dialog" aria-labelledby="tip" style="position: absolute; left: 340px; top: 120px; width: 260px; padding: 14px; box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 8px">
+          <span class="ovl">Repère 1 sur 3</span>
+          <b id="tip">Cliquez une carte pour lire sa fiche</b>
+          <p class="muted" style="font-size: 13px">L'Inspecteur s'ouvre à droite. Échap le referme.</p>
+          <div class="row" style="justify-content: space-between"><button class="btn ghost sm">Passer</button><button class="btn pri sm">Suivant</button></div>
+        </div>
+        <div class="panel" style="position: absolute; left: 24px; right: 24px; bottom: 24px; padding: 12px 14px; display: flex; align-items: center; gap: 10px; background: var(--primary-soft); border-color: var(--primary)">
+          <span style="color: var(--primary)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg></span>
+          <p style="flex: 1; font-size: 13px">Projet créé à partir de 20 flux. Rangez les cartes avec <b>Modifier</b>, puis <b>Enregistrer une version</b>.</p>
+          <button class="ibtn" aria-label="Fermer le message"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <b>États vides</b>
+    <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px">
+      <div class="panel" style="height: 220px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+        <span class="muted"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3l14 7-6 2-2 6z"/></svg></span><b>Rien de sélectionné</b><p class="muted" style="font-size: 13px">Cliquez une carte ou un trait pour lire sa fiche.</p>
+      </div>
+      <div class="panel" style="height: 220px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+        <span class="muted"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg></span><b>Aucune simulation</b><p class="muted" style="font-size: 13px">Rejouez un parcours ou un incident, étape par étape.</p><button class="btn sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Créer une simulation</button>
+      </div>
+      <div class="panel" style="height: 220px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+        <span class="muted"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/><path d="M12 8v4M6 16v-4h12v4"/></svg></span><b>Pas encore de vue physique</b><p class="muted" style="font-size: 13px">Ajoutez l'onglet Câblage au modèle, ou créez les équipements à la main.</p><button class="btn sm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Ajouter un équipement</button>
+      </div>
+      <div class="panel" style="height: 220px; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center">
+        <span class="muted"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span><b>Aucun résultat pour « vpn »</b><p class="muted" style="font-size: 13px">Cherchez un nom de carte, un port ou une adresse.</p><button class="btn ghost sm">Effacer la recherche</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"sombre":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":1660}}'>
+class Component extends DCLogic {
+  renderVals() { return { rootClass: (this.props.sombre ?? false) ? 'at dark' : 'at' }; }
+}
+</script>
+</body>
+</html>

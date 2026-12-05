@@ -1,0 +1,16 @@
+name: Idée
+description: Une fonction ou une amélioration.
+labels: [idée]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Le besoin
+      description: Ce que vous voulez faire, et pourquoi vous ne le pouvez pas aujourd'hui.
+    validations:
+      required: true
+  - type: textarea
+    id: proposition
+    attributes:
+      label: Une proposition
+      description: Facultatif. Comment Atlas pourrait le faire.

@@ -1,0 +1,100 @@
+/* Atlas — système de design (proposition de refonte) */
+@font-face{font-family:"Plex";src:url(/fonts/plex-sans-latin.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Jakarta";src:url(/fonts/plus-jakarta-sans-latin.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"JBMono";src:url(/fonts/jetbrains-mono-latin.woff2) format("woff2");font-weight:400 700;font-display:swap}
+
+.at{
+  --bg:#F3F5F8; --surface:#FFFFFF; --surface2:#EEF2F7; --sunken:#E7ECF2;
+  --line:#DCE3EC; --line2:#C6D0DC;
+  --text:#15243B; --muted:#566479; --faint:#6A7689;
+  --primary:#1F5FAD; --primary-h:#194E8F; --on-primary:#FFFFFF; --primary-soft:#E3EDF9;
+  --accent:#8A6115; --accent-soft:#F6EBD4;
+  --ok:#2F7347; --ok-soft:#E1F0E6; --warn:#8A5A00; --warn-soft:#FBEFD5; --danger:#B3323F; --danger-soft:#F9E3E5;
+  --internet:#4D7BB0; --edge:#2F6FB5; --app:#156F69; --data:#2F7347; --ad:#5F6B7E; --wan:#8A6115;
+  --grid:rgba(21,36,59,.05);
+  --shadow:0 1px 2px rgba(21,36,59,.06),0 4px 16px rgba(21,36,59,.06);
+  --shadow-lg:0 8px 40px rgba(21,36,59,.18);
+  --f-ui:"Plex",system-ui,sans-serif; --f-title:"Jakarta","Plex",system-ui,sans-serif; --f-mono:"JBMono",ui-monospace,monospace;
+  font-family:var(--f-ui); color:var(--text); background:var(--bg); font-size:14px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+.at.dark{
+  --bg:#0A111E; --surface:#0E1726; --surface2:#131D2F; --sunken:#0B1422;
+  --line:#243245; --line2:#33445C;
+  --text:#EEF2F8; --muted:#A3B0C3; --faint:#93A1B6;
+  --primary:#7FB0EC; --primary-h:#9CC3F2; --on-primary:#0A111E; --primary-soft:#16294A;
+  --accent:#D9A441; --accent-soft:#3A2D12;
+  --ok:#6CC08A; --ok-soft:#14301F; --warn:#E3B04F; --warn-soft:#382A0E; --danger:#EE7A86; --danger-soft:#3A161B;
+  --internet:#7EA3CC; --edge:#5C9CDB; --app:#3FB8AE; --data:#5FBF7D; --ad:#93A1B6; --wan:#D9A441;
+  --grid:rgba(238,242,248,.045);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.25);
+  --shadow-lg:0 8px 40px rgba(0,0,0,.5);
+}
+.at *{box-sizing:border-box}
+.at h1,.at h2,.at h3,.at h4{font-family:var(--f-title);margin:0;letter-spacing:-.01em}
+.at p{margin:0}
+.mono{font-family:var(--f-mono);font-size:12px}
+.muted{color:var(--muted)}
+.ovl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.ic{width:16px;height:16px;flex:none}
+.ic20{width:20px;height:20px;flex:none}
+
+/* Boutons */
+.btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:500 13px/1 var(--f-ui);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--surface2)}
+.btn:focus-visible,.ibtn:focus-visible,.seg button:focus-visible,.fld input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.btn.pri{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.btn.pri:hover{background:var(--primary-h)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface2)}
+.btn.dng{color:var(--danger);border-color:var(--danger)}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.lg{height:40px;padding:0 16px;font-size:14px}
+.ibtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;border:1px solid transparent;background:transparent;color:var(--text);cursor:pointer}
+.ibtn:hover{background:var(--surface2)}
+.ibtn.on{background:var(--primary-soft);color:var(--primary)}
+.kbd{font:500 11px/1 var(--f-mono);padding:3px 5px;border-radius:4px;border:1px solid var(--line2);color:var(--muted);background:var(--surface)}
+
+/* Contrôle segmenté (vues) */
+.seg{display:inline-flex;padding:3px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);gap:2px}
+.seg button{height:28px;padding:0 12px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:500 13px/1 var(--f-ui);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.seg button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow);font-weight:600}
+
+/* Pastilles */
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;border:1px solid var(--line2);background:var(--surface);font-size:12px;color:var(--text);white-space:nowrap}
+.chip.off{color:var(--muted);background:transparent;border-style:dashed}
+.tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font-size:12px;font-weight:500;background:var(--surface2);color:var(--muted)}
+.tag.ok{background:var(--ok-soft);color:var(--ok)} .tag.warn{background:var(--warn-soft);color:var(--warn)} .tag.dng{background:var(--danger-soft);color:var(--danger)} .tag.pri{background:var(--primary-soft);color:var(--primary)} .tag.acc{background:var(--accent-soft);color:var(--accent)}
+
+/* Champs */
+.fld{display:flex;flex-direction:column;gap:5px}
+.fld label,.fld .lbl{font-size:12px;font-weight:600;color:var(--muted)}
+.fld input,.fld select,.fld textarea{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line2);background:var(--surface);color:var(--text);font:400 13px var(--f-ui);width:100%}
+.fld textarea{height:auto;padding:8px 10px;resize:none;line-height:1.45}
+.fld .help{font-size:12px;color:var(--muted)}
+.fld.err input{border-color:var(--danger)} .fld.err .help{color:var(--danger)}
+
+/* Panneaux */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.sec{padding:14px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:8px}
+
+/* Canevas du schéma */
+.cv{position:relative;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;overflow:hidden}
+.band{position:absolute;left:16px;right:16px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 55%,transparent)}
+.band .bl{position:absolute;left:12px;top:8px;display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.band .bl i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.nd{position:absolute;width:168px;min-height:52px;padding:8px 10px 8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line2);box-shadow:var(--shadow);display:flex;gap:8px;align-items:flex-start}
+.nd .ni{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;flex:none;background:var(--surface2)}
+.nd b{display:block;font:600 13px/1.25 var(--f-ui)}
+.nd small{display:block;font:400 11px/1.3 var(--f-mono);color:var(--muted);margin-top:2px}
+.nd.sel{outline:2px solid var(--primary);outline-offset:2px}
+.nd.hot{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft),var(--shadow)}
+.nd.dim{opacity:.4}
+.nd .zoom{position:absolute;right:6px;bottom:6px;display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--muted)}
+.lnk{fill:none;stroke-width:1.6}
+.callout{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:6px;background:var(--text);color:var(--bg);font-size:11px;font-weight:500;white-space:nowrap;box-shadow:var(--shadow)}
+
+/* Annotations de la proposition (hors interface) */
+.note{background:#FFF7D6;color:#3B2F06;border:1px solid #E8D58A;border-radius:10px;padding:10px 12px;font-size:12.5px;line-height:1.45}
+.num{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#B0306F;color:#fff;font:700 11px/1 var(--f-ui);flex:none}

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Connexion</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+<link rel="stylesheet" href="../atlas-accueil.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+.ax-globe{position:absolute;width:820px;height:820px;right:-300px;top:120px;pointer-events:none}
+.ax-mock{position:relative;height:262px;margin:8px 0 0}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 100%; container-type: inline-size"><div class="auth" style="min-height: 900px">
+  <section class="auth-form">
+    <div class="row" style="gap: 10px">
+      <img src="{{icon}}" alt="" width="30" height="30">
+      <span style="font: 700 18px var(--font-title, var(--f-title)); letter-spacing: -.01em">Atlas</span>
+    </div>
+
+    <form class="inner" aria-labelledby="ax-title" aria-busy="{{busy}}" onSubmit="{{noSubmit}}">
+      <sc-if value="{{isFirst}}" hint-placeholder-val="{{ false }}">
+        <span class="tag acc" style="align-self: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Premier lancement</span>
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 id="ax-title">Créez le compte administrateur</h1>
+          <p class="muted">Aucun compte n'existe encore. Le premier compte créé devient administrateur : il gère les comptes et les inscriptions.</p>
+        </div>
+      </sc-if>
+      <sc-if value="{{notFirst}}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; flex-direction: column; gap: 8px">
+          <h1 id="ax-title">{{titre}}</h1>
+          <p class="muted">{{sousTitre}}</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}">
+        <div class="alert dng" role="alert"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg><span>Adresse ou mot de passe incorrect.</span></div>
+      </sc-if>
+      <sc-if value="{{showLock}}" hint-placeholder-val="{{ false }}">
+        <div class="alert warn" role="alert"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trop d'essais. Réessayez dans un quart d'heure.</span></div>
+      </sc-if>
+
+      <div style="display: flex; flex-direction: column; gap: 14px">
+        <sc-if value="{{needName}}" hint-placeholder-val="{{ false }}">
+          <div class="fld lg"><label for="ax-nom">Nom</label><input id="ax-nom" name="nom" autocomplete="name" value="{{nomVal}}" disabled="{{dis}}"></div>
+        </sc-if>
+        <div class="fld lg"><label for="ax-mail">Adresse e-mail</label><input id="ax-mail" name="email" type="email" autocomplete="email" placeholder="vous@organisation.org" value="{{mailVal}}" disabled="{{dis}}"></div>
+        <div class="fld lg">
+          <label for="ax-pw">Mot de passe</label>
+          <div class="pw">
+            <input id="ax-pw" name="motdepasse" type="{{pwType}}" autocomplete="{{pwAuto}}" value="{{pwVal}}" aria-describedby="{{pwDesc}}" disabled="{{dis}}" style="width: 100%; box-sizing: border-box">
+            <button type="button" class="pw-toggle" aria-pressed="{{pwShown}}" aria-controls="ax-pw" onClick="{{togglePw}}">{{pwLabel}}</button>
+          </div>
+          <sc-if value="{{needName}}" hint-placeholder-val="{{ false }}">
+            <span class="help" id="ax-pw-aide" style="display: flex; align-items: center; gap: 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> 10 caractères au moins.</span>
+          </sc-if>
+        </div>
+      </div>
+
+      <button type="submit" class="btn pri xl" style="justify-content: center; width: 100%" disabled="{{dis}}">
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true"></span></sc-if>{{cta}}
+      </button>
+      <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="sr" role="status">Connexion en cours.</span></sc-if>
+
+      <sc-if value="{{showSwitch}}" hint-placeholder-val="{{ true }}">
+        <p style="font-size: 13px; color: var(--muted)">{{switchText}} <button type="button" class="linkbtn" onClick="{{switchMode}}">{{switchCta}}</button></p>
+      </sc-if>
+    </form>
+
+    <div class="row" style="justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--muted)">
+      <span>Atlas 0.1 · logiciel libre (AGPL-3.0)</span>
+      <span class="coord">06°08′N · 01°13′E</span>
+    </div>
+  </section>
+
+  <aside class="auth-aside" aria-hidden="true">
+    <svg class="globe ax-globe" viewBox="0 0 1000 1000" focusable="false">
+      <circle class="limb" cx="500" cy="500" r="480"></circle>
+      <path class="grat" d="{{g.l.l0}}"></path><path class="grat" d="{{g.l.l1}}"></path><path class="grat" d="{{g.l.l2}}"></path><path class="grat" d="{{g.l.l3}}"></path><path class="grat" d="{{g.l.l4}}"></path><path class="grat" d="{{g.l.l5}}"></path><path class="grat" d="{{g.l.l6}}"></path><path class="grat" d="{{g.l.l7}}"></path><path class="grat" d="{{g.l.l8}}"></path><path class="grat" d="{{g.l.l9}}"></path><path class="grat" d="{{g.l.l10}}"></path><path class="grat" d="{{g.l.l11}}"></path><path class="grat" d="{{g.l.l12}}"></path><path class="grat" d="{{g.l.l13}}"></path><path class="grat" d="{{g.l.l14}}"></path><path class="grat" d="{{g.l.l15}}"></path><path class="grat" d="{{g.l.l16}}"></path><path class="grat" d="{{g.l.l17}}"></path><path class="grat" d="{{g.l.l18}}"></path><path class="grat" d="{{g.l.l19}}"></path><path class="grat" d="{{g.l.l20}}"></path><path class="grat" d="{{g.l.l21}}"></path><path class="grat" d="{{g.l.l22}}"></path><path class="grat" d="{{g.l.l23}}"></path><path class="grat" d="{{g.l.l24}}"></path><path class="grat" d="{{g.l.l25}}"></path><path class="grat" d="{{g.l.l26}}"></path><path class="grat" d="{{g.l.l27}}"></path><path class="grat" d="{{g.l.l28}}"></path><path class="grat" d="{{g.l.l29}}"></path><path class="grat" d="{{g.l.l30}}"></path><path class="grat" d="{{g.l.l31}}"></path><path class="grat" d="{{g.l.l32}}"></path>
+      <path class="grat-strong" d="{{g.s0}}"></path><path class="grat-strong" d="{{g.s1}}"></path>
+      <path class="route" d="{{g.ink}}" style="stroke: rgba(238,242,248,.5); stroke-width: 2"></path>
+      <path class="route" d="{{g.route}}"></path>
+      <circle class="node" cx="{{g.n0.x}}" cy="{{g.n0.y}}" r="{{g.n0.r}}"></circle><circle class="node-hole" cx="{{g.n0.x}}" cy="{{g.n0.y}}" r="{{g.n0.h}}"></circle><circle class="node" cx="{{g.n1.x}}" cy="{{g.n1.y}}" r="{{g.n1.r}}"></circle><circle class="node-hole" cx="{{g.n1.x}}" cy="{{g.n1.y}}" r="{{g.n1.h}}"></circle><circle class="node" cx="{{g.n2.x}}" cy="{{g.n2.y}}" r="{{g.n2.r}}"></circle><circle class="node-hole" cx="{{g.n2.x}}" cy="{{g.n2.y}}" r="{{g.n2.h}}"></circle>
+    </svg>
+
+    <div style="position: relative; display: flex; flex-direction: column; gap: 14px; max-width: 520px">
+      <span class="coord" style="letter-spacing: .14em">ATLAS · ARCHITECTURE SI</span>
+      <h2>{{accroche}}</h2>
+      <p style="color: var(--on-brand-muted); font-size: 15px; max-width: 460px">Importez votre matrice de flux : Atlas dessine le schéma, l'architecture et la matrice. Vous n'avez plus qu'à retoucher.</p>
+    </div>
+
+    <div class="mock ax-mock" style="max-width: 560px">
+      <div class="mock-bar"><i></i><i></i><i></i><span style="margin-left: 8px; font-weight: 600; color: var(--text)">Boutique en ligne</span><span>· Flux principaux</span></div>
+      <div class="mock-band" style="top: 50px; height: 70px"><span>Utilisateurs</span></div>
+      <div class="mock-band" style="top: 126px; height: 70px"><span>Périmètre</span></div>
+      <div class="mock-band" style="top: 202px; height: 50px"><span>Applications</span></div>
+      <svg style="position: absolute; inset: 0" width="100%" height="262" aria-hidden="true">
+        <path d="M110 108V148" stroke="var(--accent)" stroke-width="2.4" fill="none"></path>
+        <path d="M110 182V214" stroke="var(--accent)" stroke-width="2.4" fill="none"></path>
+        <path d="M282 108V148" stroke="var(--edge)" stroke-width="1.8" stroke-dasharray="5 3" fill="none"></path>
+        <path d="M168 231H232" stroke="var(--faint)" stroke-width="1.5" fill="none"></path>
+      </svg>
+      <div class="mock-card hot" style="left: 54px; top: 74px"><i style="background: var(--internet)"></i>Clients</div>
+      <div class="mock-card" style="left: 226px; top: 74px"><i style="background: var(--internet)"></i>Administrateurs</div>
+      <div class="mock-card hot" style="left: 54px; top: 148px"><i style="background: var(--edge)"></i>Pare-feu</div>
+      <div class="mock-card" style="left: 226px; top: 148px"><i style="background: var(--edge)"></i>Bastion SSH</div>
+      <div class="mock-card hot" style="left: 54px; top: 214px"><i style="background: var(--app)"></i>Serveur web</div>
+      <div class="mock-card" style="left: 232px; top: 214px"><i style="background: var(--app)"></i>API</div>
+      <div style="position: absolute; right: 12px; top: 54px; width: 150px; padding: 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-lg); font-size: 11px; display: flex; flex-direction: column; gap: 6px">
+        <b style="font-size: 12px">Pare-feu applicatif</b>
+        <span class="mono muted" style="font-size: 10px">:443 TLS · filtrage</span>
+        <span class="tag ok" style="height: 18px; font-size: 10px; align-self: flex-start">Ouvert</span>
+      </div>
+      <div style="position: absolute; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 10px; font-weight: 600">
+        <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--brand-ocre)"></span>Simulation · étape 3 sur 5
+      </div>
+    </div>
+
+    <div style="position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+      <div class="feat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg><span><b>Import</b><br>Excel ou CSV, schéma généré.</span></div>
+      <div class="feat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5v14l12-7z"/></svg><span><b>Simulation</b><br>Rejouez un flux pas à pas.</span></div>
+      <div class="feat"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.2 10.8 7.6-4.1M8.2 13.2l7.6 4.1"/></svg><span><b>Partage</b><br>Liens en lecture seule.</span></div>
+    </div>
+  </aside>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["connexion","inscription","premier","erreur","essais","envoi"],"default":"connexion","section":"État"},"ouvertes":{"editor":"boolean","default":true,"section":"État"},"accroche":{"editor":"enum","options":["Votre SI, cartographié.","Cartographiez votre système d&#39;information.","Chaque flux a sa place sur la carte."],"default":"Votre SI, cartographié.","section":"Contenu"},"sombre":{"editor":"boolean","default":false,"section":"Thème"},"animation":{"editor":"boolean","default":true,"section":"Thème"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.lon = 8;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && (this.props.animation ?? true)) {
+      this.timer = setInterval(() => { this.lon = (this.lon + 0.12) % 360; this.forceUpdate(); }, 50);
+    }
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  globe(lon0, lat0) {
+    const R = 480, C = 500, rad = Math.PI / 180;
+    const sp0 = Math.sin(lat0 * rad), cp0 = Math.cos(lat0 * rad);
+    const proj = (lon, lat) => {
+      const l = (lon - lon0) * rad, p = lat * rad;
+      const cosc = sp0 * Math.sin(p) + cp0 * Math.cos(p) * Math.cos(l);
+      return { v: cosc >= 0, x: C + R * Math.cos(p) * Math.sin(l), y: C - R * (cp0 * Math.sin(p) - sp0 * Math.cos(p) * Math.cos(l)) };
+    };
+    const path = (pts) => {
+      let d = '', pen = false;
+      pts.forEach((q) => { if (q.v) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; });
+      return d;
+    };
+    const mer = (lon) => { const a = []; for (let la = -90; la <= 90; la += 3) a.push(proj(lon, la)); return path(a); };
+    const par = (lat) => { const a = []; for (let lo = -180; lo <= 180; lo += 3) a.push(proj(lo, lat)); return path(a); };
+    const lines = [];
+    for (let lo = -165; lo <= 180; lo += 15) if (lo !== 0) lines.push(mer(lo));
+    for (let la = -75; la <= 75; la += 15) if (la !== 0) lines.push(par(la));
+    const vec = (lon, lat) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)];
+    const arc = (A, B) => {
+      const a = vec(A[0], A[1]), b = vec(B[0], B[1]);
+      const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40, s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+        const v = [s1 * a[0] + s2 * b[0], s1 * a[1] + s2 * b[1], s1 * a[2] + s2 * b[2]];
+        pts.push(proj(Math.atan2(v[1], v[0]) / rad, Math.asin(v[2]) / rad));
+      }
+      return path(pts);
+    };
+    const P = [[1.2, 6.1], [-17.4, 14.7], [2.3, 48.9]];
+    const nd = P.map((p) => proj(p[0], p[1])).map((q) => ({ x: q.x.toFixed(1), y: q.y.toFixed(1), r: q.v ? 9 : 0, h: q.v ? 3.5 : 0 }));
+    const l = {}; lines.forEach((d, i) => { l['l' + i] = d || 'M0 0'; });
+    const L = ((Math.round(lon0) % 360) + 540) % 360 - 180;
+    return {
+      l: l, s0: mer(0) || 'M0 0', s1: par(0) || 'M0 0',
+      route: arc(P[0], P[2]) || 'M0 0', ink: (arc(P[0], P[1]) + arc(P[1], P[2])) || 'M0 0', n0: nd[0], n1: nd[1], n2: nd[2],
+      readout: 'Centre ' + Math.abs(lat0) + '°' + (lat0 >= 0 ? 'N' : 'S') + ' · ' + Math.abs(L) + '°' + (L >= 0 ? 'E' : 'O')
+    };
+  }
+
+
+  renderVals() {
+    const st = this.state || {};
+    const etat = st.mode || this.props.etat || 'connexion';
+    const ouvertes = this.props.ouvertes ?? true;
+    const sombre = this.props.sombre ?? false;
+    const login = ['connexion', 'erreur', 'essais', 'envoi'].indexOf(etat) >= 0;
+    const signup = etat === 'inscription', first = etat === 'premier';
+    const busy = etat === 'envoi', lock = etat === 'essais';
+    const shown = !!st.pw;
+    const lon = this.lon === undefined ? 8 : this.lon;
+    return {
+      rootClass: sombre ? 'at dark' : 'at',
+      icon: sombre ? '../logo/atlas-icone-claire.svg' : '../logo/atlas-icone.svg',
+      g: this.globe(lon, 18),
+      accroche: this.props.accroche ?? 'Votre SI, cartographié.',
+      titre: signup ? 'Créez votre compte' : 'Connectez-vous à Atlas',
+      sousTitre: signup ? 'Un administrateur vous donnera ensuite accès aux projets.' : 'Retrouvez vos projets, vos schémas et vos simulations.',
+      isFirst: first, notFirst: !first,
+      showErr: etat === 'erreur', showLock: lock, busy: busy,
+      needName: signup || first,
+      nomVal: first ? 'Ramsès Dagban' : '',
+      mailVal: etat === 'connexion' || signup ? '' : 'ramses@example.org',
+      pwVal: busy ? 'motdepasse' : '',
+      dis: busy || lock,
+      pwType: shown ? 'text' : 'password', pwShown: shown ? 'true' : 'false', pwLabel: shown ? 'Masquer' : 'Afficher',
+      pwAuto: login ? 'current-password' : 'new-password', pwDesc: login ? undefined : 'ax-pw-aide',
+      togglePw: () => this.setState({ pw: !shown }),
+      cta: first ? 'Créer le compte administrateur' : signup ? 'Créer le compte' : busy ? 'Connexion…' : 'Se connecter',
+      showSwitch: !first && ouvertes && (login || signup),
+      switchText: signup ? 'Vous avez déjà un compte ?' : 'Pas encore de compte ?',
+      switchCta: signup ? "J'ai déjà un compte" : 'Créer un compte',
+      switchMode: () => this.setState({ mode: signup ? 'connexion' : 'inscription' }),
+      noSubmit: (e) => { e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

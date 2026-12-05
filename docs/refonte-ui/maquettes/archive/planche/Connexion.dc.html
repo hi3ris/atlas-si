@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Connexion</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="/_blob/fa2474a1ae68facb249749feb078522d">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+.cx-globe{position:absolute;z-index:0;width:min(1080px,80cqw);aspect-ratio:1;right:-12cqw;top:50%;transform:translateY(-50%);pointer-events:none}
+.cx-main{position:relative;z-index:1;min-height:900px;box-sizing:border-box;padding:88px 56px 88px 104px;display:flex;align-items:center}
+.cx-cart{width:420px;max-width:100%}
+.cx-ticks{position:absolute;left:44px;right:44px;top:36px;display:flex;justify-content:space-between;z-index:1}
+.cx-ticks-l{position:absolute;top:96px;bottom:60px;left:36px;display:flex;flex-direction:column;justify-content:space-between;z-index:1}
+.cx-corner{position:absolute;z-index:1;display:flex;align-items:center;gap:10px}
+@container (max-width:1100px){.cx-main{padding-left:64px}.cx-globe{right:-28cqw;width:96cqw}}
+@container (max-width:640px){
+  .cx-globe{width:150cqw;right:auto;left:50%;top:-74cqw;transform:translateX(-50%)}
+  .cx-main{min-height:844px;align-items:flex-start;padding:64cqw 22px 40px}
+  .cx-cart{width:100%}
+  .cx-ticks,.cx-ticks-l,.cx-corner.tr{display:none}
+  .cx-corner.br{right:24px;bottom:20px}
+}
+</style>
+</helmet>
+<div class="{{rootClass}} plate" style="width: 100%; min-height: 900px">
+  <div class="plate-frame" aria-hidden="true"><span class="plate-scale t"></span><span class="plate-scale b"></span><span class="plate-scale l"></span><span class="plate-scale r"></span></div>
+
+  <svg class="globe cx-globe" viewBox="0 0 1000 1000" aria-hidden="true" focusable="false">
+    <circle class="limb" cx="500" cy="500" r="480"></circle>
+    <path class="grat" d="{{g.l.l0}}"></path><path class="grat" d="{{g.l.l1}}"></path><path class="grat" d="{{g.l.l2}}"></path><path class="grat" d="{{g.l.l3}}"></path><path class="grat" d="{{g.l.l4}}"></path><path class="grat" d="{{g.l.l5}}"></path><path class="grat" d="{{g.l.l6}}"></path><path class="grat" d="{{g.l.l7}}"></path><path class="grat" d="{{g.l.l8}}"></path><path class="grat" d="{{g.l.l9}}"></path><path class="grat" d="{{g.l.l10}}"></path><path class="grat" d="{{g.l.l11}}"></path><path class="grat" d="{{g.l.l12}}"></path><path class="grat" d="{{g.l.l13}}"></path><path class="grat" d="{{g.l.l14}}"></path><path class="grat" d="{{g.l.l15}}"></path><path class="grat" d="{{g.l.l16}}"></path><path class="grat" d="{{g.l.l17}}"></path><path class="grat" d="{{g.l.l18}}"></path><path class="grat" d="{{g.l.l19}}"></path><path class="grat" d="{{g.l.l20}}"></path><path class="grat" d="{{g.l.l21}}"></path><path class="grat" d="{{g.l.l22}}"></path><path class="grat" d="{{g.l.l23}}"></path><path class="grat" d="{{g.l.l24}}"></path><path class="grat" d="{{g.l.l25}}"></path><path class="grat" d="{{g.l.l26}}"></path><path class="grat" d="{{g.l.l27}}"></path><path class="grat" d="{{g.l.l28}}"></path><path class="grat" d="{{g.l.l29}}"></path><path class="grat" d="{{g.l.l30}}"></path><path class="grat" d="{{g.l.l31}}"></path><path class="grat" d="{{g.l.l32}}"></path>
+    <path class="grat-strong" d="{{g.s0}}"></path><path class="grat-strong" d="{{g.s1}}"></path>
+    <path class="route" d="{{g.ink}}" style="stroke: var(--neatline); stroke-width: 2"></path>
+    <path class="route" d="{{g.route}}"></path>
+    <circle class="node" cx="{{g.n0.x}}" cy="{{g.n0.y}}" r="{{g.n0.r}}"></circle><circle class="node-hole" cx="{{g.n0.x}}" cy="{{g.n0.y}}" r="{{g.n0.h}}"></circle>
+    <circle class="node" cx="{{g.n1.x}}" cy="{{g.n1.y}}" r="{{g.n1.r}}"></circle><circle class="node-hole" cx="{{g.n1.x}}" cy="{{g.n1.y}}" r="{{g.n1.h}}"></circle>
+    <circle class="node" cx="{{g.n2.x}}" cy="{{g.n2.y}}" r="{{g.n2.r}}"></circle><circle class="node-hole" cx="{{g.n2.x}}" cy="{{g.n2.y}}" r="{{g.n2.h}}"></circle>
+  </svg>
+
+  <div class="cx-ticks" aria-hidden="true">
+    <span class="coord">0°</span><span class="coord">15°E</span><span class="coord">30°E</span><span class="coord">45°E</span><span class="coord">60°E</span><span class="coord">75°E</span><span class="coord">90°E</span>
+  </div>
+  <div class="cx-ticks-l" aria-hidden="true">
+    <span class="coord">60°N</span><span class="coord">45°N</span><span class="coord">30°N</span><span class="coord">15°N</span><span class="coord">0°</span>
+  </div>
+  <div class="cx-corner tr" aria-hidden="true" style="top: 52px; right: 56px"><span class="coord" style="letter-spacing: .14em">ATLAS · PLANCHE I · ACCÈS</span></div>
+  <div class="cx-corner br" aria-hidden="true" style="right: 56px; bottom: 48px">
+    <span class="coord">{{g.readout}}</span>
+    <svg width="22" height="30" viewBox="0 0 22 30"><path d="M11 2 18 26 11 21 4 26Z" fill="none" stroke="var(--neatline)" stroke-width="1.4" stroke-linejoin="round"></path><path d="M11 2 11 21 4 26Z" fill="var(--neatline)"></path></svg>
+    <span class="coord" style="color: var(--text); font-weight: 700">N</span>
+  </div>
+
+  <main class="cx-main">
+    <section class="cartouche cx-cart" aria-labelledby="cx-title">
+      <div class="cartouche-head">
+        <img src="{{icon}}" alt="" width="32" height="32">
+        <span style="font: 700 22px var(--font-title, var(--f-title)); letter-spacing: -.01em">Atlas</span>
+        <span style="flex: 1"></span>
+        <span class="coord">PL. I</span>
+      </div>
+
+      <form class="cartouche-body" aria-labelledby="cx-title" aria-busy="{{busy}}" onSubmit="{{noSubmit}}">
+        <sc-if value="{{isFirst}}" hint-placeholder-val="{{ false }}">
+          <span class="tag acc" style="align-self: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Premier lancement</span>
+          <h1 id="cx-title" style="font-size: 26px; line-height: 1.2">Créez le compte administrateur</h1>
+          <p class="muted" style="font-size: 14px">Aucun compte n'existe encore. Le premier compte créé devient administrateur : il gère les comptes et les inscriptions.</p>
+        </sc-if>
+        <sc-if value="{{notFirst}}" hint-placeholder-val="{{ true }}">
+          <h1 id="cx-title" style="font-size: 26px; line-height: 1.2; text-wrap: balance">{{accroche}}</h1>
+          <p class="muted" style="font-size: 14px">{{sousTitre}}</p>
+        </sc-if>
+
+        <sc-if value="{{showErr}}" hint-placeholder-val="{{ false }}">
+          <div class="alert dng" role="alert"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/></svg><span>Adresse ou mot de passe incorrect.</span></div>
+        </sc-if>
+        <sc-if value="{{showLock}}" hint-placeholder-val="{{ false }}">
+          <div class="alert warn" role="alert"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Trop d'essais. Réessayez dans un quart d'heure.</span></div>
+        </sc-if>
+
+        <sc-if value="{{needName}}" hint-placeholder-val="{{ false }}">
+          <div class="fld"><label for="cx-nom">Nom</label><input id="cx-nom" name="nom" autocomplete="name" value="{{nomVal}}" disabled="{{dis}}"></div>
+        </sc-if>
+        <div class="fld"><label for="cx-mail">Adresse e-mail</label><input id="cx-mail" name="email" type="email" autocomplete="email" value="{{mailVal}}" disabled="{{dis}}"></div>
+        <div class="fld">
+          <label for="cx-pw">Mot de passe</label>
+          <div class="pw">
+            <input id="cx-pw" name="motdepasse" type="{{pwType}}" autocomplete="{{pwAuto}}" value="{{pwVal}}" aria-describedby="{{pwDesc}}" disabled="{{dis}}">
+            <button type="button" class="pw-toggle" aria-pressed="{{pwShown}}" aria-controls="cx-pw" onClick="{{togglePw}}">{{pwLabel}}</button>
+          </div>
+          <sc-if value="{{needName}}" hint-placeholder-val="{{ false }}">
+            <span class="help" id="cx-pw-aide" style="display: flex; align-items: center; gap: 6px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg> 10 caractères au moins.</span>
+          </sc-if>
+        </div>
+
+        <button type="submit" class="btn pri lg" style="justify-content: center; width: 100%" disabled="{{dis}}" aria-disabled="{{dis}}">
+          <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="spin" aria-hidden="true"></span></sc-if>{{cta}}
+        </button>
+        <sc-if value="{{busy}}" hint-placeholder-val="{{ false }}"><span class="sr" role="status">Connexion en cours.</span></sc-if>
+
+        <sc-if value="{{showSwitch}}" hint-placeholder-val="{{ true }}">
+          <p style="font-size: 13px; color: var(--muted); text-align: center">{{switchText}} <button type="button" class="linkbtn" onClick="{{switchMode}}">{{switchCta}}</button></p>
+        </sc-if>
+      </form>
+
+      <div class="cartouche-foot">
+        <span class="coord">Atlas 0.1 · AGPL-3.0</span>
+        <span class="coord">Échelle 1:1 · orthographique</span>
+      </div>
+    </section>
+  </main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["connexion","inscription","premier","erreur","essais","envoi"],"default":"connexion","section":"État"},"ouvertes":{"editor":"boolean","default":true,"section":"État"},"accroche":{"editor":"enum","options":["Cartographiez votre système d&#39;information.","Chaque flux a sa place sur la carte.","Le relevé de votre SI, planche par planche."],"default":"Cartographiez votre système d&#39;information.","section":"Contenu"},"sombre":{"editor":"boolean","default":false,"section":"Thème"},"animation":{"editor":"boolean","default":true,"section":"Thème"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  componentDidMount() {
+    this.lon = 8;
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce && (this.props.animation ?? true)) {
+      this.timer = setInterval(() => { this.lon = (this.lon + 0.12) % 360; this.forceUpdate(); }, 50);
+    }
+  }
+  componentWillUnmount() { clearInterval(this.timer); }
+
+  globe(lon0, lat0) {
+    const R = 480, C = 500, rad = Math.PI / 180;
+    const sp0 = Math.sin(lat0 * rad), cp0 = Math.cos(lat0 * rad);
+    const proj = (lon, lat) => {
+      const l = (lon - lon0) * rad, p = lat * rad;
+      const cosc = sp0 * Math.sin(p) + cp0 * Math.cos(p) * Math.cos(l);
+      return { v: cosc >= 0, x: C + R * Math.cos(p) * Math.sin(l), y: C - R * (cp0 * Math.sin(p) - sp0 * Math.cos(p) * Math.cos(l)) };
+    };
+    const path = (pts) => {
+      let d = '', pen = false;
+      pts.forEach((q) => { if (q.v) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; });
+      return d;
+    };
+    const mer = (lon) => { const a = []; for (let la = -90; la <= 90; la += 3) a.push(proj(lon, la)); return path(a); };
+    const par = (lat) => { const a = []; for (let lo = -180; lo <= 180; lo += 3) a.push(proj(lo, lat)); return path(a); };
+    const lines = [];
+    for (let lo = -165; lo <= 180; lo += 15) if (lo !== 0) lines.push(mer(lo));
+    for (let la = -75; la <= 75; la += 15) if (la !== 0) lines.push(par(la));
+    const vec = (lon, lat) => [Math.cos(lat * rad) * Math.cos(lon * rad), Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad)];
+    const arc = (A, B) => {
+      const a = vec(A[0], A[1]), b = vec(B[0], B[1]);
+      const w = Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), pts = [];
+      for (let i = 0; i <= 40; i++) {
+        const t = i / 40, s1 = Math.sin((1 - t) * w) / Math.sin(w), s2 = Math.sin(t * w) / Math.sin(w);
+        const v = [s1 * a[0] + s2 * b[0], s1 * a[1] + s2 * b[1], s1 * a[2] + s2 * b[2]];
+        pts.push(proj(Math.atan2(v[1], v[0]) / rad, Math.asin(v[2]) / rad));
+      }
+      return path(pts);
+    };
+    const P = [[1.2, 6.1], [-17.4, 14.7], [2.3, 48.9]];
+    const nd = P.map((p) => proj(p[0], p[1])).map((q) => ({ x: q.x.toFixed(1), y: q.y.toFixed(1), r: q.v ? 9 : 0, h: q.v ? 3.5 : 0 }));
+    const l = {}; lines.forEach((d, i) => { l['l' + i] = d || 'M0 0'; });
+    const L = ((Math.round(lon0) % 360) + 540) % 360 - 180;
+    return {
+      l: l, s0: mer(0) || 'M0 0', s1: par(0) || 'M0 0',
+      route: arc(P[0], P[2]) || 'M0 0', ink: (arc(P[0], P[1]) + arc(P[1], P[2])) || 'M0 0', n0: nd[0], n1: nd[1], n2: nd[2],
+      readout: 'Centre ' + Math.abs(lat0) + '°' + (lat0 >= 0 ? 'N' : 'S') + ' · ' + Math.abs(L) + '°' + (L >= 0 ? 'E' : 'O')
+    };
+  }
+
+  renderVals() {
+    const st = this.state || {};
+    const etat = st.mode || this.props.etat || 'connexion';
+    const ouvertes = this.props.ouvertes ?? true;
+    const sombre = this.props.sombre ?? false;
+    const login = ['connexion', 'erreur', 'essais', 'envoi'].indexOf(etat) >= 0;
+    const signup = etat === 'inscription', first = etat === 'premier';
+    const busy = etat === 'envoi', lock = etat === 'essais';
+    const shown = !!st.pw;
+    const lon = this.lon === undefined ? 8 : this.lon;
+    return {
+      rootClass: sombre ? 'at dark' : 'at',
+      icon: sombre ? '/_blob/67f5c0ef5addea343aeac970f175c0c2' : '/_blob/6ad0b733035869f723e133c0988ab79f',
+      g: this.globe(lon, 22),
+      accroche: this.props.accroche ?? "Cartographiez votre système d'information.",
+      sousTitre: signup ? 'Créez votre compte. Un administrateur vous donnera accès aux projets.' : 'Connectez-vous pour ouvrir vos projets.',
+      isFirst: first, notFirst: !first,
+      showErr: etat === 'erreur', showLock: lock, busy: busy,
+      needName: signup || first,
+      nomVal: first ? 'Ramsès Dagban' : '',
+      mailVal: etat === 'connexion' || signup ? '' : 'ramses@example.org',
+      pwVal: busy ? 'motdepasse' : '',
+      dis: busy || lock,
+      pwType: shown ? 'text' : 'password', pwShown: shown ? 'true' : 'false', pwLabel: shown ? 'Masquer' : 'Afficher',
+      pwAuto: login ? 'current-password' : 'new-password', pwDesc: login ? undefined : 'cx-pw-aide',
+      togglePw: () => this.setState({ pw: !shown }),
+      cta: first ? 'Créer le compte administrateur' : signup ? 'Créer le compte' : busy ? 'Connexion…' : 'Se connecter',
+      showSwitch: !first && ouvertes && (login || signup),
+      switchText: signup ? 'Vous avez un compte ?' : 'Pas encore de compte ?',
+      switchCta: signup ? "J'ai déjà un compte" : 'Créer un compte',
+      switchMode: () => this.setState({ mode: signup ? 'connexion' : 'inscription' }),
+      noSubmit: (e) => { e.preventDefault(); }
+    };
+  }
+}
+</script>
+</body>
+</html>

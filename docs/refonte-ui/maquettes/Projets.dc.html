@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Atlas · Mes projets</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="../atlas.css">
+<link rel="stylesheet" href="../atlas-accueil.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#1F5FAD}a:hover{color:#194E8F}
+.pj-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:16px 24px}
+.pj-actions{display:flex;flex-wrap:wrap;gap:8px}
+.pj-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pj-search{position:relative;flex:1 1 280px}
+.pj-search input{width:100%;box-sizing:border-box;height:40px;padding:0 84px 0 38px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);color:var(--text);font:400 14px var(--font-ui,var(--f-ui))}
+.pj-search input:focus{outline:none;border-color:var(--primary);box-shadow:var(--ring)}
+.pj-tile{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);text-align:left;font:inherit;cursor:pointer;text-decoration:none;box-shadow:var(--shadow-card)}
+.pj-tile:hover{border-color:var(--line2)}
+.pj-tile:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.pj-tile .ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--primary-soft);color:var(--primary)}
+.pj-overlay{position:absolute;inset:0;z-index:30;background:rgba(10,17,30,.5);display:flex;align-items:flex-start;justify-content:center;padding:88px 16px}
+.mob{display:none}
+@container (max-width:900px){.mob{display:flex}.desk{display:none}}
+@container (max-width:640px){.pj-actions{width:100%}.pj-actions>*{flex:1 1 100%;justify-content:center}.mob.seg{width:100%}.mob.seg button{flex:1;justify-content:center}.pj-overlay{padding:16px 10px}}
+.plist-grid{display:grid;grid-template-columns:minmax(240px,1fr) 120px 110px 100px 190px 140px}
+@container (max-width:1100px){.plist-grid{grid-template-columns:minmax(0,1fr) 110px 150px}.plist .opt{display:none!important}}
+@container (max-width:560px){.plist-grid{grid-template-columns:minmax(0,1fr) 96px}.plist .opt2{display:none!important}}
+</style>
+</helmet>
+<div class="{{rootClass}}" style="width: 100%; min-height: 900px; position: relative; container-type: inline-size"><div class="app" style="min-height: 900px">
+
+  <nav class="side" aria-label="Navigation principale">
+    <a href="Projets.dc.html" class="side-brand"><img src="{{icon}}" alt="" width="30" height="30"><span style="font: 700 18px var(--font-title, var(--f-title)); letter-spacing: -.01em">Atlas</span></a>
+    <span class="side-sec">Projets</span>
+    <sc-for list="{{filtres}}" as="f" hint-placeholder-count="3">
+      <button class="side-link" aria-current="{{f.cur}}" onClick="{{f.pick}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span>{{f.label}}</span><span class="n">{{f.n}}</span></button>
+    </sc-for>
+    <span class="side-sec">Démarrer</span>
+    <button class="side-link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg><span>Importer une matrice</span></button>
+    <a href="#" class="side-link" download=""><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Télécharger le modèle</span></a>
+    <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}">
+      <span class="side-sec">Administration</span>
+      <a href="#" class="side-link"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0M16 4.5a3.5 3.5 0 0 1 0 7M18 13.5a7 7 0 0 1 4 6.5"/></svg><span>Comptes</span></a>
+    </sc-if>
+    <div class="side-user">
+      <span class="avatar">RD</span>
+      <span style="display: flex; flex-direction: column; min-width: 0; font-size: 13px"><b style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Ramsès Dagban</b><span class="muted" style="font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">ramses@example.org</span></span>
+      <button class="ibtn" style="margin-left: auto" aria-label="Menu du compte" aria-haspopup="menu" aria-expanded="{{acctOpenStr}}" onClick="{{toggleAcct}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+      <sc-if value="{{acctOpen}}" hint-placeholder-val="{{ false }}">
+        <div class="menu" role="menu" aria-label="Compte" style="left: 0; right: 0; bottom: 64px; min-width: 0">
+          <sc-if value="{{admin}}" hint-placeholder-val="{{ true }}"><span class="tag pri" style="align-self: flex-start; margin: 6px 8px">Administrateur</span></sc-if>
+          <button class="btn ghost" role="menuitemcheckbox" aria-checked="{{sombreStr}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg> Thème sombre<span style="flex: 1"></span><span class="mono muted">{{sombreTxt}}</span></button>
+          <hr>
+          <a href="Connexion.dc.html" class="btn ghost" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg> Se déconnecter</a>
+        </div>
+      </sc-if>
+    </div>
+  </nav>
+
+  <div style="min-width: 0; display: flex; flex-direction: column">
+    <header class="topbar">
+      <button class="ibtn" aria-label="Ouvrir le menu"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <img src="{{icon}}" alt="" width="26" height="26">
+      <span style="font: 700 16px var(--font-title, var(--f-title))">Atlas</span>
+      <span style="flex: 1"></span>
+      <span class="avatar" aria-label="Compte de Ramsès Dagban" role="img">RD</span>
+    </header>
+
+    <main class="content">
+      <div class="pj-head">
+        <div style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 4px">
+          <h1 style="font-size: 28px; letter-spacing: -.02em">Mes projets</h1>
+          <p class="muted">{{compteur}}</p>
+        </div>
+        <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+          <div class="pj-actions">
+            <button class="btn lg" aria-describedby="pj-imp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Importer une matrice</button>
+            <button class="btn pri lg" onClick="{{openNew}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg> Nouveau projet</button>
+            <span id="pj-imp" class="sr">Fichier Excel ou CSV.</span>
+          </div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{notEmpty}}" hint-placeholder-val="{{ true }}">
+        <div class="seg mob" role="radiogroup" aria-label="Filtrer">
+          <sc-for list="{{filtres}}" as="f" hint-placeholder-count="3"><button role="radio" aria-checked="{{f.on}}" class="{{f.cls}}" onClick="{{f.pick}}">{{f.short}}</button></sc-for>
+        </div>
+        <div class="pj-tools" role="search">
+          <div class="pj-search">
+            <label for="pj-q" class="sr">Rechercher un projet</label>
+            <span style="position: absolute; left: 12px; top: 12px; color: var(--muted)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+            <input id="pj-q" type="search" placeholder="Rechercher un projet" value="{{q}}" onChange="{{setQ}}">
+            <sc-if value="{{hasQ}}" hint-placeholder-val="{{ false }}"><button class="ibtn" aria-label="Effacer la recherche" onClick="{{clearQ}}" style="position: absolute; right: 4px; top: 4px"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></sc-if>
+            <sc-if value="{{noQ}}" hint-placeholder-val="{{ true }}"><span class="kbd desk" style="position: absolute; right: 10px; top: 11px">Ctrl K</span></sc-if>
+          </div>
+          <div class="fld" style="flex-direction: row; align-items: center">
+            <label for="pj-tri" class="sr">Trier</label>
+            <select id="pj-tri" style="width: auto; height: 40px; border-radius: 10px"><option>Modifiés récemment</option><option>Nom (A à Z)</option><option>Créés récemment</option></select>
+          </div>
+          <div class="seg" role="radiogroup" aria-label="Affichage">
+            <button role="radio" aria-checked="{{vueCartesStr}}" class="{{vueCartesCls}}" onClick="{{setCartes}}" aria-label="Cartes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg></button>
+            <button role="radio" aria-checked="{{vueListeStr}}" class="{{vueListeCls}}" onClick="{{setListe}}" aria-label="Liste"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="5" cy="6" r="1"/><circle cx="5" cy="12" r="1"/><circle cx="5" cy="18" r="1"/></svg></button>
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showEmpty}}" hint-placeholder-val="{{ false }}">
+        <section aria-labelledby="pj-vide" class="dotgrid" style="position: relative; overflow: hidden; padding: 56px 24px; border: 1px solid var(--line); border-radius: 20px; background-color: var(--surface); display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px">
+          <svg class="globe" viewBox="0 0 260 260" width="132" height="132" aria-hidden="true" focusable="false">
+            <circle class="limb" cx="130" cy="130" r="120"></circle>
+            <path class="grat" d="{{eg.l.l0}}"></path><path class="grat" d="{{eg.l.l1}}"></path><path class="grat" d="{{eg.l.l2}}"></path><path class="grat" d="{{eg.l.l3}}"></path><path class="grat" d="{{eg.l.l4}}"></path><path class="grat" d="{{eg.l.l5}}"></path><path class="grat" d="{{eg.l.l6}}"></path><path class="grat" d="{{eg.l.l7}}"></path><path class="grat" d="{{eg.l.l8}}"></path><path class="grat" d="{{eg.l.l9}}"></path><path class="grat" d="{{eg.l.l10}}"></path><path class="grat" d="{{eg.l.l11}}"></path><path class="grat" d="{{eg.l.l12}}"></path><path class="grat" d="{{eg.l.l13}}"></path><path class="grat" d="{{eg.l.l14}}"></path><path class="grat" d="{{eg.l.l15}}"></path>
+            <path class="grat-strong" d="{{eg.s0}}"></path><path class="grat-strong" d="{{eg.s1}}"></path>
+            <circle class="node" cx="130" cy="130" r="10"></circle><circle class="node-hole" cx="130" cy="130" r="4"></circle>
+          </svg>
+          <h2 id="pj-vide" style="font-size: 22px">Créez votre premier projet</h2>
+          <p class="muted" style="max-width: 520px">Le plus rapide : importer une matrice de flux. Atlas en tire le schéma, la matrice et l'architecture.</p>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; width: 100%; max-width: 820px; margin-top: 10px">
+            <button class="pj-tile"><span class="ico"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg></span><b>Importer une matrice</b><span class="muted" style="font-size: 13px">Fichier Excel ou CSV.</span><span class="tag pri" style="margin-top: 2px">Recommandé</span></button>
+            <a href="#" class="pj-tile" download=""><span class="ico"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg></span><b>Télécharger le modèle</b><span class="muted" style="font-size: 13px">Un classeur à remplir, une ligne par flux.</span></a>
+            <button class="pj-tile" onClick="{{openNew}}"><span class="ico"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><b>Créer un projet vide</b><span class="muted" style="font-size: 13px">Pour dessiner le schéma à la main.</span></button>
+          </div>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{showNoResult}}" hint-placeholder-val="{{ false }}">
+        <section role="status" style="padding: 56px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; background: var(--surface); border: 1px solid var(--line); border-radius: 16px">
+          <span style="width: 44px; height: 44px; border-radius: 12px; background: var(--surface2); color: var(--muted); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg></span>
+          <h2 style="font-size: 17px">Aucun projet ne correspond à « {{q}} »</h2>
+          <p class="muted" style="font-size: 14px">Vérifiez l'orthographe ou changez de filtre.</p>
+          <button class="btn" onClick="{{clearQ}}">Effacer la recherche</button>
+        </section>
+      </sc-if>
+
+      <sc-if value="{{showCards}}" hint-placeholder-val="{{ true }}">
+        <div class="pgrid">
+          <sc-for list="{{items}}" as="p" hint-placeholder-count="5">
+            <article class="pcard" aria-labelledby="{{p.hid}}">
+              <div class="cover dotgrid" aria-hidden="true">
+                <svg class="globe" viewBox="0 0 150 150" width="160" height="160" focusable="false">
+                  <circle class="limb" cx="75" cy="75" r="62"></circle>
+                  <path class="grat" d="{{p.g.l.l0}}"></path><path class="grat" d="{{p.g.l.l1}}"></path><path class="grat" d="{{p.g.l.l2}}"></path><path class="grat" d="{{p.g.l.l3}}"></path><path class="grat" d="{{p.g.l.l4}}"></path><path class="grat" d="{{p.g.l.l5}}"></path><path class="grat" d="{{p.g.l.l6}}"></path><path class="grat" d="{{p.g.l.l7}}"></path><path class="grat" d="{{p.g.l.l8}}"></path><path class="grat" d="{{p.g.l.l9}}"></path><path class="grat" d="{{p.g.l.l10}}"></path><path class="grat" d="{{p.g.l.l11}}"></path><path class="grat" d="{{p.g.l.l12}}"></path><path class="grat" d="{{p.g.l.l13}}"></path><path class="grat" d="{{p.g.l.l14}}"></path><path class="grat" d="{{p.g.l.l15}}"></path>
+                  <path class="grat-strong" d="{{p.g.s0}}"></path><path class="grat-strong" d="{{p.g.s1}}"></path>
+                  <path class="route" d="{{p.g.route}}" style="stroke-width: 2"></path>
+                  <circle class="node" cx="75" cy="75" r="6"></circle><circle class="node-hole" cx="75" cy="75" r="2.3"></circle>
+                  <circle class="node" cx="{{p.g.b.x}}" cy="{{p.g.b.y}}" r="{{p.g.b.r}}"></circle>
+                </svg>
+                <span class="mono-n">{{p.num}}</span>
+                <span class="coord">{{p.coord}}</span>
+                <sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="badge-dif"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> {{p.stampTxt}}</span></sc-if>
+              </div>
+              <sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="sr">Mention de diffusion : {{p.stamp}}.</span></sc-if>
+              <div class="pbody">
+                <sc-if value="{{p.renaming}}" hint-placeholder-val="{{ false }}">
+                  <div class="fld" style="gap: 4px; position: relative; z-index: 1">
+                    <label for="{{p.rid}}" class="sr">Nouveau nom du projet</label>
+                    <input id="{{p.rid}}" value="{{p.name}}" style="font: 700 15px var(--font-title, var(--f-title)); border: 1.5px solid var(--primary); box-shadow: var(--ring)">
+                    <span class="help">Entrée : valider · Échap : annuler</span>
+                  </div>
+                </sc-if>
+                <sc-if value="{{p.notRenaming}}" hint-placeholder-val="{{ true }}"><a href="Main.dc.html" class="pname" id="{{p.hid}}">{{p.name}}</a></sc-if>
+                <sc-if value="{{p.hasDesc}}" hint-placeholder-val="{{ true }}"><p class="pdesc">{{p.desc}}</p></sc-if>
+              </div>
+              <div class="pmeta">
+                <span class="chipm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg> {{p.diag}}</span>
+                <span class="chipm"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> {{p.dateShort}}</span>
+              </div>
+              <div class="pfoot">
+                <span class="avatars" role="img" aria-label="{{p.memb}}"><sc-for list="{{p.av}}" as="a" hint-placeholder-count="2"><span>{{a}}</span></sc-for></span>
+                <span class="{{p.roleCls}}">{{p.role}}</span>
+                <sc-if value="{{p.owner}}" hint-placeholder-val="{{ true }}">
+                  <div class="pmenu">
+                    <button class="ibtn" aria-label="Actions pour {{p.name}}" aria-haspopup="menu" aria-expanded="{{p.menuStr}}" onClick="{{p.toggleMenu}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
+                    <sc-if value="{{p.menuOpen}}" hint-placeholder-val="{{ false }}">
+                      <div class="menu" role="menu" style="right: 0; bottom: 38px; min-width: 200px">
+                        <button class="btn ghost" role="menuitem" onClick="{{p.rename}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg> Renommer</button>
+                        <button class="btn ghost" role="menuitem"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg> Paramètres du projet</button>
+                      </div>
+                    </sc-if>
+                  </div>
+                </sc-if>
+              </div>
+            </article>
+          </sc-for>
+          <sc-if value="{{showAddTile}}" hint-placeholder-val="{{ false }}">
+            <div class="pcard add dotgrid">
+              <span style="width: 44px; height: 44px; border-radius: 12px; background: var(--primary-soft); color: var(--primary); display: flex; align-items: center; justify-content: center"><svg class="ic20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+              <b style="color: var(--text)">Ajoutez un projet</b>
+              <span style="font-size: 13px">Un projet vide, ou une matrice de flux à importer.</span>
+              <div class="row" style="gap: 8px; flex-wrap: wrap; justify-content: center"><button class="btn sm pri" onClick="{{openNew}}">Nouveau projet</button><button class="btn sm">Importer</button></div>
+            </div>
+          </sc-if>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{showList}}" hint-placeholder-val="{{ false }}">
+        <div class="plist" role="table" aria-label="Liste des projets">
+          <div role="row" class="plist-grid"><span role="columnheader" class="th">Projet</span><span role="columnheader" class="th">Rôle</span><span role="columnheader" class="th opt">Diagrammes</span><span role="columnheader" class="th opt">Membres</span><span role="columnheader" class="th opt opt2">Diffusion</span><span role="columnheader" class="th opt2">Modifié</span></div>
+          <sc-for list="{{items}}" as="p" hint-placeholder-count="10">
+            <div role="row" class="plist-grid">
+              <span role="cell" class="td"><span class="row" style="gap: 10px; min-width: 0"><span class="mono-n" style="width: 30px; height: 30px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--line); display: inline-flex; align-items: center; justify-content: center; font: 700 11px var(--font-title, var(--f-title)); flex: none">{{p.num}}</span><span style="min-width: 0; display: flex; flex-direction: column"><a href="Main.dc.html" style="font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{p.name}}</a><span class="coord" style="font-size: 10px">{{p.coord}}</span></span></span></span>
+              <span role="cell" class="td"><span class="{{p.roleCls}}" style="align-self: flex-start">{{p.role}}</span></span>
+              <span role="cell" class="td opt mono">{{p.nDiag}}</span>
+              <span role="cell" class="td opt"><span class="avatars"><sc-for list="{{p.av}}" as="a" hint-placeholder-count="2"><span>{{a}}</span></sc-for></span></span>
+              <span role="cell" class="td opt opt2"><sc-if value="{{p.hasStamp}}" hint-placeholder-val="{{ false }}"><span class="badge-dif" style="align-self: flex-start"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> {{p.stampTxt}}</span></sc-if></span>
+              <span role="cell" class="td muted opt2" style="white-space: nowrap">{{p.dateShort}}</span>
+            </div>
+          </sc-for>
+        </div>
+      </sc-if>
+    </main>
+  </div>
+
+  <sc-if value="{{dlgOpen}}" hint-placeholder-val="{{ false }}">
+    <div class="pj-overlay">
+      <section class="dlg" role="dialog" aria-modal="true" aria-labelledby="np-t" style="width: 540px; max-width: 100%; border-radius: 16px">
+        <div class="row" style="justify-content: space-between; padding: 20px 24px 0">
+          <div style="display: flex; flex-direction: column; gap: 2px"><h2 id="np-t" style="font-size: 20px">Nouveau projet</h2><span class="muted" style="font-size: 13px">Vous pourrez importer une matrice ensuite.</span></div>
+          <button class="ibtn" aria-label="Fermer" onClick="{{closeNew}}"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <form style="padding: 18px 24px 4px; display: flex; flex-direction: column; gap: 16px" onSubmit="{{noSubmit}}">
+          <div class="fld lg"><label for="np-nom">Nom</label><input id="np-nom" required="" value="{{npNom}}" onChange="{{setNpNom}}"></div>
+          <div class="fld"><label for="np-desc">Description <span class="muted" style="font-weight: 400">· facultative</span></label><textarea id="np-desc" rows="2" maxlength="160" aria-describedby="np-desc-aide" style="border-radius: 10px">Liaisons entre le siège et les agences du nord.</textarea><span class="help" id="np-desc-aide" style="display: flex; justify-content: space-between"><span>Deux lignes au plus sur la carte.</span><span class="mono">48 / 160</span></span></div>
+          <div class="fld lg"><label for="np-dif">Mention de diffusion <span class="muted" style="font-weight: 400">· facultative</span></label><input id="np-dif" list="np-dif-liste" value="Diffusion restreinte" aria-describedby="np-dif-aide"><datalist id="np-dif-liste"><option value="Diffusion restreinte"></option><option value="Confidentiel"></option><option value="Interne"></option></datalist><span class="help" id="np-dif-aide">Affichée sur la carte du projet et sur les exports.</span></div>
+          <div class="row dotgrid" style="gap: 14px; padding: 12px; border-radius: 12px; background-color: var(--surface2); border: 1px solid var(--line)" aria-live="polite">
+            <svg class="globe" viewBox="0 0 150 150" width="56" height="56" aria-hidden="true" focusable="false">
+              <circle class="limb" cx="75" cy="75" r="62"></circle>
+              <path class="grat" d="{{np.l.l0}}"></path><path class="grat" d="{{np.l.l1}}"></path><path class="grat" d="{{np.l.l2}}"></path><path class="grat" d="{{np.l.l3}}"></path><path class="grat" d="{{np.l.l4}}"></path><path class="grat" d="{{np.l.l5}}"></path><path class="grat" d="{{np.l.l6}}"></path><path class="grat" d="{{np.l.l7}}"></path><path class="grat" d="{{np.l.l8}}"></path><path class="grat" d="{{np.l.l9}}"></path><path class="grat" d="{{np.l.l10}}"></path><path class="grat" d="{{np.l.l11}}"></path><path class="grat" d="{{np.l.l12}}"></path><path class="grat" d="{{np.l.l13}}"></path><path class="grat" d="{{np.l.l14}}"></path><path class="grat" d="{{np.l.l15}}"></path>
+              <path class="grat-strong" d="{{np.s0}}"></path><path class="grat-strong" d="{{np.s1}}"></path>
+              <circle class="node" cx="75" cy="75" r="8"></circle><circle class="node-hole" cx="75" cy="75" r="3"></circle>
+            </svg>
+            <div style="display: flex; flex-direction: column; gap: 2px; font-size: 13px">
+              <b>Projet {{npNum}} · <span class="mono" style="font-weight: 400">{{npCoord}}</span></b>
+              <span class="muted">Son globe est tiré de son identifiant. Aucune image à fournir.</span>
+            </div>
+          </div>
+          <div class="row" style="justify-content: flex-end; gap: 8px; padding: 4px 0 20px">
+            <button type="button" class="btn ghost lg" onClick="{{closeNew}}">Annuler</button>
+            <button type="submit" class="btn pri lg">Créer le projet</button>
+          </div>
+        </form>
+      </section>
+    </div>
+  </sc-if>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"etat":{"editor":"enum","options":["liste","vide","aucun-resultat","un-seul","trente"],"default":"liste","section":"État"},"vue":{"editor":"enum","options":["auto","cartes","liste"],"default":"auto","section":"État"},"dialogue":{"editor":"boolean","default":false,"section":"État"},"renommer":{"editor":"boolean","default":false,"section":"État"},"menuCompte":{"editor":"boolean","default":false,"section":"État"},"admin":{"editor":"boolean","default":true,"section":"État"},"sombre":{"editor":"boolean","default":false,"section":"Thème"},"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  coords(name) {
+    const h = this.hash(name);
+    return { lat: (h % 1200) / 10 - 60, lon: ((h >>> 11) % 3600) / 10 - 180 };
+  }
+  fmt(lat, lon) {
+    const dm = (v) => { const a = Math.abs(v), d = Math.floor(a), m = Math.round((a - d) * 60); return d + '°' + String(m).padStart(2, '0') + '′'; };
+    return dm(lat) + (lat >= 0 ? 'N' : 'S') + ' · ' + dm(lon) + (lon >= 0 ? 'E' : 'O');
+  }
+  globe(lon0, lat0, R, C) {
+    const rad = Math.PI / 180, sp0 = Math.sin(lat0 * rad), cp0 = Math.cos(lat0 * rad);
+    const proj = (lon, lat) => {
+      const l = (lon - lon0) * rad, p = lat * rad;
+      const cosc = sp0 * Math.sin(p) + cp0 * Math.cos(p) * Math.cos(l);
+      return { v: cosc >= 0, x: C + R * Math.cos(p) * Math.sin(l), y: C - R * (cp0 * Math.sin(p) - sp0 * Math.cos(p) * Math.cos(l)) };
+    };
+    const path = (pts) => { let d = '', pen = false; pts.forEach((q) => { if (q.v) { d += (pen ? 'L' : 'M') + q.x.toFixed(1) + ' ' + q.y.toFixed(1); pen = true; } else pen = false; }); return d || 'M0 0'; };
+    const mer = (lon) => { const a = []; for (let la = -90; la <= 90; la += 5) a.push(proj(lon, la)); return path(a); };
+    const par = (lat) => { const a = []; for (let lo = -180; lo <= 180; lo += 5) a.push(proj(lo, lat)); return path(a); };
+    const lines = [];
+    for (let lo = -150; lo <= 180; lo += 30) if (lo !== 0) lines.push(mer(lo));
+    for (let la = -60; la <= 60; la += 30) if (la !== 0) lines.push(par(la));
+    while (lines.length < 16) lines.push('M0 0');
+    const l = {}; lines.slice(0, 16).forEach((d, i) => { l['l' + i] = d; });
+    const bLon = lon0 + 38, bLat = Math.max(-80, Math.min(80, lat0 - 22));
+    const b = proj(bLon, bLat), route = [];
+    for (let i = 0; i <= 20; i++) route.push(proj(lon0 + 38 * i / 20, lat0 + (bLat - lat0) * i / 20));
+    return { l: l, s0: mer(0), s1: par(0), route: path(route), b: { x: b.x.toFixed(1), y: b.y.toFixed(1), r: b.v ? 4 : 0 } };
+  }
+  data(etat) {
+    const base = [
+      ['Démonstration · boutique en ligne', 'Boutique fictive : 3 couches, 20 flux. Sert de modèle pour un nouveau projet.', 'Propriétaire', 1, 1, '', 'il y a 2 h'],
+      ['Réseau du siège', 'Flux entre le siège, les agences et le centre de données principal.', 'Propriétaire', 4, 3, 'DIFFUSION RESTREINTE', 'hier'],
+      ['Exercice de crise 2026', 'Rançongiciel sur la messagerie : timeline de l’incident et simulation pas à pas.', 'Éditeur', 2, 5, 'CONFIDENTIEL', 'le 24/11/2026'],
+      ['Datacenter secondaire', '', 'Lecteur', 3, 4, '', 'le 12/11/2026'],
+      ['Migration messagerie', 'Bascule vers la nouvelle plateforme : flux avant et après la migration.', 'Propriétaire', 1, 2, 'INTERNE', 'le 02/11/2026']
+    ];
+    if (etat === 'vide') return [];
+    if (etat === 'un-seul') return [base[0]];
+    if (etat !== 'trente') return base;
+    const extra = ['Agence de Kara', 'Agence de Sokodé', 'Agence d’Atakpamé', 'Bastion d’administration', 'Sauvegardes hors site', 'Annuaire et SSO', 'Supervision SOC', 'Collecte des journaux', 'Portail client', 'API partenaires', 'Paiement mobile', 'Réseau Wi-Fi invités', 'Téléphonie IP', 'Vidéoprotection', 'Plan de reprise', 'Segmentation OT', 'Laboratoire de tests', 'Messagerie sécurisée', 'Intranet', 'GED et archivage', 'Accès distants VPN', 'Postes de travail', 'Impression et scan', 'Cloud privé', 'Revue de pare-feu 2026'];
+    const roles = ['Propriétaire', 'Éditeur', 'Lecteur', 'Propriétaire', 'Propriétaire'];
+    const stamps = ['', '', 'DIFFUSION RESTREINTE', '', 'INTERNE', '', 'CONFIDENTIEL'];
+    return base.concat(extra.map((n, i) => [n, i % 3 === 1 ? '' : 'Flux et équipements du périmètre « ' + n.toLowerCase() + ' ».', roles[i % 5], 1 + (i * 7) % 5, 1 + (i * 5) % 7, stamps[i % 7], 'le ' + String(28 - (i % 27)).padStart(2, '0') + '/' + (i < 12 ? '10' : '09') + '/2026']));
+  }
+
+  renderVals() {
+    const st = this.state || {};
+    const etat = this.props.etat || 'liste';
+    const sombre = this.props.sombre ?? false;
+    const admin = this.props.admin ?? true;
+    const q = st.q !== undefined ? st.q : (etat === 'aucun-resultat' ? 'vpn' : '');
+    const filtre = st.filtre || 'tous';
+    const vueProp = this.props.vue || 'auto';
+    const vue = st.vue || (vueProp === 'auto' ? (etat === 'trente' ? 'liste' : 'cartes') : vueProp);
+    const all = this.data(etat);
+    const mine = all.filter((r) => r[2] === 'Propriétaire').length, shared = all.length - mine;
+    const ql = q.trim().toLowerCase();
+    const rows = all.filter((r) => (filtre === 'tous' || (filtre === 'miens' ? r[2] === 'Propriétaire' : r[2] !== 'Propriétaire'))
+      && (!ql || (r[0] + ' ' + r[1]).toLowerCase().indexOf(ql) >= 0));
+    const renameIdx = st.renaming !== undefined ? st.renaming : ((this.props.renommer ?? false) ? 1 : -1);
+    const INI = ['RD', 'AK', 'MT', 'KA', 'YE', 'SO', 'EA'];
+    const items = rows.map((r) => {
+      const idx = all.indexOf(r), c = this.coords(r[0]), owner = r[2] === 'Propriétaire';
+      const av = []; for (let i = 0; i < Math.min(r[4], 3); i++) av.push(INI[(idx + i) % INI.length]);
+      if (r[4] > 3) av.push('+' + (r[4] - 3));
+      const s = r[5] ? r[5].charAt(0) + r[5].slice(1).toLowerCase() : '';
+      return {
+        hid: 'pj-n' + idx, rid: 'pj-r' + idx, num: String(idx + 1).padStart(2, '0'), name: r[0], desc: r[1], hasDesc: !!r[1],
+        role: r[2], roleCls: owner ? 'tag pri' : (r[2] === 'Éditeur' ? 'tag ok' : 'tag'), owner: owner,
+        nDiag: r[3], diag: r[3] + (r[3] > 1 ? ' diagrammes' : ' diagramme'), memb: r[4] + (r[4] > 1 ? ' membres' : ' membre'), av: av,
+        stamp: r[5], stampTxt: s, hasStamp: !!r[5], dateShort: r[6].replace(/^le /, ''),
+        coord: this.fmt(c.lat, c.lon), g: this.globe(c.lon, c.lat, 62, 75),
+        renaming: renameIdx === idx, notRenaming: renameIdx !== idx,
+        menuOpen: st.menu === idx, menuStr: st.menu === idx ? 'true' : 'false',
+        toggleMenu: () => this.setState({ menu: st.menu === idx ? -1 : idx }),
+        rename: () => this.setState({ renaming: idx, menu: -1 })
+      };
+    });
+    const n = all.length;
+    const filt = (id, label, short, cnt, ico) => ({ label: label, short: short, n: String(cnt), ico: ico,
+      on: filtre === id ? 'true' : 'false', cur: filtre === id ? 'page' : undefined, cls: filtre === id ? 'on' : '', pick: () => this.setState({ filtre: id }) });
+    const npNom = st.npNom !== undefined ? st.npNom : 'Réseau des agences du nord';
+    const npc = this.coords(npNom);
+    const empty = n === 0;
+    const acctOpen = st.acct !== undefined ? st.acct : (this.props.menuCompte ?? false);
+    const dlg = st.dlg !== undefined ? st.dlg : (this.props.dialogue ?? false);
+    return {
+      rootClass: sombre ? 'at dark' : 'at',
+      icon: sombre ? '../logo/atlas-icone-claire.svg' : '../logo/atlas-icone.svg',
+      admin: admin, acctOpen: acctOpen, acctOpenStr: acctOpen ? 'true' : 'false', toggleAcct: () => this.setState({ acct: !acctOpen }),
+      sombreStr: sombre ? 'true' : 'false', sombreTxt: sombre ? 'activé' : 'désactivé',
+      compteur: empty ? 'Aucun projet pour l’instant.' : (n + (n > 1 ? ' projets' : ' projet') + (shared ? ' · ' + shared + ' partagé' + (shared > 1 ? 's' : '') + ' avec vous' : '')),
+      notEmpty: !empty, showEmpty: empty,
+      eg: this.globe(-12, 18, 120, 130),
+      q: q, hasQ: !!q, noQ: !q, setQ: (e) => this.setState({ q: e.target.value }), clearQ: () => this.setState({ q: '' }),
+      filtres: [filt('tous', 'Tous les projets', 'Tous', n, ''), filt('miens', 'Les miens', 'Les miens', mine, ''), filt('partages', 'Partagés avec moi', 'Partagés', shared, '')],
+      vueCartesStr: vue === 'cartes' ? 'true' : 'false', vueListeStr: vue === 'liste' ? 'true' : 'false',
+      vueCartesCls: vue === 'cartes' ? 'on' : '', vueListeCls: vue === 'liste' ? 'on' : '',
+      setCartes: () => this.setState({ vue: 'cartes' }), setListe: () => this.setState({ vue: 'liste' }),
+      items: items,
+      showNoResult: !empty && items.length === 0,
+      showCards: items.length > 0 && vue === 'cartes', showList: items.length > 0 && vue === 'liste',
+      showAddTile: n === 1 && items.length === 1,
+      dlgOpen: dlg, openNew: () => this.setState({ dlg: true }), closeNew: () => this.setState({ dlg: false }),
+      npNom: npNom, setNpNom: (e) => this.setState({ npNom: e.target.value }),
+      np: this.globe(npc.lon, npc.lat, 62, 75), npNum: String(n + 1).padStart(2, '0'), npCoord: this.fmt(npc.lat, npc.lon),
+      noSubmit: (e) => { e.preventDefault(); this.setState({ dlg: false }); }
+    };
+  }
+}
+</script>
+</body>
+</html>

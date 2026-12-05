@@ -1,0 +1,30 @@
+{
+  "name": "atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Éditeur de schémas d'architecture, de flux et de timelines",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/hi3ris/atlas-si.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hi3ris/atlas-si/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node serveur/index.mjs",
+    "migrer": "node serveur/migrer.mjs",
+    "a2f:reinitialiser": "node serveur/reinitialiser-a2f.mjs",
+    "test": "node --test serveur/tests/*.test.mjs",
+    "valider": "node tools/validate.mjs && node tools/contraste.mjs && node tests/import.test.mjs && node tests/langue.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.13.23",
+    "postgres": "^4.2.0"
+  }
+}

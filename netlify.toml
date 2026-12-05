@@ -1,0 +1,20 @@
+# Protège tout le site par mot de passe (Basic Auth) via l'Edge Function "auth".
+# Le mot de passe se règle dans Netlify → Site settings → Environment variables :
+#   SITE_PASSWORD = <ton mot de passe>      (requis)
+#   SITE_USER     = <identifiant>           (optionnel, défaut: admin)
+# Lien de partage d'une timeline (page /partage/<slug>/ seulement) :
+#   PARTAGE_DEMO_PASSWORD = <mot de passe de partage>   (sans cette variable, le partage est fermé)
+#   PARTAGE_DEMO_EXPIRE   = 2026-12-31                  (optionnel : date de fin)
+#   PARTAGE_USER                  = <identifiant>               (optionnel, défaut: partage)
+
+[[edge_functions]]
+  path = "/*"
+  function = "auth"
+
+[build]
+  publish = "."
+  # Le déploiement échoue si une donnée est incohérente (erreur bloquante) ; les avertissements ne bloquent pas.
+  command = "node tools/validate.mjs && node tools/partage.mjs"
+
+[build.environment]
+  NODE_VERSION = "20"

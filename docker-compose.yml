@@ -1,0 +1,35 @@
+# Auto-hébergement : Atlas et sa base PostgreSQL.
+#   1. Copier .env.exemple vers .env et choisir un mot de passe.
+#   2. docker compose up -d
+#   3. Ouvrir http://localhost:8080 : le premier compte créé devient administrateur.
+services:
+  atlas:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      DATABASE_URL: postgres://atlas:${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}@base:5432/atlas
+      ATLAS_ORIGINE: ${ATLAS_ORIGINE:-http://localhost:8080}
+      ATLAS_INSCRIPTION: ${ATLAS_INSCRIPTION:-fermee}
+      # Mettre 1 dès que le site est servi en HTTPS.
+      ATLAS_COOKIE_SECURE: ${ATLAS_COOKIE_SECURE:-0}
+    depends_on:
+      base:
+        condition: service_healthy
+  base:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: atlas
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD dans .env}
+      POSTGRES_DB: atlas
+    volumes:
+      - donnees:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U atlas -d atlas"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  donnees:
