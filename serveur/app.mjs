@@ -82,7 +82,7 @@ function avertissementsContenu(nom, contenu) {
 
 // Ce qu'un jeton peut appeler. Tout le reste lui est fermé : suppressions, membres, partages, comptes, jetons, journal.
 export const ROUTES_JETON = [
-  ['GET', /^\/api\/session$/], ['GET', /^\/api\/projets$/], ['GET', /^\/api\/projets\/[^/]+$/],
+  ['GET', /^\/api\/session$/], ['GET', /^\/api\/moi\/quotas$/], ['GET', /^\/api\/projets$/], ['GET', /^\/api\/projets\/[^/]+$/],
   ['GET', /^\/api\/diagrammes\/[^/]+$/], ['GET', /^\/api\/diagrammes\/[^/]+\/versions(\/\d+)?$/],
   ['POST', /^\/api\/diagrammes\/controler$/], ['POST', /^\/api\/diagrammes\/composer$/],
   ['POST', /^\/api\/projets$/, 'ecriture'], ['PATCH', /^\/api\/projets\/[^/]+$/, 'ecriture'],
@@ -121,17 +121,59 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   }
   const prevenirAdmins = async (nom, email, c) => { for (const a of await sql`select email from utilisateurs where admin and actif and valide_le is not null`) poster(a.email, 'Atlas : un compte attend votre validation', [`${nom} (${email}) a créé un compte et confirmé son adresse.`, '', 'Pour le valider ou le refuser : ' + site(c) + '/#projets, puis « Comptes ».']); };
   // Plafonds d'un compte non administrateur. Le volume compte toutes les versions des projets qu'il a créés.
+  // Un administrateur peut fixer ceux d'une personne (colonne plafonds) ; ce qu'il ne fixe pas suit l'instance.
   const Q = config.quotas || { projets: 10, diagrammes: 20, mo: 20 };
+  const DEFAUTS = { projets: Q.projets, diagrammes: Q.diagrammes, mo: Q.mo, assistant: config.assistantParJour || 10 };
+  const CLES_PLAFONDS = Object.keys(DEFAUTS);
+  const plafondsDe = l => !l || l.admin ? null : Object.fromEntries(CLES_PLAFONDS.map(k => [k, Number.isInteger(l.plafonds && l.plafonds[k]) ? l.plafonds[k] : DEFAUTS[k]]));
   async function quotaVolume(q, diagrammeId) {
-    const [l] = await q`select u.admin, coalesce(sum(pg_column_size(v.contenu)), 0)::bigint as octets
+    const [l] = await q`select u.admin, u.plafonds, coalesce(sum(pg_column_size(v.contenu)), 0)::bigint as octets
       from diagrammes d0 join projets p0 on p0.id = d0.projet_id join utilisateurs u on u.id = p0.cree_par
       join projets p on p.cree_par = p0.cree_par join diagrammes d on d.projet_id = p.id join versions v on v.diagramme_id = d.id
-      where d0.id = ${diagrammeId} group by u.admin`;
-    if (l && !l.admin && Number(l.octets) > Q.mo * 1024 * 1024) refus(413, 'Espace plein : les projets de ce compte dépassent ' + Q.mo + ' Mo, historique compris. Videz ou supprimez un projet.');
+      where d0.id = ${diagrammeId} group by u.admin, u.plafonds`;
+    const P = plafondsDe(l);
+    if (P && Number(l.octets) > P.mo * 1024 * 1024) refus(413, 'Espace plein : les projets de ce compte dépassent ' + P.mo + ' Mo, historique compris. Videz ou supprimez un projet, ou demandez plus d’espace à un administrateur.', { quota: 'mo', plafond: P.mo });
   }
   async function quotaDiagrammes(q, projetId) {
-    const [l] = await q`select u.admin, (select count(*)::int from diagrammes where projet_id = ${projetId}) as n from projets p left join utilisateurs u on u.id = p.cree_par where p.id = ${projetId}`;
-    if (l && !l.admin && l.n >= Q.diagrammes) refus(409, 'Ce projet compte déjà ' + Q.diagrammes + ' diagrammes : c’est le plafond.');
+    const [l] = await q`select u.admin, u.plafonds, (select count(*)::int from diagrammes where projet_id = ${projetId}) as n from projets p left join utilisateurs u on u.id = p.cree_par where p.id = ${projetId}`;
+    const P = plafondsDe(l);
+    if (P && l.n >= P.diagrammes) refus(409, 'Ce projet compte déjà ' + P.diagrammes + ' diagrammes : c’est le plafond.', { quota: 'diagrammes', plafond: P.diagrammes });
+  }
+  async function quotaProjets(q, uid) {
+    const [l] = await q`select admin, plafonds, (select count(*)::int from projets where cree_par = ${uid}) as n from utilisateurs where id = ${uid}`;
+    const P = plafondsDe(l);
+    if (P && l.n >= P.projets) refus(409, 'Vous avez déjà créé ' + P.projets + ' projets : c’est le plafond. Supprimez-en un, ou demandez-en plus à un administrateur.', { quota: 'projets', plafond: P.projets });
+  }
+  // Consommation de chaque compte (ou d'un seul) : projets créés, plus gros projet, volume, messages du jour à l'assistant.
+  async function consommations(q, uid = null) {
+    const lignes = await q`select u.id, u.admin, u.plafonds,
+        (select count(*)::int from projets p where p.cree_par = u.id) as projets,
+        (select coalesce(max(n), 0)::int from (select count(d.id) as n from projets p join diagrammes d on d.projet_id = p.id where p.cree_par = u.id group by p.id) t) as diagrammes,
+        (select coalesce(sum(pg_column_size(v.contenu)), 0)::bigint from projets p join diagrammes d on d.projet_id = p.id join versions v on v.diagramme_id = d.id where p.cree_par = u.id) as octets,
+        (select coalesce(n, 0) from usage_assistant a where a.utilisateur_id = u.id and a.jour = current_date) as assistant
+      from utilisateurs u ${uid ? q`where u.id = ${uid}` : q``}`;
+    return new Map(lignes.map(l => [l.id, { illimite: !!l.admin, plafonds: plafondsDe(l), personnalises: l.plafonds || {}, defauts: DEFAUTS,
+      usage: { projets: l.projets, diagrammes: l.diagrammes, mo: Math.round(Number(l.octets) / 1024 / 102.4) / 10, assistant: l.assistant || 0 } }]));
+  }
+  // Un message à l'assistant : compté d'un coup, refusé au-delà du plafond du jour.
+  async function consommerAssistant(u) {
+    const [l] = await sql`select admin, plafonds from utilisateurs where id = ${u.id}`;
+    const P = plafondsDe(l); if (!P) return;
+    const [r] = await sql`insert into usage_assistant (utilisateur_id, n) values (${u.id}, 1) on conflict (utilisateur_id, jour) do update set n = usage_assistant.n + 1 where usage_assistant.n < ${P.assistant} returning n`;
+    if (!r) refus(429, 'Vous avez envoyé vos ' + P.assistant + ' messages du jour à l’assistant. Le compteur repart à minuit (UTC).', { quota: 'assistant', plafond: P.assistant });
+  }
+  // Plafonds envoyés par un administrateur : entiers positifs, ou null pour revenir à la valeur de l'instance.
+  function lirePlafonds(b) {
+    if (b === null) return null;
+    if (typeof b !== 'object' || Array.isArray(b)) refus(400, 'Plafonds invalides.');
+    const o = {};
+    for (const [k, v] of Object.entries(b)) {
+      if (!CLES_PLAFONDS.includes(k)) refus(400, 'Plafond inconnu : ' + k + '.');
+      if (v === null || v === '') continue;
+      if (!Number.isInteger(v) || v < 0 || v > 100000) refus(400, 'Plafond « ' + k + ' » : un entier entre 0 et 100 000.');
+      o[k] = v;
+    }
+    return Object.keys(o).length ? o : null;
   }
   const journal = (q, utilisateurId, projetId, action, details = {}) => q`insert into journal (utilisateur_id, projet_id, action, details) values (${utilisateurId}, ${projetId}, ${action}, ${q.json(details)})`;
 
@@ -317,7 +359,8 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     await exigerAdmin(c);
     const comptes = await sql`select id, email, nom, admin, actif, expire_le, cree_le, (a2f_active_le is not null) as a2f,
         (expire_le is not null and expire_le <= now()) as expire, (valide_le is null) as en_attente, (email_verifie_le is not null) as email_verifie from utilisateurs order by (valide_le is null) desc, cree_le`;
-    return c.json({ comptes, courriel: courriel.actif });
+    const conso = await consommations(sql);
+    return c.json({ comptes: comptes.map(x => ({ ...x, quotas: conso.get(x.id) })), courriel: courriel.actif, plafondsParDefaut: DEFAUTS });
   });
   app.patch('/api/comptes/:id', async c => {
     const moi = await exigerAdmin(c), uid = id(c), b = await corps(c);
@@ -333,16 +376,18 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     const actif = b.actif === undefined ? cible.actif : b.actif === true;
     const admin = b.admin === undefined ? cible.admin : b.admin;
     const nom = b.nom === undefined ? cible.nom : texte(b.nom, 'nom', { max: 80 });
+    const plafonds = b.plafonds === undefined ? undefined : lirePlafonds(b.plafonds);
     const [compte] = await sql.begin(async tx => {
+      if (plafonds !== undefined) await tx`update utilisateurs set plafonds = ${plafonds === null ? null : tx.json(plafonds)} where id = ${uid}`;
       // Valider un compte, c'est aussi répondre de son adresse.
       const r = await tx`update utilisateurs set expire_le = ${expire}, actif = ${actif}, admin = ${admin}, nom = ${nom}${valider ? sql`, valide_le = now(), email_verifie_le = coalesce(email_verifie_le, now())` : sql``} where id = ${uid} returning id, email, nom, admin, actif, expire_le`;
       // Un compte désactivé ou expiré perd ses sessions tout de suite.
       if (!actif || (expire && expire <= new Date())) await tx`delete from sessions where utilisateur_id = ${uid}`;
-      await journal(tx, moi.id, null, valider ? 'compte.valide' : 'compte.modifie', { email: cible.email, expire_le: expire, actif, admin });
+      await journal(tx, moi.id, null, valider ? 'compte.valide' : 'compte.modifie', { email: cible.email, expire_le: expire, actif, admin, ...(plafonds !== undefined ? { plafonds } : {}) });
       return r;
     });
     if (valider) poster(cible.email, 'Atlas : votre compte est ouvert', [`Bonjour ${cible.nom},`, '', 'Un administrateur a validé votre compte. Vous pouvez vous connecter :', site(c) + '/', '', 'À la première connexion, Atlas vous fera configurer la double authentification.']);
-    return c.json({ compte });
+    return c.json({ compte: { ...compte, quotas: (await consommations(sql, uid)).get(uid) } });
   });
   // L'administrateur envoie à la personne un lien pour choisir elle-même un nouveau mot de passe.
   app.post('/api/comptes/:id/reinitialisation', async c => {
@@ -389,6 +434,8 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   });
 
   // ---------- Mon compte : mot de passe, codes de secours ----------
+  // Mes plafonds et ce que j'en ai consommé. Ouvert aux jetons : un agent sait ce qui lui reste.
+  app.get('/api/moi/quotas', async c => { const u = await exiger(c); return c.json((await consommations(sql, u.id)).get(u.id)); });
   app.post('/api/moi/mot-de-passe', async c => {
     const u = await exigerPersonne(c), b = await corps(c);
     if (typeof b.nouveau !== 'string' || b.nouveau.length < 10 || b.nouveau.length > 200) refus(400, 'Nouveau mot de passe : 10 caractères au moins.');
@@ -531,7 +578,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     if (u.jeton && u.jeton.projet) refus(403, 'Ce jeton est limité à un projet : il ne peut pas en créer d’autres.');
     const nom = texte(b.nom, 'nom', { max: 120 }), description = texte(b.description, 'description', { min: 0, max: 2000, defaut: '' }), diffusion = texte(b.diffusion, 'diffusion', { min: 0, max: 80, defaut: '' });
     const projet = await sql.begin(async tx => {
-      if (!(u.admin || (u.jeton && u.jeton.admin))) { const [{ n }] = await tx`select count(*)::int as n from projets where cree_par = ${u.id}`; if (n >= Q.projets) refus(409, 'Vous avez déjà créé ' + Q.projets + ' projets : c’est le plafond. Supprimez-en un pour en créer un autre.'); }
+      await quotaProjets(tx, u.id);
       const [p] = await tx`insert into projets (nom, description, diffusion, cree_par) values (${nom}, ${description}, ${diffusion}, ${u.id}) returning id, nom, description, diffusion, maj_le`;
       await tx`insert into membres (projet_id, utilisateur_id, role) values (${p.id}, ${u.id}, 'proprietaire')`;
       await journal(tx, u.id, p.id, 'projet.cree', { nom });
@@ -1319,7 +1366,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   prevenir = brancherWebhooks(app, { sql, config, reseau, aides: { refus, corps, exigerPersonne, role, journal, id } }).notifier;
 
   // ---------- Assistant du site ----------
-  brancherAssistant(app, { sql, config, modele, aides: Object.assign(aidesAssistant, { refus, corps, exigerPersonne, exigerAdmin, journal, guide: GUIDE_AGENTS }) });
+  brancherAssistant(app, { sql, config, modele, aides: Object.assign(aidesAssistant, { refus, corps, exigerPersonne, exigerAdmin, journal, consommerAssistant, guide: GUIDE_AGENTS }) });
 
   // ---------- Connecteur MCP et autorisation OAuth ----------
   brancherMcp(app, { sql, config, aides: { refus, corps, journal, utilisateurParJeton, exigerPersonne, role, version: VERSION, guide: GUIDE_AGENTS } });

@@ -493,6 +493,14 @@ body.edition .barre1{box-shadow:inset 0 2px 0 var(--primary);background:color-mi
 body.edition #menuFiltres,body.edition #menuSim,body.edition .search,body.edition #pbadge{display:none}
 .tag{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:6px;font:500 12px var(--f-ui);background:var(--surface2);color:var(--muted);white-space:nowrap}
 .tag.pri{background:var(--primary-soft);color:var(--primary)}.tag.warn{background:var(--warn-soft);color:var(--warn)}.tag.ok{background:var(--ok-soft);color:var(--ok)}
+.tag.dng{background:var(--danger-soft);color:var(--danger)}
+/* Plafonds d'un compte : chiffres, mot (« Presque plein », « Plein ») et barre. */
+.aquotas{display:grid;gap:10px;margin:6px 0 4px}.aquota-t{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13px}.aquota-t b{margin-left:auto;font-family:var(--f-mono);font-weight:600}
+.aquota progress{width:100%;height:8px;appearance:none;border:0;border-radius:99px;background:var(--surface2);overflow:hidden;accent-color:var(--primary)}
+.aquota progress::-webkit-progress-bar{background:var(--surface2);border-radius:99px}.aquota progress::-webkit-progress-value{background:var(--primary);border-radius:99px}.aquota progress::-moz-progress-bar{background:var(--primary);border-radius:99px}
+.aquota.presque progress::-webkit-progress-value{background:var(--warn)}.aquota.presque progress::-moz-progress-bar{background:var(--warn)}.aquota.plein progress::-webkit-progress-value{background:var(--danger)}.aquota.plein progress::-moz-progress-bar{background:var(--danger)}
+.aavert{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:10px 0;padding:10px 12px;border:1px solid var(--warn);border-radius:9px;background:var(--warn-soft);color:var(--text);font-size:13px}.aavert .abtn{margin-left:auto}
+.aplafonds{flex-direction:column;align-items:stretch}.aplafonds .aquotas{width:100%}.aplafond{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px}.aplafond input{width:110px}
 .etat-edition{font:500 12px var(--f-ui)!important}
 .stage{position:relative}
 /* Canevas : commandes de zoom et minicarte restent en bas de l'écran pendant le défilement. */

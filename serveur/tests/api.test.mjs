@@ -58,7 +58,7 @@ async function activerA2f(c, nom) {
 
 before(async () => {
   await sql.unsafe('drop schema public cascade; create schema public;');
-  assert.deepEqual(await migrer(sql), ['001_init.sql', '002_a2f.sql', '003_validite.sql', '004_jetons.sql', '005_partage_lecture.sql', '006_partage_mot_de_passe.sql', '007_oauth.sql', '008_comptes_courriel.sql', '009_avis.sql', '010_tlp.sql', '011_assistant.sql', '012_propositions.sql', '013_webhooks.sql', '014_commentaires.sql', '015_derives.sql']);
+  assert.deepEqual(await migrer(sql), ['001_init.sql', '002_a2f.sql', '003_validite.sql', '004_jetons.sql', '005_partage_lecture.sql', '006_partage_mot_de_passe.sql', '007_oauth.sql', '008_comptes_courriel.sql', '009_avis.sql', '010_tlp.sql', '011_assistant.sql', '012_propositions.sql', '013_webhooks.sql', '014_commentaires.sql', '015_derives.sql', '016_plafonds.sql']);
   assert.deepEqual(await migrer(sql), [], 'migrations rejouables');
   app = creerApp({ sql, config: { ...lireConfig({}), origine: 'https://atlas.test' } });
 });
@@ -823,6 +823,12 @@ test('assistant : réglages par un administrateur, clé chiffrée, boucle d’ou
     assert.equal(vus.length, avant, 'une image refusée n’atteint pas le modèle'); assert.equal((await sql`select count(*)::int as n from jetons where interne`)[0].n, 0);
     const conv = await parler(bob, { messages: [{ role: 'user', texte: 'Crée-moi un projet avec un schéma du portail.' }], contexte: { diagramme: diag.id }, image: { type: 'image/png', donnees: photo } });
     assert.equal(conv.statut, 200);
+    // Plafond du jour, compté en base : Bob a envoyé un message ; à un message par jour, le suivant est refusé.
+    assert.equal((await bob('GET', '/api/moi/quotas')).corps.usage.assistant, 1);
+    await sql`update utilisateurs set plafonds = '{"assistant": 1}' where email = 'bob@exemple.tg'`;
+    const plein = await parler(bob, { messages: [{ role: 'user', texte: 'Encore' }] });
+    assert.equal(plein.statut, 429); assert.match(plein.brut, /messages du jour/);
+    await sql`update utilisateurs set plafonds = null where email = 'bob@exemple.tg'`;
     assert.deepEqual(conv.evenements.map(e => e[0]), ['texte', 'outil', 'resultat', 'outil', 'resultat', 'outil', 'resultat', 'outil', 'resultat', 'outil', 'resultat', 'texte', 'fin']);
     const resultats = conv.evenements.filter(e => e[0] === 'resultat').map(e => e[1]);
     assert.deepEqual(resultats.map(r => r.nom + ':' + (r.erreur ? 'ko' : 'ok')), ['creer_projet:ok', 'composer_diagramme:ok', 'lire_projet:ko', 'creer_diagramme:ok', 'lire_avis:ko']);
@@ -1817,4 +1823,38 @@ test('site ouvert : plafonds d’un compte, purge des comptes non confirmés', a
   const restes = (await sql`select email from utilisateurs where email in ('oubli@exemple.tg', 'recent@exemple.tg')`).map(x => x.email);
   assert.deepEqual(restes, ['recent@exemple.tg']);
   await sql`delete from utilisateurs where email = 'recent@exemple.tg'`;
+});
+
+test('plafonds par compte : l’administrateur les fixe, chacun voit sa consommation', async () => {
+  const bobId = (await sql`select id from utilisateurs where email = 'bob@exemple.tg'`)[0].id;
+  const moi = (await bob('GET', '/api/moi/quotas')).corps;
+  assert.equal(moi.illimite, false);
+  assert.deepEqual(Object.keys(moi.plafonds), ['projets', 'diagrammes', 'mo', 'assistant']);
+  assert.deepEqual(moi.plafonds, moi.defauts, 'sans réglage, les valeurs de l’instance');
+  assert.equal(typeof moi.usage.mo, 'number');
+  assert.equal((await alice('GET', '/api/moi/quotas')).corps.illimite, true, 'un administrateur n’a pas de plafond');
+  // Réglages refusés
+  assert.equal((await bob('PATCH', `/api/comptes/${bobId}`, { plafonds: { projets: 99 } })).statut, 403, 'seul un administrateur fixe des plafonds');
+  assert.equal((await alice('PATCH', `/api/comptes/${bobId}`, { plafonds: { inconnu: 3 } })).statut, 400);
+  assert.equal((await alice('PATCH', `/api/comptes/${bobId}`, { plafonds: { projets: -1 } })).statut, 400);
+  assert.equal((await alice('PATCH', `/api/comptes/${bobId}`, { plafonds: { mo: 1.5 } })).statut, 400);
+  // Un plafond à la mesure de Bob : un projet de plus, puis refus
+  const r = await alice('PATCH', `/api/comptes/${bobId}`, { plafonds: { projets: moi.usage.projets + 1, mo: null } });
+  assert.equal(r.statut, 200); assert.equal(r.corps.compte.quotas.plafonds.projets, moi.usage.projets + 1);
+  assert.deepEqual(r.corps.compte.quotas.personnalises, { projets: moi.usage.projets + 1 }, 'une valeur vide suit l’instance');
+  const liste = (await alice('GET', '/api/comptes')).corps;
+  assert.ok(liste.plafondsParDefaut.projets > 0);
+  const ligne = liste.comptes.find(x => x.email === 'bob@exemple.tg');
+  assert.equal(ligne.quotas.plafonds.projets, moi.usage.projets + 1); assert.equal(ligne.quotas.usage.projets, moi.usage.projets);
+  const p = await bob('POST', '/api/projets', { nom: 'Dernier possible' });
+  assert.equal(p.statut, 201);
+  const non = await bob('POST', '/api/projets', { nom: 'Un de trop' });
+  assert.equal(non.statut, 409); assert.equal(non.corps.details.quota, 'projets');
+  assert.equal((await bob('GET', '/api/moi/quotas')).corps.usage.projets, moi.usage.projets + 1);
+  const [j] = await sql`select details from journal where action = 'compte.modifie' and details ? 'plafonds' order by cree_le desc limit 1`;
+  assert.deepEqual(j.details.plafonds, { projets: moi.usage.projets + 1 }, 'le changement est journalisé');
+  // Retour aux valeurs de l'instance
+  assert.equal((await alice('PATCH', `/api/comptes/${bobId}`, { plafonds: null })).corps.compte.quotas.personnalises && true, true);
+  assert.deepEqual((await bob('GET', '/api/moi/quotas')).corps.plafonds, moi.defauts);
+  assert.equal((await bob('DELETE', `/api/projets/${p.corps.projet.id}`)).statut, 204);
 });

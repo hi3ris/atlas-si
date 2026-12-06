@@ -813,11 +813,17 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   verifier(await page.evaluate(() => document.querySelector('#listeComptes [data-compte="invite@exemple.tg"]').open), 'comptes : désactivation depuis la liste, la fiche reste ouverte');
   await page.click(inv + ' button:has-text("Réactiver")');
   await page.waitForSelector(inv + ' button:has-text("Désactiver")');
+  // Plafonds de ce compte : la consommation s'affiche, l'administrateur fixe un plafond, le mot « Plein » le dit
+  verifier(await page.evaluate(() => { const f = document.querySelector('#listeComptes [data-compte="invite@exemple.tg"] [data-plafonds]'); return !!f && f.querySelectorAll('[data-quota]').length === 4 && f.querySelector('input[data-plafond=projets]').placeholder === '10'; }), 'plafonds : consommation et valeurs de l’instance affichées pour un compte');
+  await page.fill(inv + ' input[data-plafond=projets]', '0');
+  await page.click(inv + ' [data-action=plafonds]');
+  await page.waitForFunction(() => document.getElementById('messageComptes')?.textContent.includes('Plafonds de invite@exemple.tg enregistrés'));
+  verifier(await page.evaluate(() => { const f = document.querySelector('#listeComptes [data-compte="invite@exemple.tg"]'); return f.querySelector('[data-quota=projets]').textContent.includes('Plein') && f.querySelector('input[data-plafond=projets]').value === '0' && f.textContent.includes('Plafond proche'); }), 'plafonds : un plafond fixé par l’administrateur, signalé par un mot et pas seulement une couleur');
   // Rôle d'administrateur, mot de passe provisoire, suppression
   await page.click(inv + ' [data-action=admin]');
   await page.waitForFunction(() => document.querySelector('#listeComptes [data-compte="invite@exemple.tg"] .tag')?.textContent === 'Administrateur');
   await page.click(inv + ' [data-action=admin]');
-  await page.waitForFunction(() => !document.querySelector('#listeComptes [data-compte="invite@exemple.tg"] .tag'));
+  await page.waitForFunction(() => ![...document.querySelectorAll('#listeComptes [data-compte="invite@exemple.tg"] .tag')].some(t => t.textContent === 'Administrateur'));
   verifier(true, 'comptes : rôle d’administrateur donné puis retiré');
   await page.fill(inv + ' input[type=text]', 'nouveau-provisoire-1');
   await page.click(inv + ' [data-action=mdp]');
@@ -831,6 +837,7 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   // Mon compte : mot de passe et codes de secours
   await page.click('#menuCompte summary'); await page.click('#btnMonCompte');
   await page.waitForSelector('.adlg input[name=actuel]');
+  verifier((await page.textContent('.adlg')).includes('Compte administrateur : aucun plafond.'), 'plafonds : « Mon compte » dit qu’un administrateur n’en a pas');
   await page.fill('.adlg input[name=actuel]', 'pas-le-bon-mot-de-passe'); await page.fill('.adlg input[name=nouveau]', 'un-nouveau-mot-de-passe');
   await page.click('.adlg form:has(input[name=actuel]) button[type=submit]');
   await page.waitForFunction(() => document.querySelector('.adlg form .aerr')?.textContent.includes('actuel incorrect'));

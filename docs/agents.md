@@ -71,6 +71,7 @@ Réponses à connaître : `401` jeton invalide, expiré ou révoqué ; `403` act
 | `GET /api/diagrammes/ID/versions/N` | Le contenu d'une version passée | non |
 | `GET /api/diagrammes/ID/diff?a=N&b=M` | Ce qui a changé entre deux versions : cartes, flux, statuts, fiches, points ouverts, simulations, équipements, câbles. Sans `a` ni `b` : la dernière contre celle d'avant | non |
 | `GET /agents.md` | Ce guide | non |
+| `GET /api/moi/quotas` | Les plafonds du compte et ce qui en est consommé : `plafonds`, `usage` (`projets`, `diagrammes` du plus gros projet, `mo`, `assistant` du jour), `illimite` pour un administrateur | non |
 | `POST /api/diagrammes/composer` | Compose un diagramme mis en page à partir d'une seule source : `feuilles` (liste de flux), `mermaid`, `drawio`, `compose` (Docker Compose), `kubernetes` (manifestes), `nmap` (sortie `-oX` ou `-oG`) ou `terraform` (`.tf` ou état). Rien n'est enregistré | non |
 | `POST /api/diagrammes/controler` | Contrôle à blanc : rien n'est enregistré. Avec `placer: true`, rend aussi le contenu mis en page | non |
 | `POST /api/projets` | Créer un projet : `{ nom, description?, diffusion? }`. `diffusion` est la mention affichée sur ses écrans (« TLP:AMBER ») | oui |
@@ -91,7 +92,7 @@ Réponses à connaître : `401` jeton invalide, expiré ou révoqué ; `403` act
 | `PATCH /api/avis/ID` | Marquer un avis traité : `{ traite: true, note }`. Même réserve | oui |
 | `POST /api/diagrammes/ID/retouches` | Modifier finement, sans renvoyer le contenu : `{ operations: […], version?, commentaire? }` | oui |
 
-Un compte qui n'est pas administrateur a des plafonds : nombre de projets créés, de diagrammes par projet, et volume de ses projets, historique compris. Au-delà, la création répond 409 et l'enregistrement 413, avec un message qui dit quoi faire. Rien n'est enregistré dans ce cas.
+Un compte qui n'est pas administrateur a des plafonds : nombre de projets créés, de diagrammes par projet, et volume de ses projets, historique compris. Au-delà, la création répond 409 et l'enregistrement 413, avec un message qui dit quoi faire et `details.quota` (`projets`, `diagrammes` ou `mo`). Rien n'est enregistré dans ce cas. Avant un gros travail, lisez `GET /api/moi/quotas`.
 
 Un jeton ne peut **rien supprimer**. Il ne touche ni aux membres, ni aux liens de partage, ni aux comptes. Chaque modification crée une version : rien n'est perdu.
 
