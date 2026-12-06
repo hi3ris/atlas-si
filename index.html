@@ -634,6 +634,7 @@ body.main-vue #svg,body[data-outil="main"] #svg,body[data-outil="main"] #svg .no
       <span class="menutitre">Le schéma affiché</span>
       <button class="tool" id="btnPng" title="Exporter le schéma affiché en PNG"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Image PNG</button>
       <button class="tool" id="btnSvg" title="Exporter le schéma affiché en SVG"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Dessin SVG</button>
+      <button class="tool" id="btnHtml" title="Exporter le diagramme en page HTML autonome : un seul fichier, interactif, qui s’ouvre hors ligne sans Atlas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg> Page HTML autonome</button>
       <button class="tool" id="btnAnime" title="Exporter une simulation en SVG animé : elle se rejoue seule, en boucle, dans un navigateur ou une page. Lancez une simulation pour choisir laquelle." hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l6-3.5z"/></svg> Simulation animée (SVG)</button>
       <button class="tool" id="btnDrawio" title="Exporter le schéma pour draw.io (diagrams.net) : cartes à leur place, couches, liens"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> Dessin draw.io</button>
       <button class="tool" id="btnExcalidraw" title="Exporter le schéma pour Excalidraw : cartes, couches, flèches accrochées aux cartes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> Dessin Excalidraw</button>
@@ -700,6 +701,7 @@ window.addEventListener('error',ev=>{const f=(ev.filename||'').split('/').slice(
 <script src="lib/xlsx.js"></script>
 <script src="lib/import.js"></script>
 <script src="lib/export.js"></script>
+<script src="lib/autonome.js"></script>
 <script src="lib/diagrammes.js"></script>
 <script src="lib/infra.js"></script>
 <script src="lib/assets.js"></script>
@@ -828,6 +830,19 @@ const nomExport=()=>String(COURANT.nom||'atlas').normalize('NFD').replace(/[\u03
 // PowerPoint : formes natives, modifiables dans PowerPoint, Keynote, LibreOffice ou Google Slides.
 $('btnPptx').addEventListener('click',()=>{if(!COURANT)return;const diffusion=window.AtlasServeur&&AtlasServeur.projet&&AtlasServeur.projet.diffusion||'';
  telecharger(`${nomExport()}-${aujourdhui()}.pptx`,new Blob([AtlasXlsx.ecrireZip(AtlasExport.versPptx(COURANT,{date:aujourdhui(),diffusion}))],{type:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}));annonce('Présentation PowerPoint téléchargée');});
+// Page HTML autonome : la page d'Atlas, ses scripts, ses polices et le diagramme, dans un seul fichier qui s'ouvre hors ligne.
+// Un projet TLP:RED ne sort pas ainsi : comme pour un lien de partage, rien n'y porterait le nom de la personne.
+$('btnHtml').addEventListener('click',async()=>{if(!COURANT)return;const S=window.AtlasServeur;
+ if(S&&S.projet&&/TLP\s*:?\s*(RED|ROUGE)\b/i.test(String(S.projet.diffusion||''))){annonce('Projet TLP:RED : pas de page autonome');alert('Projet TLP:RED : pas de page HTML autonome. Le fichier circulerait sans le nom de la personne.');return;}
+ if(location.protocol==='file:'){alert('La page autonome se fabrique depuis Atlas servi par un serveur web, pas depuis un fichier ouvert sur le disque.');return;}
+ const b=$('btnHtml');b.disabled=true;annonce('Page autonome en préparation');
+ try{const lire=async(u,binaire)=>{const r=await fetch(u,{credentials:'same-origin'});if(!r.ok)throw new Error(u+' : '+r.status);
+   if(!binaire)return r.text();const o=new Uint8Array(await r.arrayBuffer());let t='';for(let i=0;i<o.length;i+=0x8000)t+=String.fromCharCode.apply(null,o.subarray(i,i+0x8000));return 'data:font/woff2;base64,'+btoa(t);};
+  const html=await lire(location.pathname),R=AtlasAutonome.ressources(html),anglais=document.documentElement.lang==='en',fichiers={};
+  await Promise.all([...R.scripts,...(anglais?['lib/langue-en.js']:[])].map(async f=>{fichiers[f]=await lire(f);}).concat(R.polices.map(async f=>{fichiers[f]=await lire(f,true);})));
+  const page=AtlasAutonome.construire(html,JSON.parse(enJSON(COURANT)),fichiers,{anglais});
+  telecharger(`${nomExport()}-${aujourdhui()}.html`,page,'text/html;charset=utf-8');annonce('Page HTML autonome téléchargée');}
+ catch(x){alert('Page autonome non créée.\n'+x.message);}finally{b.disabled=false;}});
 $('btnXlsx').addEventListener('click',()=>{if(!COURANT)return;const nom=nomExport();
  const diffusion=window.AtlasServeur&&AtlasServeur.projet&&AtlasServeur.projet.diffusion||'';
  telecharger(`${nom}-${aujourdhui()}.xlsx`,new Blob([AtlasXlsx.ecrireXlsx(AtlasExport.feuilles(COURANT,{date:aujourdhui(),diffusion}))],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));annonce('Classeur Excel téléchargé');});
