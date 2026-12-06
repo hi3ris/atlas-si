@@ -2,103 +2,108 @@
 
 # Atlas
 
-Éditeur de schémas d'architecture, de flux réseau et de timelines, dans le navigateur.
+*English · [Français](README.fr.md)*
 
-**[Essayer en ligne : atlas.dagban.tg](https://atlas.dagban.tg)** · **[Code source : github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si)** · Logiciel libre, AGPL-3.0
+A browser-based editor for architecture diagrams, network flows and timelines.
 
-- **Pour votre agent** : Atlas est un serveur MCP. Ajoutez `https://atlas.dagban.tg/mcp` comme connecteur dans Claude, Claude Code ou Cursor, autorisez l'accès, et l'agent dessine et relit vos schémas.
-- **Chez vous** : `docker compose up -d`, voir [Installer chez soi](#installer-chez-soi-docker).
-- **Contribuer** : idées, bogues et retours dans les [issues](https://github.com/hi3ris/atlas-si/issues), en français ou en anglais. Si Atlas vous sert, une étoile sur GitHub aide à le faire connaître.
+**[Try it online: atlas.dagban.tg](https://atlas.dagban.tg)** · **[Source code: github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si)** · Free software, AGPL-3.0
 
-<p><img src="docs/images/atlas-demo.gif" alt="Démonstration d'Atlas sur un projet fictif : vue des flux, fiche d'un composant, simulation d'une commande pas à pas, architecture logique, matrice, synthèse, puis les icônes 3D et les chemins d'attaque, le thème sombre avec la baie physique, et l'interface en anglais." width="960"></p>
+- **For your agent**: Atlas is an MCP server. Add `https://atlas.dagban.tg/mcp` as a connector in Claude, Claude Code or Cursor, grant access, and the agent draws and reviews your diagrams.
+- **On your own server**: `docker compose up -d`, see [Self-hosting](#self-hosting-docker).
+- **Contribute**: ideas, bugs and feedback in the [issues](https://github.com/hi3ris/atlas-si/issues), in English or French. If Atlas is useful to you, a star on GitHub helps others find it.
 
-> **État : utilisable.** Atlas importe, affiche, simule, se modifie à l'écran, enregistre des versions sur un serveur, se partage et s'exporte. L'édition simultanée fusionnée n'est pas faite : deux personnes ne fusionnent pas leurs modifications.
+<p><img src="docs/images/atlas-demo.gif" alt="Atlas demo on a fictional project: flow view, component card, step-by-step simulation of an order, logical architecture, matrix, summary, then 3D icons and attack paths, the dark theme with the physical rack, and the English interface." width="960"></p>
 
-**Documentation** : le [guide d'utilisation](docs/guide.md) (aussi dans le site, menu du compte › Aide), la [mise en ligne](docs/mise-en-ligne.md) et le [guide des agents](docs/agents.md).
+> **Status: usable.** Atlas imports, displays, simulates, edits on screen, saves versions to a server, shares and exports. Merged real-time co-editing is not done: two people do not merge their changes.
 
-## Ce qui fonctionne
+The interface is available in English and French (account menu). The code, its comments and the documentation are in French.
 
-- **Vue Flux** : composants rangés par couches, flux colorés par catégorie, filtres, recherche, inspecteur.
-- **Vue Architecture** : logique (cartes par couche) et physique (serveurs et pare-feu).
-- **Matrice de flux** : calculée à partir des flux du schéma, export `.txt` et CSV.
-- **Simulation** : scénarios pas à pas ; avec des étapes datées (UTC), le rejeu respecte les écarts réels, compressés.
-- **Page de partage** : une page autonome limitée à la timeline d'un projet, avec son propre mot de passe.
-- **Import d'une matrice de flux** (`.xlsx` ou `.csv`) : le bouton « Importer » la transforme en schéma, simulations, matrice et vues Architecture. Le fichier est lu dans le navigateur et le projet y reste (localStorage) : rien n'est envoyé.
-- **Points ouverts** : en mode modification, on les ajoute, on les reformule, on les coche « clos » ou on les retire. La fiche du diagramme montre les ouverts puis les clos.
-- **Formats ouverts** (menu ⋯) : flux en CSV, dessin draw.io (cartes à leur place), organigramme Mermaid, données JSON. Les exports draw.io et Mermaid se réimportent.
-- **Tout en Excel** (menu ⋯) : un classeur avec les flux, les cartes, la matrice, les simulations, les équipements, le câblage et les points ouverts. Les feuilles reprennent les titres du modèle : le classeur peut être réimporté.
-- **Synthèse** : chiffres clés et graphiques en barres calculés à partir du schéma (liens par catégorie et par statut, cartes par couche, cartes les plus reliées, ports les plus utilisés, ports occupés par équipement).
-- **Import d'un dessin** : un fichier draw.io (`.drawio`, `.xml`) ou un organigramme Mermaid (`.mmd`, ou un bloc ` ```mermaid ` dans un `.md`). Chaque forme reliée devient une carte, chaque trait un lien, chaque groupe une couche. Une étiquette de trait qui ressemble à un port (`443`, `TCP 5432`) va dans le port. Les positions du dessin ne sont pas reprises.
-- **Modèle à remplir** : le bouton « Modèle à remplir » télécharge un classeur d'exemple (flux, zones, équipements, câblage). Seule la feuille des flux est obligatoire.
-- **Architecture physique** : équipements typés avec une icône en perspective (serveur, switch, pare-feu, routeur, stockage, HSM), nombre de ports, câbles de port à port. La fiche d'un équipement liste ses câbles, ses ports libres et tout ce qui tourne dessus. Atlas refuse un câble quand il n'y a plus de port libre, et le signale à l'import.
-- **Import et export JSON** d'un projet.
-- **Éditeur** : tout se fait sur le schéma. Glisser une carte la déplace (le mode modification s'ouvre tout seul), tirer la flèche de son bord droit vers une autre carte crée un lien, glisser le rond d'un trait le plie, un double-clic dans le vide ajoute un composant. « ✎ Modifier » permet aussi de glisser les composants, d'en ajouter, de modifier leur fiche, de créer, inverser ou supprimer des liens, avec annulation. On y modifie aussi les simulations (étapes, dates en UTC, liens allumés, tri chronologique) les couches (nom, couleur, hauteur, ajout, suppression) et l'architecture physique (serveurs, pare-feu et leurs règles, liens, glisser-déposer). Le travail reste un brouillon dans l'onglet jusqu'à « Enregistrer » : nouvelle version sur le serveur, ou dans le navigateur pour un projet importé sans serveur.
-- **Exports** : PNG, SVG, impression.
+**Documentation** (in French): the [user guide](docs/guide.md) (also on the site, account menu › Help), [deployment](docs/mise-en-ligne.md) and the [agents guide](docs/agents.md).
 
-Aucune dépendance, aucune ressource chargée chez un tiers : les polices sont dans `fonts/`.
+## Features
 
-## Essayer
+- **Flow view**: components arranged in layers, flows colored by category, filters, search, inspector.
+- **Architecture view**: logical (cards per layer) and physical (servers and firewalls).
+- **Flow matrix**: computed from the diagram's flows, exported as `.txt` and CSV.
+- **Simulation**: step-by-step scenarios; with timestamped steps (UTC), the replay keeps the real gaps, compressed.
+- **Share page**: a standalone page limited to one project's timeline, with its own password.
+- **Flow matrix import** (`.xlsx` or `.csv`): "Import" turns it into a diagram, simulations, a matrix and architecture views. The file is read in the browser and the project stays there (localStorage): nothing is sent.
+- **Open items**: in edit mode, add them, rephrase them, mark them closed or remove them. The diagram card lists open items, then closed ones.
+- **Open formats** (⋯ menu): flows as CSV, draw.io drawing (cards in place), Mermaid flowchart, JSON data. draw.io and Mermaid exports can be imported back.
+- **Everything in Excel** (⋯ menu): one workbook with flows, cards, matrix, simulations, equipment, cabling and open items. Sheets use the template's headers, so the workbook can be imported back.
+- **Summary**: key figures and bar charts computed from the diagram (links by category and status, cards per layer, most connected cards, most used ports, busy ports per device).
+- **Drawing import**: a draw.io file (`.drawio`, `.xml`) or a Mermaid flowchart (`.mmd`, or a ` ```mermaid ` block in a `.md`). Each connected shape becomes a card, each line a link, each group a layer. A line label that looks like a port (`443`, `TCP 5432`) goes into the port. Drawing positions are not kept.
+- **Also imports** Docker Compose, Kubernetes, Nmap and Terraform.
+- **Template**: download a sample workbook (flows, zones, equipment, cabling). Only the flows sheet is required.
+- **Physical architecture**: typed equipment with a perspective icon (server, switch, firewall, router, storage, HSM), port count, port-to-port cables, rack view. An equipment card lists its cables, its free ports and everything running on it. Atlas refuses a cable when no port is free, and reports it on import.
+- **Security analysis**: attack paths, blast radius, exposure score, MITRE ATT&CK layer, firewall rules ready to paste, drift against firewall rules and logs (FortiGate, OPNsense, pfSense).
+- **Project JSON import and export.**
+- **Editor**: everything happens on the diagram. Dragging a card moves it (edit mode opens by itself), dragging the arrow on its right edge to another card creates a link, dragging the dot of a line bends it, double-clicking empty space adds a component. "✎ Edit" also lets you add components, edit their card, create, reverse or delete links, with undo. Simulations (steps, UTC dates, highlighted links, chronological order), layers (name, color, height, add, remove) and the physical architecture (servers, firewalls and their rules, links, drag and drop) are edited there too. Work stays a draft in the tab until "Save": a new version on the server, or in the browser for a project imported without a server.
+- **Exports**: PNG, SVG, PDF, PowerPoint, Excalidraw, print.
 
-Ouvrir `index.html` dans un navigateur. Le projet de démonstration (`projets/demo.js`) est fictif.
+No dependencies, nothing loaded from a third party: fonts are in `fonts/`.
+
+## Try it
+
+Open `index.html` in a browser. The demo project (`projets/demo.js`) is fictional.
 
 ```bash
 node tools/validate.mjs
 ```
 
-Ce contrôle doit afficher 0 erreur. Les règles sont dans `lib/regles.js`, partagées par le navigateur et la CI.
+This check must report 0 errors. The rules are in `lib/regles.js`, shared by the browser and CI.
 
-## Importer une matrice de flux
+## Importing a flow matrix
 
-Atlas reconnaît les feuilles à leurs en-têtes, quel que soit leur ordre :
+Atlas recognizes sheets by their headers, in any order. Headers are in French:
 
-| Feuille | Colonnes attendues | Ce qu'Atlas en fait |
+| Sheet | Expected columns | What Atlas does with it |
 |---|---|---|
-| Flux (obligatoire) | Source, Destination, Port ; au choix : Source (zone), Destination (zone), ID, Plan, Protocole, Application, Statut | un lien par couple de zones, une simulation par plan, la matrice |
-| Zones | Zone, Nom ; au choix : Site, Hôte, Contenu | un composant par zone, une couche par site, un serveur par hôte (vue physique) |
-| Équipements | Équipement, Type ; au choix : Site, Ports, Description | l'icône de l'équipement, son nombre de ports |
-| Câblage | Équipement A, Port A, Équipement B, Port B ; au choix : Usage | un câble de port à port ; sans cette feuille, les liens physiques sont déduits des flux |
-| À vérifier | une colonne « Flux » qui cite des identifiants (`D04`, `A01–A03`) | les liens concernés passent en « à confirmer » |
+| Flux (required) | Source, Destination, Port; optional: Source (zone), Destination (zone), ID, Plan, Protocole, Application, Statut | one link per pair of zones, one simulation per plan, the matrix |
+| Zones | Zone, Nom; optional: Site, Hôte, Contenu | one component per zone, one layer per site, one server per host (physical view) |
+| Équipements | Équipement, Type; optional: Site, Ports, Description | the equipment icon and its port count |
+| Câblage | Équipement A, Port A, Équipement B, Port B; optional: Usage | one port-to-port cable; without this sheet, physical links are inferred from flows |
+| À vérifier | a "Flux" column citing IDs (`D04`, `A01–A03`) | the matching links become "to confirm" |
 
-**Zoom.** Avec des colonnes de zone, la vue d'ensemble montre les zones. Un clic sur la loupe d'une zone (ou un double-clic sur la zone, ou le bouton « Zoomer » de l'Inspecteur) ouvre son intérieur : ses composants, ses flux internes et ses échanges avec les zones voisines. Le nom du diagramme dans le fil d'Ariane, ou la touche Échap, revient en arrière ; un double-clic sur une zone voisine y entre directement. Chaque zoom a sa propre adresse (`#<projet>~<zone>`).
+**Zoom.** With zone columns, the overview shows the zones. Clicking a zone's magnifier (or double-clicking the zone, or the inspector's "Zoom" button) opens it: its components, its internal flows and its exchanges with neighboring zones. The diagram name in the breadcrumb, or Escape, goes back; double-clicking a neighboring zone enters it directly. Each zoom has its own address (`#<project>~<zone>`).
 
-Limites actuelles : deux zones ne portent qu'un seul trait, même si plusieurs plans les relient. Un flux dont la source et la destination portent le même nom, ou sans destination, n'a pas de trait ; il reste dans la matrice et les simulations.
+Current limits: two zones carry only one line, even when several plans connect them. A flow whose source and destination have the same name, or with no destination, has no line; it stays in the matrix and the simulations.
 
-Un classeur d'exemple fictif est dans `tests/fixtures/matrice-exemple.xlsx`.
+A fictional sample workbook is in `tests/fixtures/matrice-exemple.xlsx`.
 
-## Serveur : comptes, projets partagés, liens publics
+## Server: accounts, shared projects, public links
 
-Le dossier `serveur/` contient l'API (Node.js, Hono, PostgreSQL). Quand la page est servie par ce serveur, l'interface l'utilise : écran de connexion, liste des projets, import enregistré dans le projet, bouton « Partager » (membres et liens publics), « Historique » des versions. Ouverte comme simple fichier ou sur un hébergement statique, la page fonctionne comme avant, en local.
+The `serveur/` folder holds the API (Node.js, Hono, PostgreSQL). When this server serves the page, the interface uses it: login screen, project list, imports saved to the project, "Share" (members and public links), version "History". Opened as a plain file or on static hosting, the page works as before, locally.
 
-- **Comptes** : le premier compte créé devient administrateur. Ensuite, seuls les administrateurs créent des comptes, sauf si `ATLAS_INSCRIPTION` vaut `ouverte` (un administrateur valide chaque demande) ou `libre` (l'adresse confirmée par courriel suffit). Un administrateur gère les comptes mais ne voit pas les projets dont il n'est pas membre.
-- **Double authentification obligatoire** : à la première connexion, chaque personne lie une application d'authentification (code QR, codes à 6 chiffres) et reçoit dix codes de secours. Le mot de passe seul ne donne accès à rien.
-- **Comptes** : créés par un administrateur, ou demandés par la personne (inscription ouverte) : adresse confirmée par courriel, puis validation par un administrateur. Mot de passe oublié par lien à usage unique. Les courriels partent par SMTP (compte Google avec mot de passe d'application, ou autre) ; voir la [mise en ligne](docs/mise-en-ligne.md).
-- **Assistant** : une conversation, dans le site, qui agit avec les outils d'Atlas (créer un projet, composer un diagramme, retoucher). Réglé par un administrateur ; fonctionne avec Anthropic (SDK officiel), OpenAI, xAI et tout service compatible OpenAI. Mêmes bornes qu'un agent ; voir la [mise en ligne](docs/mise-en-ligne.md).
-- **Agents** : la page « Agents » du site crée des jetons d'accès (lecture seule ou écriture, un projet ou tous, durée limitée, révocables) et donne un prompt à copier. Un agent lit, crée et modifie des diagrammes par l'API, sans jamais pouvoir supprimer. Il peut aussi faire composer un diagramme à partir d'une liste de flux, de Mermaid ou de draw.io (`POST /api/diagrammes/composer`) : l'instance fait la mise en page. Le guide est servi à `/agents.md`, seulement avec un jeton ou à une personne connectée ; une compétence pour Claude est fournie dans `agents/atlas/`. L'instance est aussi un **serveur MCP** (`/mcp`) : on l'ajoute comme connecteur dans Claude, et l'accès s'accorde sur le site par OAuth 2.1 (code + PKCE), sans jeton à copier. Les mêmes bornes s'appliquent.
-- **Validité des comptes** : l'administrateur peut fixer une date de fin à un compte qu'il crée, la prolonger, désactiver le compte ou remettre à zéro son second facteur.
-- **Projets** : chaque projet a des membres, avec un rôle : propriétaire, éditeur ou lecteur.
-- **Diagrammes** : plusieurs par projet. Chaque enregistrement garde une version ; une ancienne version se restaure sans effacer l'historique. Si deux personnes enregistrent en même temps, la seconde est prévenue et rien n'est écrasé.
-- **Liens de partage publics** : lecture seule, sans compte, sur un projet ou un seul diagramme, avec date de fin facultative et révocation.
-- **Sécurité** : mots de passe hachés (scrypt), sessions par cookie `HttpOnly`, jetons stockés sous forme d'empreinte, essais de connexion limités, contenu des diagrammes contrôlé par `lib/regles.js`.
+- **Accounts**: the first account becomes administrator. After that, only administrators create accounts, unless `ATLAS_INSCRIPTION` is `ouverte` (an administrator approves each request) or `libre` (a confirmed email address is enough). Requested accounts confirm their address by email. Forgotten passwords use a single-use link. Emails go out over SMTP; see [deployment](docs/mise-en-ligne.md). An administrator manages accounts but does not see projects they are not a member of.
+- **Mandatory two-factor authentication**: on first login, each person links an authenticator app (QR code, 6-digit codes) and gets ten recovery codes. A password alone gives access to nothing.
+- **Account validity and quotas**: an administrator can set an end date on an account, extend it, disable it, reset its second factor, and set its own quotas.
+- **Assistant**: an on-site chat that acts with Atlas's tools (create a project, compose a diagram, make changes). Set up by an administrator; works with Anthropic (official SDK), OpenAI, xAI and any OpenAI-compatible service. Same limits as an agent.
+- **Agents**: the "Agents" page creates access tokens (read-only or write, one project or all, time-limited, revocable) and gives a prompt to copy. An agent reads, creates and edits diagrams through the API, and can never delete. It can also have a diagram composed from a flow list, Mermaid or draw.io (`POST /api/diagrammes/composer`): the instance does the layout. The guide is served at `/agents.md`, only with a token or to a logged-in person; a Claude skill is provided in `agents/atlas/`. The instance is also an **MCP server** (`/mcp`): add it as a connector in Claude, and access is granted on the site through OAuth 2.1 (code + PKCE), with no token to copy. The same limits apply.
+- **Projects**: each project has members, with a role: owner, editor or reader.
+- **Diagrams**: several per project. Each save keeps a version; an old version can be restored without erasing history. If two people save at the same time, the second is warned and nothing is overwritten.
+- **Public share links**: read-only, no account, for a project or a single diagram, with an optional end date and revocation.
+- **Security**: hashed passwords (scrypt), `HttpOnly` cookie sessions, tokens stored as hashes, rate-limited logins, security headers and CSP, diagram content checked by `lib/regles.js`.
 
-### Installer chez soi (Docker)
+### Self-hosting (Docker)
 
 ```bash
 cp .env.exemple .env
 ```
 
-Renseigner `POSTGRES_PASSWORD` dans `.env`, puis :
+Set `POSTGRES_PASSWORD` in `.env`, then:
 
 ```bash
 docker compose up -d
 ```
 
-Ouvrir `http://localhost:8080` et créer le premier compte.
+Open `http://localhost:8080` and create the first account.
 
-### Déployer sur Fly.io
+### Deploying to Fly.io
 
-Le fichier `fly.toml` est prêt ; la base est externe (Neon ou tout PostgreSQL). Le pas-à-pas est dans [`docs/mise-en-ligne.md`](docs/mise-en-ligne.md) : base, application, premier compte, déploiement automatique à chaque fusion, import de projets existants.
+`fly.toml` is ready; the database is external (Neon or any PostgreSQL). The walkthrough is in [`docs/mise-en-ligne.md`](docs/mise-en-ligne.md): database, app, first account, automatic deploy on each merge, importing existing projects.
 
-### Développer
+### Development
 
 ```bash
 npm install
@@ -112,62 +117,62 @@ DATABASE_URL=postgres://atlas:atlas@127.0.0.1:5432/atlas npm start
 DATABASE_URL_TEST=postgres://atlas:atlas@127.0.0.1:5432/atlas_test npm test
 ```
 
-La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies données.
+The test database is wiped on every run: never put real data in it.
 
-| Variable | Rôle |
+| Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | adresse de la base PostgreSQL (obligatoire) |
-| `PORT` | port d'écoute (8080 par défaut) |
-| `ATLAS_ORIGINE` | adresse publique du site, pour les liens de partage et le contrôle des requêtes |
-| `ATLAS_INSCRIPTION` | `fermee` (défaut), `ouverte` ou `libre` |
-| `ATLAS_DEPOT` | adresse du code source montrée sur le site (`https://github.com/hi3ris/atlas-si` par défaut). Une instance modifiée met la sienne : l'AGPL le demande |
-| `ATLAS_COOKIE_SECURE` | `1` en HTTPS (défaut en production) |
-| `ATLAS_MAX_PROJETS` | projets qu'un compte non administrateur peut créer (10 par défaut) |
-| `ATLAS_MAX_DIAGRAMMES` | diagrammes par projet, hors administrateurs (20 par défaut) |
-| `ATLAS_QUOTA_MO` | volume des projets d'un compte, historique compris, en Mo (20 par défaut) |
-| `ATLAS_ASSISTANT_PAR_JOUR` | messages à l'assistant par jour et par compte, hors administrateurs (10 par défaut) |
+| `DATABASE_URL` | PostgreSQL database address (required) |
+| `PORT` | listening port (8080 by default) |
+| `ATLAS_ORIGINE` | public address of the site, for share links and request checks |
+| `ATLAS_INSCRIPTION` | `fermee` (default), `ouverte` or `libre` |
+| `ATLAS_DEPOT` | source code address shown on the site (`https://github.com/hi3ris/atlas-si` by default). A modified instance shows its own: the AGPL requires it |
+| `ATLAS_COOKIE_SECURE` | `1` over HTTPS (default in production) |
+| `ATLAS_MAX_PROJETS` | projects a non-admin account can create (10 by default) |
+| `ATLAS_MAX_DIAGRAMMES` | diagrams per project, admins excepted (20 by default) |
+| `ATLAS_QUOTA_MO` | storage per account, history included, in MB (20 by default) |
+| `ATLAS_ASSISTANT_PAR_JOUR` | assistant messages per day per account, admins excepted (10 by default) |
 
-## Organisation
+## Layout
 
-| Chemin | Rôle |
+| Path | Purpose |
 |---|---|
-| `index.html` | moteur : rendu SVG, inspecteur, simulation |
-| `lib/regles.js` | règles de validation et matrice calculée |
-| `lib/xlsx.js` | lecture et écriture des fichiers `.xlsx`, lecture des `.csv`, sans dépendance |
-| `lib/export.js` | export complet d'un diagramme en feuilles de classeur ; lecture des points ouverts |
-| `lib/diagrammes.js` | lecture des dessins draw.io et des organigrammes Mermaid, sans dépendance |
-| `lib/import.js` | transforme une matrice de flux en projet ; contient le modèle à remplir |
-| `lib/assets.js` | icônes d'équipement en perspective isométrique (SVG) |
-| `lib/editeur.js` | éditeur de schéma : brouillon, annulation, formulaires de l'Inspecteur |
-| `lib/client.js` | liaison avec le serveur : connexion, projets, partage, historique |
-| `projets/<slug>.js` | données d'un projet ; `projets/_types.d.ts` décrit les champs |
-| `tools/validate.mjs` | validation des données |
-| `tools/contraste.mjs` | contrôle du contraste des couleurs de texte, en clair et en sombre |
-| `assets/` | favicon et icônes de l'application |
-| `docs/refonte-ui/` | référence de la refonte de l'interface : décisions, maquettes, logo |
-| `tools/partage.mjs` | génère `partage/<slug>/index.html` |
-| `tests/smoke.mjs` | test de bout en bout (Playwright) |
-| `tests/import.test.mjs` | test de l'import |
-| `tests/serveur.e2e.mjs` | test de bout en bout avec le serveur et une base |
-| `serveur/` | API : `app.mjs` (routes), `bd.mjs` et `migrations/` (base), `securite.mjs`, `tests/` |
-| `Dockerfile`, `docker-compose.yml`, `fly.toml` | déploiement |
-| `netlify/edge-functions/auth.js` | authentification HTTP simple pour un déploiement Netlify |
+| `index.html` | engine: SVG rendering, inspector, simulation |
+| `lib/regles.js` | validation rules and computed matrix |
+| `lib/xlsx.js` | reads and writes `.xlsx`, reads `.csv`, no dependency |
+| `lib/export.js` | full export of a diagram as workbook sheets; reads open items |
+| `lib/diagrammes.js` | reads draw.io drawings and Mermaid flowcharts, no dependency |
+| `lib/import.js` | turns a flow matrix into a project; holds the template |
+| `lib/assets.js` | isometric equipment icons (SVG) |
+| `lib/editeur.js` | diagram editor: draft, undo, inspector forms |
+| `lib/client.js` | server link: login, projects, sharing, history |
+| `projets/<slug>.js` | project data; `projets/_types.d.ts` describes the fields |
+| `tools/validate.mjs` | data validation |
+| `tools/contraste.mjs` | text color contrast check, light and dark |
+| `assets/` | favicon and app icons |
+| `docs/refonte-ui/` | interface redesign reference: decisions, mockups, logo |
+| `tools/partage.mjs` | generates `partage/<slug>/index.html` |
+| `tests/smoke.mjs` | end-to-end test (Playwright) |
+| `tests/import.test.mjs` | import test |
+| `tests/serveur.e2e.mjs` | end-to-end test with the server and a database |
+| `serveur/` | API: `app.mjs` (routes), `bd.mjs` and `migrations/` (database), `securite.mjs`, `tests/` |
+| `Dockerfile`, `docker-compose.yml`, `fly.toml` | deployment |
+| `netlify/edge-functions/auth.js` | basic HTTP authentication for a Netlify deployment |
 
-## Feuille de route
+## Roadmap
 
-Fait : import de matrices, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap et Terraform ; serveur, comptes et versions ; éditeur sur le schéma ; vue physique en baie ; connecteur MCP ; assistant ; analyses de sécurité ; dérive face aux journaux et aux pare-feu ; exports Excel, PowerPoint, Excalidraw, PDF ; interface en anglais.
+Done: matrix, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap and Terraform imports; server, accounts and versions; on-diagram editor; physical rack view; MCP connector; assistant; security analysis; drift against logs and firewalls; Excel, PowerPoint, Excalidraw and PDF exports; English interface.
 
-Reste :
-- édition simultanée fusionnée (deux personnes sur le même diagramme) ;
-- plusieurs liens entre deux mêmes cartes.
+Still to do:
+- merged real-time co-editing (two people on the same diagram);
+- several links between the same two cards.
 
-Les idées se proposent dans les issues.
+Ideas are welcome in the issues.
 
-## Contribuer
+## Contributing
 
-Lisez [CONTRIBUTING.md](CONTRIBUTING.md) : installation, tests, règles du code. Une faille se signale en privé : [SECURITY.md](SECURITY.md). Le projet suit un [code de conduite](CODE_OF_CONDUCT.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) (in French): setup, tests, code rules. Report vulnerabilities privately: [SECURITY.md](SECURITY.md). The project follows a [code of conduct](CODE_OF_CONDUCT.md).
 
-## Licence
+## License
 
-[AGPL-3.0](LICENSE). Si vous hébergez une version modifiée, vous devez publier vos modifications.
-Les polices de `fonts/` sont sous licence SIL OFL 1.1 (voir `fonts/OFL-*.txt`).
+[AGPL-3.0](LICENSE). If you host a modified version, you must publish your changes.
+Fonts in `fonts/` are under the SIL OFL 1.1 license (see `fonts/OFL-*.txt`).
