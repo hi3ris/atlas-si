@@ -36,3 +36,6 @@ Hors périmètre : une instance mal configurée (secret faible, TLS absent), les
 - Webhooks : adresses publiques seulement, contrôle DNS contre les requêtes vers le réseau interne, corps signé HMAC.
 - Clés des assistants chiffrées en base (`ATLAS_CLE_SECRETS`).
 - Projets et diagrammes marqués TLP:RED : invisibles pour un jeton d’API qui n’en a pas reçu le droit explicite.
+- En-têtes de sécurité sur toutes les réponses : HSTS, `X-Content-Type-Options`, `Cross-Origin-Opener-Policy`, `Permissions-Policy`. La page porte une politique de contenu stricte : aucun script venu d'ailleurs, scripts en ligne permis par leur seule empreinte, aucune mise en cadre.
+- Site ouvert à l'inscription : plafonds par compte non administrateur (projets, diagrammes par projet, volume stocké), plafond quotidien de messages à l'assistant, comptes jamais confirmés effacés après sept jours.
+- Dépendances surveillées par `npm audit`.

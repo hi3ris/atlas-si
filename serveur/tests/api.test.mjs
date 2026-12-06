@@ -1770,3 +1770,51 @@ test('page d’accueil : aperçu des liens avec une image absolue', async () => 
   assert.match(rendu, /<meta property="og:url" content="https:\/\/atlas\.exemple\.tg\/">/);
   assert.equal(rendreAccueil(html, ''), html);
 });
+
+test('site ouvert : en-têtes de sécurité et politique de contenu', async () => {
+  const { politiqueContenu, ENTETES_SECURITE } = await import('../statique.mjs');
+  const r = await anonyme.brut('/api/etat');
+  for (const [k, v] of Object.entries(ENTETES_SECURITE)) assert.equal(r.headers.get(k), v, k);
+  await r.body?.cancel();
+  const fs = await import('node:fs'), crypto = await import('node:crypto');
+  const html = fs.readFileSync('index.html', 'utf8'), csp = politiqueContenu(html);
+  assert.match(csp, /default-src 'self'/); assert.match(csp, /frame-ancestors 'none'/); assert.match(csp, /object-src 'none'/);
+  assert.doesNotMatch(csp, /script-src[^;]*unsafe-inline/, 'aucun script en ligne permis sans empreinte');
+  const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+  assert.ok(scripts.length > 0);
+  for (const m of scripts) assert.ok(csp.includes("'sha256-" + crypto.createHash('sha256').update(m[1], 'utf8').digest('base64') + "'"), 'chaque script en ligne a son empreinte');
+});
+
+test('site ouvert : plafonds d’un compte, purge des comptes non confirmés', async () => {
+  const principale = app;
+  const [{ n }] = await sql`select count(*)::int as n from projets p join utilisateurs u on u.id = p.cree_par where u.email = 'bob@exemple.tg'`;
+  app = creerApp({ sql, config: { ...lireConfig({}), origine: 'https://atlas.test', quotas: { projets: n + 1, diagrammes: 1, mo: 1 } } });
+  try {
+    const p = await bob('POST', '/api/projets', { nom: 'Plafond' });
+    assert.equal(p.statut, 201);
+    const refus = await bob('POST', '/api/projets', { nom: 'Un de trop' });
+    assert.equal(refus.statut, 409); assert.match(refus.corps.erreur, /plafond/);
+    const libre = await alice('POST', '/api/projets', { nom: 'Admin sans plafond' });
+    assert.equal(libre.statut, 201, 'un administrateur n’a pas de plafond');
+    assert.equal((await alice('DELETE', `/api/projets/${libre.corps.projet.id}`)).statut, 204);
+    const pid = p.corps.projet.id;
+    const d = await bob('POST', `/api/projets/${pid}/diagrammes`, { nom: 'Un', contenu: SCHEMA });
+    assert.equal(d.statut, 201);
+    assert.equal((await bob('POST', `/api/projets/${pid}/diagrammes`, { nom: 'Deux', contenu: SCHEMA })).statut, 409, 'plafond de diagrammes');
+    // Volume : une version qui fait passer le compte au-delà de 1 Mo est refusée, rien n'est gardé.
+    const did = d.corps.diagramme ? d.corps.diagramme.id : d.corps.id;
+    // Texte aléatoire : la base ne peut pas le compresser.
+    const alea = () => (globalThis.crypto.getRandomValues(new Uint8Array(3000)).reduce((t, o) => t + o.toString(36), ''));
+    const gros = { ...SCHEMA, N: Array.from({ length: 300 }, (_, i) => ({ ...SCHEMA.N[0], id: 'N' + i, l: 'N' + i, d: alea() })), E: [] };
+    const trop = await bob('PUT', `/api/diagrammes/${did}`, { contenu: gros, version: d.corps.diagramme.version });
+    assert.equal(trop.statut, 413, JSON.stringify(trop.corps)); assert.match(trop.corps.erreur, /Espace plein/);
+    assert.equal((await bob('GET', `/api/diagrammes/${did}/versions`)).corps.versions.length, 1, 'la version refusée n’est pas gardée');
+    assert.equal((await bob('DELETE', `/api/projets/${pid}`)).statut, 204);
+  } finally { app = principale; }
+  // Un compte jamais confirmé depuis plus d'une semaine disparaît à la demande suivante.
+  await sql`insert into utilisateurs (email, nom, mdp_hash, cree_le) values ('oubli@exemple.tg', 'Oubli', 'x', now() - interval '8 days'), ('recent@exemple.tg', 'Récent', 'x', now())`;
+  await anonyme('POST', '/api/comptes', { email: 'bob@exemple.tg', nom: 'Bob', motDePasse: MDP });
+  const restes = (await sql`select email from utilisateurs where email in ('oubli@exemple.tg', 'recent@exemple.tg')`).map(x => x.email);
+  assert.deepEqual(restes, ['recent@exemple.tg']);
+  await sql`delete from utilisateurs where email = 'recent@exemple.tg'`;
+});

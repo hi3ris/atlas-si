@@ -49,10 +49,22 @@ const verifier = (cond, msg) => { if (!cond) { echecs++; console.error('  ✗ ' 
 const navigateur = await chromium.launch();
 try {
   for (let i = 0; i < 50; i++) { try { if ((await fetch(url + '/sante')).ok) break; } catch (x) {} await new Promise(f => setTimeout(f, 200)); }
-  const contexte = await navigateur.newContext({ viewport: { width: 1400, height: 1000 } });
+  // La politique de contenu, appliquée pour de vrai : la page se charge sans aucun refus.
+  // Les autres contextes la contournent, car waitForFunction de Playwright évalue du code dans la page.
+  { const strict = await navigateur.newContext({ viewport: { width: 1400, height: 1000 } }), p = await strict.newPage(), refus = [];
+    p.on('console', m => { if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) refus.push(m.text()); });
+    p.on('pageerror', e => refus.push(e.message));
+    const r = await p.goto(url + '/');
+    verifier(/default-src 'self'/.test(r.headers()['content-security-policy'] || ''), 'politique de contenu : envoyée avec la page');
+    await p.waitForSelector('#aecran h1'); await p.waitForLoadState('networkidle');
+    verifier(refus.length === 0, 'politique de contenu : la page se charge sans refus' + (refus.length ? ' (' + refus.join(' | ') + ')' : ''));
+    await strict.close(); }
+  const contexte = await navigateur.newContext({ viewport: { width: 1400, height: 1000 }, bypassCSP: true });
   const page = await contexte.newPage();
   const erreurs = [];
   page.on('pageerror', e => erreurs.push(e.message));
+  // Un refus de la politique de contenu (script, style, image venus d'ailleurs) compte comme une erreur.
+  page.on('console', m => { if (m.type() === 'error' && /Content Security Policy/i.test(m.text())) erreurs.push('CSP : ' + m.text()); });
   page.on('dialog', d => d.accept());
 
   await page.goto(url);
@@ -582,7 +594,7 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   verifier(lien.startsWith(url + '/?partage='), 'lien de partage créé');
   verifier((await page.textContent('#listeLiens')).includes('joue « Incident test » à l’arrivée') && (await page.getAttribute('#ong-liens', 'aria-selected')) === 'true', 'partage : le lien annonce la simulation jouée à l’arrivée, l’onglet reste ouvert');
 
-  const anonyme = await navigateur.newContext({ viewport: { width: 1400, height: 1000 } });
+  const anonyme = await navigateur.newContext({ viewport: { width: 1400, height: 1000 }, bypassCSP: true });
   const pub = await anonyme.newPage();
   pub.on('pageerror', e => erreurs.push('public : ' + e.message));
   await pub.goto(lien);
@@ -991,7 +1003,7 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   if (process.env.ATLAS_CAPTURES) await page.screenshot({ path: process.env.ATLAS_CAPTURES + '/support-editeur.png' });
   verifier(gene.length === 0, 'support : dans l’éditeur, le bouton ne recouvre aucune commande' + (gene.length ? ' (' + gene.join(', ') + ')' : ''));
   // ----- Inscription libre : confirmation de l'adresse par courriel, validation par l'administrateur, mot de passe oublié -----
-  const visiteur = await (await navigateur.newContext({ viewport: { width: 1400, height: 1000 } })).newPage();
+  const visiteur = await (await navigateur.newContext({ viewport: { width: 1400, height: 1000 }, bypassCSP: true })).newPage();
   visiteur.on('pageerror', e => erreurs.push(e.message));
   await visiteur.goto(url); await visiteur.waitForSelector('#btnBasculeCompte'); await visiteur.click('#btnBasculeCompte');
   await visiteur.fill('input[name=nom]', 'Karim'); await visiteur.fill('input[name=email]', 'karim@exemple.tg'); await visiteur.fill('input[name=motDePasse]', 'premier-mot-de-passe');

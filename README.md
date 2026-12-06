@@ -115,6 +115,10 @@ La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies 
 | `ATLAS_ORIGINE` | adresse publique du site, pour les liens de partage et le contrôle des requêtes |
 | `ATLAS_INSCRIPTION` | `fermee` (défaut), `ouverte` ou `libre` |
 | `ATLAS_COOKIE_SECURE` | `1` en HTTPS (défaut en production) |
+| `ATLAS_MAX_PROJETS` | projets qu'un compte non administrateur peut créer (10 par défaut) |
+| `ATLAS_MAX_DIAGRAMMES` | diagrammes par projet, hors administrateurs (20 par défaut) |
+| `ATLAS_QUOTA_MO` | volume des projets d'un compte, historique compris, en Mo (20 par défaut) |
+| `ATLAS_ASSISTANT_PAR_JOUR` | messages à l'assistant par jour et par compte, hors administrateurs (10 par défaut) |
 
 ## Organisation
 
