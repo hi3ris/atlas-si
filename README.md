@@ -4,6 +4,12 @@
 
 Éditeur de schémas d'architecture, de flux réseau et de timelines, dans le navigateur.
 
+**[Essayer en ligne : atlas.dagban.tg](https://atlas.dagban.tg)** · **[Code source : github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si)** · Logiciel libre, AGPL-3.0
+
+- **Pour votre agent** : Atlas est un serveur MCP. Ajoutez `https://atlas.dagban.tg/mcp` comme connecteur dans Claude, Claude Code ou Cursor, autorisez l'accès, et l'agent dessine et relit vos schémas.
+- **Chez vous** : `docker compose up -d`, voir [Installer chez soi](#installer-chez-soi-docker).
+- **Contribuer** : idées, bogues et retours dans les [issues](https://github.com/hi3ris/atlas-si/issues), en français ou en anglais. Si Atlas vous sert, une étoile sur GitHub aide à le faire connaître.
+
 <p><img src="docs/images/atlas-demo.gif" alt="Démonstration d'Atlas sur un projet fictif : vue des flux, fiche d'un composant, simulation d'une commande pas à pas, architecture logique, matrice, synthèse, puis les icônes 3D et les chemins d'attaque, le thème sombre avec la baie physique, et l'interface en anglais." width="960"></p>
 
 > **État : utilisable.** Atlas importe, affiche, simule, se modifie à l'écran, enregistre des versions sur un serveur, se partage et s'exporte. L'édition simultanée fusionnée n'est pas faite : deux personnes ne fusionnent pas leurs modifications.
@@ -114,6 +120,7 @@ La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies 
 | `PORT` | port d'écoute (8080 par défaut) |
 | `ATLAS_ORIGINE` | adresse publique du site, pour les liens de partage et le contrôle des requêtes |
 | `ATLAS_INSCRIPTION` | `fermee` (défaut), `ouverte` ou `libre` |
+| `ATLAS_DEPOT` | adresse du code source montrée sur le site (`https://github.com/hi3ris/atlas-si` par défaut). Une instance modifiée met la sienne : l'AGPL le demande |
 | `ATLAS_COOKIE_SECURE` | `1` en HTTPS (défaut en production) |
 | `ATLAS_MAX_PROJETS` | projets qu'un compte non administrateur peut créer (10 par défaut) |
 | `ATLAS_MAX_DIAGRAMMES` | diagrammes par projet, hors administrateurs (20 par défaut) |

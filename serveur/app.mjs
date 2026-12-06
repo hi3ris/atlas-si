@@ -271,7 +271,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   const inscriptionLibre = () => config.inscription === 'libre' && courriel.actif;
   app.get('/api/etat', async c => {
     const [{ n }] = await sql`select count(*)::int as n from utilisateurs`;
-    return c.json({ initialise: n > 0, inscription: n === 0 ? 'ouverte' : config.inscription === 'libre' && !courriel.actif ? 'ouverte' : config.inscription, version: VERSION, courriel: courriel.actif });
+    return c.json({ initialise: n > 0, inscription: n === 0 ? 'ouverte' : config.inscription === 'libre' && !courriel.actif ? 'ouverte' : config.inscription, version: VERSION, courriel: courriel.actif, depot: config.depot || 'https://github.com/hi3ris/atlas-si' });
   });
 
   // Création de compte. Le premier compte devient administrateur. Ensuite : réservée aux administrateurs, ou libre si l'inscription est ouverte.
