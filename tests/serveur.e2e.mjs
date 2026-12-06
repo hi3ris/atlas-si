@@ -5,7 +5,8 @@ import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import postgres from 'postgres';
 import { totp } from '../serveur/securite.mjs';
 
@@ -131,6 +132,18 @@ try {
   await page.goto(url + '/#projets');
   await page.waitForSelector('#btnDemo');
 
+  // Import d'un dépôt de code : le dossier choisi est lu dans le navigateur, sans rien envoyer avant la confirmation
+  const dossierDepot = join(mkdtempSync(join(tmpdir(), 'atlas-')), 'boutique');
+  for (const [chemin, texte] of [['package.json', '{"name":"boutique"}'], ['src/api/index.js', "import { lire } from '../db/client.js';"], ['src/db/client.js', "import pg from 'pg';"], ['node_modules/pg/index.js', 'module.exports = {};']]) {
+    mkdirSync(join(dossierDepot, dirname(chemin)), { recursive: true }); writeFileSync(join(dossierDepot, chemin), texte);
+  }
+  await page.setInputFiles('#aecran input[webkitdirectory]', dossierDepot);
+  await page.waitForSelector('#dlgApercu #btnCreerImport');
+  const apDepot = await page.evaluate(() => ({ fichier: document.getElementById('ap-fichier').textContent, compte: [...document.querySelectorAll('#ap-compte li')].map(li => li.textContent), nom: document.getElementById('ap-nom').value }));
+  verifier(apDepot.fichier === 'boutique' && apDepot.compte[0] === '2flux' && apDepot.compte[1] === '3cartes' && apDepot.nom === 'boutique', 'import d’un dépôt : dossiers, imports et base reconnue, sans les dépendances');
+  await page.click('#dlgApercu .tete button');
+  verifier((await page.evaluate(() => fetch('/api/projets').then(r => r.json()).then(l => l.projets.length))) === 0, 'import d’un dépôt : fermer l’aperçu ne crée rien');
+
   // Import : Atlas montre ce qu'il a compris avant de créer le projet
   await page.setInputFiles('#aecran input[type=file]', join(racine, 'tests/fixtures/matrice-exemple.xlsx'));
   await page.waitForSelector('#dlgApercu #btnCreerImport');
@@ -166,7 +179,7 @@ try {
   await page.keyboard.press('End'); const dernier = await actif();
   await page.keyboard.press('ArrowDown'); const boucle = await actif();
   await page.keyboard.press('Escape');
-  verifier(deuxieme === 'btnModele' && dernier === 'btnSuppr' && boucle === 'btnImport' && (await actif()) === 'SUMMARY' && !(await page.isVisible('#btnImport')), 'menu au clavier : Entrée, flèches, Fin, retour au début, Échap rend le focus');
+  verifier(deuxieme === 'btnImportDepot' && dernier === 'btnSuppr' && boucle === 'btnImport' && (await actif()) === 'SUMMARY' && !(await page.isVisible('#btnImport')), 'menu au clavier : Entrée, flèches, Fin, retour au début, Échap rend le focus');
   await page.click('#menuPlus > summary'); await page.click('#btnHistorique');
   await page.waitForSelector('.adlg .aligne');
   verifier((await page.textContent('.adlg .corps')).includes('Version 1'), 'menu ⋯ : historique des versions');

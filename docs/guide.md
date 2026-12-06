@@ -26,7 +26,7 @@ Un compte peut avoir une date de fin de validité.
 
 Sur « Mes projets », trois chemins :
 
-- **Importer une matrice de flux** : un classeur Excel, un CSV, un dessin draw.io, un organigramme Mermaid, ou une description d'infrastructure (Docker Compose, Kubernetes, Nmap, Terraform).
+- **Importer une matrice de flux** : un classeur Excel, un CSV, un dessin draw.io, un organigramme Mermaid, une description d'infrastructure (Docker Compose, Kubernetes, Nmap, Terraform), ou un dépôt de code.
 - **Télécharger le modèle à remplir** : un classeur d'exemple. Sa première feuille explique tout.
 - **Explorer la démonstration** : un projet fictif, pour découvrir sans fichier.
 
@@ -44,6 +44,7 @@ Sur « Mes projets », trois chemins :
 | Kubernetes | `.yaml`, `.yml` | Une charge par carte (Deployment, StatefulSet…) ; liens des Ingress et des Services |
 | Nmap | `.xml` (`-oX`), `.gnmap` (`-oG`) | Un hôte par carte, avec ses ports ouverts |
 | Terraform | `.tf`, `.tfstate` | Une ressource par carte ; un lien par dépendance |
+| Dépôt de code | un dossier | Un dossier de code par carte ; un lien par import ; bases et services reconnus |
 | Projet Atlas | `.json` | Tout, tel qu'exporté par « Données JSON » |
 
 Avant de créer quoi que ce soit, Atlas montre un **aperçu** : nombre de flux, de cartes et de couches, colonnes reconnues, colonnes non lues, points à vérifier. Vous pouvez changer de fichier ou renommer le projet. Rien n'est créé avant « Créer le projet ».
@@ -83,6 +84,17 @@ Atlas lit le fichier et en tire un premier schéma, à relire. L'aperçu dit ce 
 - **Terraform** : chaque bloc `resource` ou `module` est une carte, rangée par nature (réseau, calcul, données, identité). Un lien est tracé quand un bloc en cite un autre. Avec un état (`terraform.tfstate`), les liens viennent des dépendances.
 
 Seuls les noms, les images et les ports sont lus. La valeur d'une variable d'environnement et les attributs d'un état Terraform ne sont jamais recopiés dans le diagramme. Le fichier est lu dans votre navigateur : il n'est pas envoyé au serveur. Trois mégaoctets au plus.
+
+### Un dépôt de code
+
+« Importer un dépôt de code… » (menu ⋯, ou la tuile de l'écran des projets) demande un dossier. Atlas lit le JavaScript, le TypeScript, le Python et le Go, et dessine :
+
+- une carte par dossier de code (30 au plus : Atlas choisit la profondeur) ;
+- un lien quand un dossier importe un autre dossier, avec le nombre d'imports ;
+- une carte pour chaque base, file ou service tiers reconnu d'après les paquets importés (PostgreSQL, Redis, Kafka, S3, Stripe…), avec son port habituel ;
+- un point ouvert par cycle de dépendances.
+
+Les dépendances (`node_modules`, `vendor`…), les tests, la documentation et les fichiers de plus de 512 Ko sont ignorés. Seuls les imports sont lus : aucune valeur du code n'entre dans le diagramme. Le dossier est lu dans votre navigateur ; rien n'est envoyé avant la création du projet, et seul le diagramme l'est alors. 4 000 fichiers et 8 Mo au plus : choisissez un sous-dossier pour un gros dépôt.
 
 ## 3. Lire un diagramme
 

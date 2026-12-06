@@ -72,7 +72,7 @@ Réponses à connaître : `401` jeton invalide, expiré ou révoqué ; `403` act
 | `GET /api/diagrammes/ID/diff?a=N&b=M` | Ce qui a changé entre deux versions : cartes, flux, statuts, fiches, points ouverts, simulations, équipements, câbles. Sans `a` ni `b` : la dernière contre celle d'avant | non |
 | `GET /agents.md` | Ce guide | non |
 | `GET /api/moi/quotas` | Les plafonds du compte et ce qui en est consommé : `plafonds`, `usage` (`projets`, `diagrammes` du plus gros projet, `mo`, `assistant` du jour), `illimite` pour un administrateur | non |
-| `POST /api/diagrammes/composer` | Compose un diagramme mis en page à partir d'une seule source : `feuilles` (liste de flux), `mermaid`, `drawio`, `compose` (Docker Compose), `kubernetes` (manifestes), `nmap` (sortie `-oX` ou `-oG`) ou `terraform` (`.tf` ou état). Rien n'est enregistré | non |
+| `POST /api/diagrammes/composer` | Compose un diagramme mis en page à partir d'une seule source : `feuilles` (liste de flux), `mermaid`, `drawio`, `compose` (Docker Compose), `kubernetes` (manifestes), `nmap` (sortie `-oX` ou `-oG`), `terraform` (`.tf` ou état) ou `depot` (fichiers d'un dépôt de code). Rien n'est enregistré | non |
 | `POST /api/diagrammes/controler` | Contrôle à blanc : rien n'est enregistré. Avec `placer: true`, rend aussi le contenu mis en page | non |
 | `POST /api/projets` | Créer un projet : `{ nom, description?, diffusion? }`. `diffusion` est la mention affichée sur ses écrans (« TLP:AMBER ») | oui |
 | `PATCH /api/projets/ID` | Renommer un projet, changer sa description ou sa diffusion : `{ nom?, description?, diffusion? }`. Réservé au propriétaire du projet | oui |
@@ -122,7 +122,7 @@ Ne calculez pas la mise en page vous-même : donnez les flux, l'instance place l
 4. Enregistrez : `POST /api/projets/ID/diagrammes`.
 5. Donnez à la personne le lien `SITE/#ID_DU_DIAGRAMME`.
 
-**Partir d'une infrastructure** : `composer_diagramme` lit aussi, en texte, un fichier Docker Compose (`compose`), des manifestes Kubernetes (`kubernetes`, plusieurs documents séparés par `---`), une sortie Nmap (`nmap`, XML `-oX` ou « grepable » `-oG`) et du Terraform (`terraform` : fichiers `.tf` mis bout à bout, ou état JSON). Une seule source par appel, 3 Mo au plus.
+**Partir d'une infrastructure** : `composer_diagramme` lit aussi, en texte, un fichier Docker Compose (`compose`), des manifestes Kubernetes (`kubernetes`, plusieurs documents séparés par `---`), une sortie Nmap (`nmap`, XML `-oX` ou « grepable » `-oG`) du Terraform (`terraform` : fichiers `.tf` mis bout à bout, ou état JSON) et les fichiers d'un dépôt de code (`depot`). Une seule source par appel, 3 Mo au plus.
 
 | Source | Cartes | Liens | Couches |
 |---|---|---|---|
@@ -130,6 +130,9 @@ Ne calculez pas la mise en page vous-même : donnez les flux, l'instance place l
 | `kubernetes` | Une charge (Deployment, StatefulSet, DaemonSet, Pod, Job, CronJob) ; un Ingress ; un Service sans charge trouvée | Ingress → charges, « Extérieur » → `LoadBalancer` et `NodePort`, nom d'un Service cité dans une variable | Espace de noms |
 | `nmap` | Un hôte avec au moins un port ouvert | « Scanner » → hôte, avec les ports ouverts | Réseau /24 |
 | `terraform` | Un bloc `resource` ou `module` ; une ressource de l'état | Référence d'un bloc à un autre ; `dependencies` de l'état | Réseau, Calcul, Données, Identité et secrets, Modules |
+| `depot` | Un dossier de code (30 au plus) ; une base, une file ou un service tiers reconnu d'après les paquets importés | Imports d'un dossier à l'autre, avec leur nombre ; « utilise » vers un service | Code, Données et files, Services externes |
+
+**Partir d'un dépôt de code** : `depot` est une liste `[{ "chemin": "src/api/index.ts", "texte": "…" }]`. Sont lus JavaScript et TypeScript (chemins relatifs, alias `@/` et `~/`), Python et Go (avec `go.mod`). Les dépendances (`node_modules`, `vendor`…), les tests, la documentation et les fichiers de plus de 512 Ko sont ignorés ; 4 000 fichiers et 8 Mo au plus, dans la limite de 3 Mo par requête : envoyez un sous-dossier si le dépôt est gros. Les cycles de dépendances deviennent des points ouverts. Seuls les imports sont lus : aucune valeur du code n'entre dans le contenu.
 
 Seuls les noms, les images et les ports sont lus : aucune valeur de variable d'environnement, aucun attribut d'état Terraform n'entre dans le contenu. Le `rapport.notes` dit ce qui a été lu et ce qui a été laissé de côté. Ce premier schéma est à relire : Nmap ne dit pas qui appelle qui (remplacez les liens du « Scanner » par les vrais flux), et Terraform ne donne pas les ports (complétez-les avec `modifier_flux`).
 
