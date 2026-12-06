@@ -246,7 +246,10 @@ Le classeur Excel reprend les titres du modèle : vous pouvez le corriger et le 
 **Mon compte**, dans le menu du compte :
 
 - changer de mot de passe (vos autres appareils sont alors déconnectés) ;
-- refaire vos codes de secours, avec un code de votre application.
+- refaire vos codes de secours, avec un code de votre application ;
+- voir vos plafonds et ce que vous en avez consommé : projets créés, diagrammes de votre plus gros projet, espace utilisé (historique compris), messages à l'assistant aujourd'hui.
+
+Quand un plafond est atteint ou presque, « Mes projets » vous le signale. Au-delà, Atlas refuse de créer ou d'enregistrer, sans rien perdre. Pour plus de place, écrivez à un administrateur. Un administrateur n'a pas de plafond.
 
 Téléphone perdu et plus de code de secours : un administrateur réinitialise votre double authentification.
 
@@ -259,6 +262,7 @@ Téléphone perdu et plus de code de secours : un administrateur réinitialise v
 - valider ou refuser une demande de compte (les demandes sont en tête de liste, marquées « En attente ») ;
 - fixer un mot de passe provisoire, ou envoyer à la personne un lien pour qu'elle choisisse le sien ;
 - donner ou retirer le rôle d'administrateur ;
+- voir la consommation du compte et fixer ses plafonds. Un champ vide suit la valeur de l'instance ; « Valeurs de l'instance » efface tous les réglages du compte ;
 - réinitialiser la double authentification ;
 - supprimer le compte. S'il est seul propriétaire de projets, Atlas vous propose de les reprendre.
 

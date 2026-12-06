@@ -166,10 +166,8 @@ Référence : le guide du format et des outils d'Atlas.
 ${guide}`;
 
 export function brancherAssistant(app, { sql, config, aides, modele }) {
-  const { refus, corps, exigerPersonne, exigerAdmin, journal, guide } = aides;
+  const { refus, corps, exigerPersonne, exigerAdmin, journal, consommerAssistant, guide } = aides;
   const debit = limiteur({ max: 40, fenetreMs: 60 * 60 * 1000 });
-  // Plafond du jour, hors administrateurs : avec l'inscription libre, chaque compte coûte des appels au modèle.
-  const parJour = limiteur({ max: config.assistantParJour || 10, fenetreMs: 24 * 60 * 60 * 1000 });
   const SYSTEME = consignes(guide);
   const site = c => config.origine || (() => { const u = new URL(c.req.url); return ((c.req.header('x-forwarded-proto') || '').split(',')[0].trim() || u.protocol.slice(0, -1)) + '://' + (c.req.header('host') || u.host); })();
 
@@ -246,7 +244,8 @@ export function brancherAssistant(app, { sql, config, aides, modele }) {
     let image = null; if (b.image != null) { try { image = lireImage(b.image); } catch (x) { refus(400, x.message); } }
     if (debit.bloque('assistant|' + u.id)) refus(429, 'Trop de messages en une heure. Réessayez plus tard.');
     debit.echec('assistant|' + u.id);
-    if (!u.admin) { if (parJour.bloque('jour|' + u.id)) refus(429, 'Vous avez atteint le plafond de messages du jour. Réessayez demain.'); parJour.echec('jour|' + u.id); }
+    // Plafond du jour, hors administrateurs : avec l'inscription libre, chaque compte coûte des appels au modèle.
+    await consommerAssistant(u);
     // Le contexte d'écran accompagne le dernier message : il ne touche pas aux consignes, qui restent en cache.
     const ctx = b.contexte && typeof b.contexte === 'object' ? b.contexte : {}, UUID = /^[0-9a-f-]{36}$/i;
     const note = [UUID.test(ctx.diagramme || '') ? 'diagramme ouvert : ' + ctx.diagramme : '', UUID.test(ctx.projet || '') ? 'projet ouvert : ' + ctx.projet : ''].filter(Boolean).join(' ; ');
