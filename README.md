@@ -6,13 +6,43 @@
 
 A browser-based editor for architecture diagrams, network flows and timelines.
 
+[![License AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE) [![CI](https://github.com/hi3ris/atlas-si/actions/workflows/validate.yml/badge.svg)](https://github.com/hi3ris/atlas-si/actions/workflows/validate.yml) [![MCP server](https://img.shields.io/badge/MCP-server-6b4fbb)](#connect-your-agent) [![Demo, no account](https://img.shields.io/badge/demo-no%20account-2ea44f)](https://atlas.dagban.tg/?demo) [![Stars](https://img.shields.io/github/stars/hi3ris/atlas-si?style=flat)](https://github.com/hi3ris/atlas-si/stargazers)
+
 **[Try it online: atlas.dagban.tg](https://atlas.dagban.tg)** · **[Source code: github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si)** · Free software, AGPL-3.0
 
-- **For your agent**: Atlas is an MCP server. Add `https://atlas.dagban.tg/mcp` as a connector in Claude, Claude Code or Cursor, grant access, and the agent draws and reviews your diagrams.
+- **No account**: the [public demo](https://atlas.dagban.tg/?demo), read-only.
+- **For your agent**: Atlas is an MCP server, see [Connect your agent](#connect-your-agent).
 - **On your own server**: `docker compose up -d`, see [Self-hosting](#self-hosting-docker).
 - **Contribute**: ideas, bugs and feedback in the [issues](https://github.com/hi3ris/atlas-si/issues), in English or French. If Atlas is useful to you, a star on GitHub helps others find it.
 
 <p><img src="docs/images/atlas-demo.gif" alt="Atlas demo on a fictional project: flow view, component card, step-by-step simulation of an order, logical architecture, matrix, summary, then 3D icons and attack paths, the dark theme with the physical rack, and the English interface." width="960"></p>
+
+## Gallery
+
+Each image opens the matching view of the demo, no account needed.
+
+| | |
+|---|---|
+| [![Flow view: components in layers, flows colored by category, firewalls between layers](docs/images/galerie-flux.png)](https://atlas.dagban.tg/?demo#demo) | [![Attack paths from the web server: six reachable cards, two hops at most](docs/images/galerie-attaque.png)](https://atlas.dagban.tg/?demo#demo?sel=WEB) |
+| **Flows**: layers, firewalls, flow categories | **Attack paths**: what a compromised card can reach (the card's "Attack paths" button) |
+| [![Physical rack in dark theme: equipment, ports, copper and fiber cables](docs/images/galerie-baie.png)](https://atlas.dagban.tg/?demo#demo/architecture/physique) | [![Summary in dark theme: key figures and bar charts](docs/images/galerie-synthese.png)](https://atlas.dagban.tg/?demo#demo/synthese) |
+| **Physical rack**: equipment, ports, cables | **Summary**: figures and charts computed from the diagram |
+
+The demo opens in French; switch to English from the account menu.
+
+## Connect your agent
+
+Atlas is an MCP server (OAuth 2.1, nothing to copy). In Claude Code:
+
+```bash
+claude mcp add --transport http atlas https://atlas.dagban.tg/mcp
+```
+
+In Claude, Cursor or another MCP client: add `https://atlas.dagban.tg/mcp` as a remote connector, then approve access on the site. Or just tell your agent:
+
+> Read https://atlas.dagban.tg/llms.txt and connect to Atlas.
+
+The agent reads, creates and edits diagrams; it can never delete anything. The full guide comes from the `lire_guide` tool.
 
 > **Status: usable.** Atlas imports, displays, simulates, edits on screen, saves versions to a server, shares and exports. Merged real-time co-editing is not done: two people do not merge their changes.
 
@@ -171,6 +201,10 @@ Ideas are welcome in the issues.
 ## Contributing
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) (in French): setup, tests, code rules. Report vulnerabilities privately: [SECURITY.md](SECURITY.md). The project follows a [code of conduct](CODE_OF_CONDUCT.md).
+
+## Star history
+
+[![Star history](https://api.star-history.com/svg?repos=hi3ris/atlas-si&type=Date)](https://star-history.com/#hi3ris/atlas-si&Date)
 
 ## License
 

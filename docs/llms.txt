@@ -1,0 +1,29 @@
+# Atlas
+
+> Open-source IT architecture editor (AGPL-3.0): network flows, logical and physical architecture, rack view, flow matrix, step-by-step simulations, attack paths, drift against firewall rules. Atlas is also an MCP server, so an AI agent can draw, read and review diagrams.
+
+Atlas runs at {{ORIGINE}}. The interface is in French and English; the API and its field names are in French.
+
+## Connect an agent (MCP)
+
+- MCP endpoint: {{ORIGINE}}/mcp (Streamable HTTP, OAuth 2.1 with PKCE).
+- Add it as a remote connector in Claude, Claude Code, Cursor or any MCP client, then approve access on the site. No token to copy.
+- Claude Code: `claude mcp add --transport http atlas {{ORIGINE}}/mcp`
+- First call: the `lire_guide` tool. It returns the full guide for this instance: data format, tools, limits.
+- The agent can read, create and edit diagrams. It can never delete anything.
+
+## Without MCP
+
+- Create an access token on the site (page « Agents »): read-only or write, one project or all, time-limited, revocable.
+- Send it as `Authorization: Bearer <token>`. The guide is served at {{ORIGINE}}/agents.md with that header.
+- `POST /api/diagrammes/composer` lays out a diagram from a flow list, Mermaid, draw.io, Docker Compose, Kubernetes, Nmap or Terraform.
+
+## Try it
+
+- Public demo, read-only, no account: {{ORIGINE}}/?demo
+- Physical rack of the demo: {{ORIGINE}}/?demo#demo/architecture/physique
+
+## Source
+
+- Code: https://github.com/hi3ris/atlas-si
+- Self-hosting: `docker compose up -d` (see the README).
