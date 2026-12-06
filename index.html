@@ -583,6 +583,7 @@ body.main-vue #svg,body[data-outil="main"] #svg,body[data-outil="main"] #svg .no
     <summary class="ibtn" aria-label="Plus d'actions : importer, historique, supprimer" title="Plus d'actions"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></summary>
     <div class="menulist">
       <button class="tool" id="btnImport" title="Importer une matrice de flux (.xlsx, .csv), un dessin draw.io, un organigramme Mermaid (.mmd), un fichier Docker Compose, Kubernetes, Nmap ou Terraform, ou un projet (.json)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V9M7 14l5-5 5 5M5 4h14"/></svg> Importer une matrice…</button><input type="file" id="fImport" accept=".xlsx,.csv,.json,.drawio,.xml,.mmd,.mermaid,.md,.yml,.yaml,.tf,.tfstate,.nmap,.gnmap" hidden>
+      <button class="tool" id="btnImportDepot" title="Importer un dépôt de code (dossier) : ses dossiers deviennent des cartes, leurs imports des liens, les bases et services cités des cartes. JavaScript, TypeScript, Python, Go. Le code est lu dans le navigateur"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3zM9 13l-2 2 2 2M15 13l2 2-2 2"/></svg> Importer un dépôt de code…</button><input type="file" id="fImportDepot" webkitdirectory multiple hidden>
       <button class="tool" id="btnModele" title="Télécharger un classeur d'exemple à remplir : flux, zones, équipements, câblage"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/></svg> Télécharger le modèle à remplir</button>
       <span class="sep"></span>
       <button class="tool" id="btnHistorique" title="Versions enregistrées de ce diagramme" hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg> Historique des versions</button>
@@ -704,6 +705,7 @@ window.addEventListener('error',ev=>{const f=(ev.filename||'').split('/').slice(
 <script src="lib/autonome.js"></script>
 <script src="lib/diagrammes.js"></script>
 <script src="lib/infra.js"></script>
+<script src="lib/depot.js"></script>
 <script src="lib/assets.js"></script>
 <script src="lib/faces.js"></script>
 <script src="lib/physique.js"></script>
@@ -799,7 +801,8 @@ const enJSON=p=>JSON.stringify(p,(k,v)=>k.startsWith('_')||typeof v==='function'
 let COURANT=null;
 async function importerFichier(f){
  const {projet,rapport,avertissements}=await AtlasImport.fichierVersProjet(f);
- if(window.AtlasServeur){await AtlasServeur.enregistrerImport(projet,rapport,avertissements,f.name);return;}
+ const nomF=Array.isArray(f)?AtlasImport.nomDossier(f):f.name;
+ if(window.AtlasServeur){await AtlasServeur.enregistrerImport(projet,rapport,avertissements,nomF);return;}
  if(PROJETS.some(p=>p.slug===projet.slug&&!p._local))projet.slug+='-import';
  const l=lireLocaux().filter(p=>p.slug!==projet.slug);l.push(projet);
  try{localStorage.setItem(CLE_LOCAL,JSON.stringify(l));}catch(x){throw new Error("Impossible d'enregistrer dans ce navigateur (stockage plein ou bloqué).");}
@@ -807,6 +810,8 @@ async function importerFichier(f){
  location.hash=projet.slug;location.reload();
 }
 $('btnImport').addEventListener('click',()=>$('fImport').click());
+$('btnImportDepot').addEventListener('click',()=>$('fImportDepot').click());
+$('fImportDepot').addEventListener('change',ev=>{const L=[...ev.target.files];ev.target.value='';if(L.length)importerFichier(L).catch(x=>alert('Import impossible.\n'+x.message));});
 $('fImport').addEventListener('change',ev=>{const f=ev.target.files[0];ev.target.value='';if(f)importerFichier(f).catch(x=>alert('Import impossible.\n'+x.message));});
 $('btnModele').addEventListener('click',()=>telecharger('modele-atlas.xlsx',new Blob([AtlasXlsx.ecrireXlsx(AtlasImport.feuillesModele())],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})));
 {const CG=AtlasConsignes,LIB={prevu:'Prévus',demande:'Demandés','a-confirmer':'À confirmer','a-definir':'À définir',optionnel:'Optionnels',repli:'De repli'};

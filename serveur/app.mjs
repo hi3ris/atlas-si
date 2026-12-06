@@ -23,6 +23,7 @@ const CONSIGNES_PF = createRequire(import.meta.url)('../lib/consignes.js');
 const { pointsDe } = createRequire(import.meta.url)('../lib/export.js');
 const { drawioVersFeuilles, mermaidVersFeuilles } = createRequire(import.meta.url)('../lib/diagrammes.js');
 const INFRA = createRequire(import.meta.url)('../lib/infra.js');
+const DEPOT = createRequire(import.meta.url)('../lib/depot.js');
 // Guide des agents : le seul fichier de documentation servi, et seulement à qui est authentifié.
 const LLMS = (() => { try { return readFileSync(new URL('../docs/llms.txt', import.meta.url), 'utf8'); } catch (x) { return '# Atlas\n'; } })();
 const GUIDE_AGENTS = (() => { try { return readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8'); } catch (x) { return '# Atlas pour les agents\n\nGuide indisponible sur cette instance.\n'; } })();
@@ -1118,14 +1119,20 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   app.post('/api/diagrammes/composer', async c => {
     await exiger(c);
     const b = await corps(c), nom = texte(b.nom, 'nom', { max: 120 });
-    const sources = ['feuilles', 'mermaid', 'drawio', ...Object.keys(INFRA.FORMATS)].filter(k => b[k] != null);
-    if (sources.length !== 1) refus(400, 'Donnez une seule source : « feuilles », « mermaid », « drawio », « compose », « kubernetes », « nmap » ou « terraform ».');
+    const sources = ['feuilles', 'mermaid', 'drawio', 'depot', ...Object.keys(INFRA.FORMATS)].filter(k => b[k] != null);
+    if (sources.length !== 1) refus(400, 'Donnez une seule source : « feuilles », « mermaid », « drawio », « depot », « compose », « kubernetes », « nmap » ou « terraform ».');
     let feuilles, dessin = null, notes = [], positions = null;
     try {
       if (b.feuilles != null) {
         if (!Array.isArray(b.feuilles) || !b.feuilles.length || b.feuilles.length > 12 || b.feuilles.some(f => !f || typeof f.nom !== 'string' || !Array.isArray(f.lignes) || f.lignes.length > 5000 || f.lignes.some(l => !Array.isArray(l) || l.length > 40)))
           refus(400, '« feuilles » : une liste de { nom, lignes }, chaque ligne étant une liste de cases.');
         feuilles = b.feuilles.map(f => ({ nom: f.nom.slice(0, 60), lignes: f.lignes.map(l => l.map(x => x == null ? '' : String(x).slice(0, 500))) }));
+      } else if (b.depot != null) {
+        const fichiers = Array.isArray(b.depot) ? b.depot : b.depot.fichiers;
+        if (!Array.isArray(fichiers) || !fichiers.length || fichiers.some(f => !f || typeof f.chemin !== 'string' || typeof f.texte !== 'string'))
+          refus(400, '« depot » : une liste de { chemin, texte }, ou { fichiers: [...] }.');
+        const lu = DEPOT.versFeuilles(fichiers);
+        feuilles = lu.feuilles; notes = lu.notes; dessin = 'Dépôt de code';
       } else {
         if (typeof b[sources[0]] !== 'string') refus(400, '« ' + sources[0] + ' » doit être un texte.');
         const lu = INFRA.FORMATS[sources[0]] ? INFRA.versFeuilles(sources[0], b[sources[0]]) : sources[0] === 'mermaid' ? mermaidVersFeuilles(b.mermaid) : await drawioVersFeuilles(b.drawio);

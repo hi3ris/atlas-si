@@ -526,6 +526,18 @@ test('guide des agents et composition d’un diagramme : avec le jeton seulement
   assert.equal(it.statut, 200); assert.equal(it.corps.contenu.E.length, 1); assert.deepEqual(Object.values(it.corps.contenu.TIER).map(t => t.n).sort(), ['Calcul', 'Réseau']);
   assert.equal((await agent('POST', '/api/diagrammes/composer', { nom: 'X', compose: 'volumes: {}' })).statut, 422); assert.equal((await agent('POST', '/api/diagrammes/composer', { nom: 'X', compose: YC, nmap: 'x' })).statut, 400);
   assert.equal((await agent('POST', '/api/diagrammes/composer', { nom: 'X', terraform: { a: 1 } })).statut, 400);
+  // Dépôt de code : un dossier par carte, les imports entre dossiers, les services reconnus.
+  const id = await agent('POST', '/api/diagrammes/composer', { nom: 'Code', depot: { fichiers: [
+    { chemin: 'app/package.json', texte: '{"name":"boutique"}' },
+    { chemin: 'app/src/api/index.js', texte: "import { lire } from '../db/client.js';\nimport express from 'express';" },
+    { chemin: 'app/src/db/client.js', texte: "import pg from 'pg';\nexport const lire = () => pg;" },
+    { chemin: 'app/node_modules/pg/index.js', texte: 'module.exports = {}' }] } });
+  assert.equal(id.statut, 200, JSON.stringify(id.corps));
+  const nomsDepot = id.corps.contenu.N.map(n => n.l);
+  assert.ok(nomsDepot.some(n => /api/.test(n)) && nomsDepot.some(n => /db/.test(n)) && nomsDepot.includes('PostgreSQL'), nomsDepot.join(', '));
+  assert.ok(id.corps.contenu.E.length >= 2 && !JSON.stringify(id.corps.contenu).includes('node_modules'));
+  assert.equal((await agent('POST', '/api/diagrammes/composer', { nom: 'X', depot: [{ chemin: 'a.txt' }] })).statut, 400);
+  assert.equal((await agent('POST', '/api/diagrammes/composer', { nom: 'X', depot: [{ chemin: 'LISEZMOI.md', texte: '# rien' }] })).statut, 422);
   const mm = await agent('POST', '/api/diagrammes/composer', { nom: 'Dessin', mermaid: 'flowchart LR\n a[Clients] -->|443| b[Portail]\n b --> c[(Base)]' });
   assert.equal(mm.statut, 200); assert.equal(mm.corps.contenu.N.length, 3); assert.equal(mm.corps.valide, true);
   const [{ n }] = await sql`select count(*)::int as n from diagrammes where nom in ('Composé', 'Dessin')`;

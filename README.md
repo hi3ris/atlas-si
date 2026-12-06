@@ -59,6 +59,7 @@ The interface is available in English and French (account menu). The code, its c
 - **Share page**: a standalone page limited to one project's timeline, with its own password.
 - **Flow matrix import** (`.xlsx` or `.csv`): "Import" turns it into a diagram, simulations, a matrix and architecture views. The file is read in the browser and the project stays there (localStorage): nothing is sent.
 - **Open items**: in edit mode, add them, rephrase them, mark them closed or remove them. The diagram card lists open items, then closed ones.
+- **Code repository import** (⋯ menu): pick a JavaScript, TypeScript, Python or Go folder. Each code folder becomes a card, each import a link; databases and third-party services are recognised from the imported packages.
 - **Open formats** (⋯ menu): flows as CSV, draw.io drawing (cards in place), Mermaid flowchart, JSON data. draw.io and Mermaid exports can be imported back.
 - **Everything in Excel** (⋯ menu): one workbook with flows, cards, matrix, simulations, equipment, cabling and open items. Sheets use the template's headers, so the workbook can be imported back.
 - **Summary**: key figures and bar charts computed from the diagram (links by category and status, cards per layer, most connected cards, most used ports, busy ports per device).
@@ -190,7 +191,7 @@ The test database is wiped on every run: never put real data in it.
 
 ## Roadmap
 
-Done: matrix, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap and Terraform imports; server, accounts and versions; on-diagram editor; physical rack view; MCP connector; assistant; security analysis; drift against logs and firewalls; Excel, PowerPoint, Excalidraw and PDF exports; English interface.
+Done: matrix, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap, Terraform and code repository imports; server, accounts and versions; on-diagram editor; physical rack view; MCP connector; assistant; security analysis; drift against logs and firewalls; Excel, PowerPoint, Excalidraw and PDF exports; English interface.
 
 Still to do:
 - merged real-time co-editing (two people on the same diagram);

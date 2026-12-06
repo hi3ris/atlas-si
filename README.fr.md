@@ -55,6 +55,7 @@ L'agent lit, crée et retouche des diagrammes ; il ne peut rien supprimer. Le gu
 - **Page de partage** : une page autonome limitée à la timeline d'un projet, avec son propre mot de passe.
 - **Import d'une matrice de flux** (`.xlsx` ou `.csv`) : le bouton « Importer » la transforme en schéma, simulations, matrice et vues Architecture. Le fichier est lu dans le navigateur et le projet y reste (localStorage) : rien n'est envoyé.
 - **Points ouverts** : en mode modification, on les ajoute, on les reformule, on les coche « clos » ou on les retire. La fiche du diagramme montre les ouverts puis les clos.
+- **Import d'un dépôt de code** (menu ⋯) : choisissez un dossier JavaScript, TypeScript, Python ou Go. Chaque dossier de code devient une carte, chaque import un lien ; les bases et services tiers sont reconnus d'après les paquets importés.
 - **Formats ouverts** (menu ⋯) : flux en CSV, dessin draw.io (cartes à leur place), organigramme Mermaid, données JSON. Les exports draw.io et Mermaid se réimportent.
 - **Tout en Excel** (menu ⋯) : un classeur avec les flux, les cartes, la matrice, les simulations, les équipements, le câblage et les points ouverts. Les feuilles reprennent les titres du modèle : le classeur peut être réimporté.
 - **Synthèse** : chiffres clés et graphiques en barres calculés à partir du schéma (liens par catégorie et par statut, cartes par couche, cartes les plus reliées, ports les plus utilisés, ports occupés par équipement).
@@ -185,7 +186,7 @@ La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies 
 
 ## Feuille de route
 
-Fait : import de matrices, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap et Terraform ; serveur, comptes et versions ; éditeur sur le schéma ; vue physique en baie ; connecteur MCP ; assistant ; analyses de sécurité ; dérive face aux journaux et aux pare-feu ; exports Excel, PowerPoint, Excalidraw, PDF ; interface en anglais.
+Fait : import de matrices, draw.io, Mermaid, Docker Compose, Kubernetes, Nmap, Terraform et dépôts de code ; serveur, comptes et versions ; éditeur sur le schéma ; vue physique en baie ; connecteur MCP ; assistant ; analyses de sécurité ; dérive face aux journaux et aux pare-feu ; exports Excel, PowerPoint, Excalidraw, PDF ; interface en anglais.
 
 Reste :
 - édition simultanée fusionnée (deux personnes sur le même diagramme) ;
