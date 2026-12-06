@@ -7,7 +7,7 @@ import { dirname, join, relative } from 'node:path';
 import { lireConfig } from './config.mjs';
 import { ouvrir, migrer } from './bd.mjs';
 import { creerApp } from './app.mjs';
-import { cacheStatique, origineDe, rendreAccueil } from './statique.mjs';
+import { cacheStatique, origineDe, rendreAccueil, politiqueContenu } from './statique.mjs';
 
 const config = lireConfig();
 const sql = ouvrir(config.baseDeDonnees);
@@ -25,8 +25,8 @@ const guide = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', '
 app.get('/guide.md', c => c.body(guide, 200, { 'Content-Type': 'text/markdown; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' }));
 app.use('/', async (c, next) => { await next(); c.header('Referrer-Policy', 'no-referrer'); c.header('Cache-Control', 'no-cache'); c.header('X-Frame-Options', 'DENY'); });
 // Page d'accueil : lue une fois, l'image d'aperçu des liens y prend une adresse absolue.
-const accueil = readFileSync(join(racine, 'index.html'), 'utf8');
-app.get('/', c => c.html(rendreAccueil(accueil, origineDe(config, c.req.header('host')))));
+const accueil = readFileSync(join(racine, 'index.html'), 'utf8'), csp = politiqueContenu(accueil);
+app.get('/', c => { c.header('Content-Security-Policy', csp); return c.html(rendreAccueil(accueil, origineDe(config, c.req.header('host')))); });
 
 const serveur = serve({ fetch: app.fetch, port: config.port }, i => console.log(`Atlas écoute sur le port ${i.port}`));
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => { serveur.close(); sql.end({ timeout: 5 }).then(() => process.exit(0)); });

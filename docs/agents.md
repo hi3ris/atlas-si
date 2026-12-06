@@ -91,6 +91,8 @@ Réponses à connaître : `401` jeton invalide, expiré ou révoqué ; `403` act
 | `PATCH /api/avis/ID` | Marquer un avis traité : `{ traite: true, note }`. Même réserve | oui |
 | `POST /api/diagrammes/ID/retouches` | Modifier finement, sans renvoyer le contenu : `{ operations: […], version?, commentaire? }` | oui |
 
+Un compte qui n'est pas administrateur a des plafonds : nombre de projets créés, de diagrammes par projet, et volume de ses projets, historique compris. Au-delà, la création répond 409 et l'enregistrement 413, avec un message qui dit quoi faire. Rien n'est enregistré dans ce cas.
+
 Un jeton ne peut **rien supprimer**. Il ne touche ni aux membres, ni aux liens de partage, ni aux comptes. Chaque modification crée une version : rien n'est perdu.
 
 Toutes les requêtes et réponses sont en JSON (`Content-Type: application/json`). Une erreur a la forme `{ "erreur": "…", "details": […] }`.

@@ -1,4 +1,7 @@
 // Configuration lue dans l'environnement. Aucun secret n'a de valeur par défaut.
+// Entier positif lu dans l’environnement, sinon la valeur par défaut.
+const entier = (v, defaut) => { const n = Number(v); return Number.isInteger(n) && n > 0 ? n : defaut; };
+
 export function lireConfig(env = process.env) {
   const prod = env.NODE_ENV === 'production';
   return {
@@ -27,5 +30,9 @@ export function lireConfig(env = process.env) {
     assistantAdresse: (env.ATLAS_ASSISTANT_ADRESSE || '').trim().replace(/\/+$/, ''),
     dureeSessionJours: 14,
     tailleMaxCorps: 3 * 1024 * 1024,
+    // Plafonds d'un compte qui n'est pas administrateur : le site peut être ouvert à tous sans qu'un compte remplisse la base.
+    quotas: { projets: entier(env.ATLAS_MAX_PROJETS, 50), diagrammes: entier(env.ATLAS_MAX_DIAGRAMMES, 200), mo: entier(env.ATLAS_QUOTA_MO, 200) },
+    // Messages à l'assistant par jour et par compte (hors administrateurs) : la clé d'API est celle de l'instance.
+    assistantParJour: entier(env.ATLAS_ASSISTANT_PAR_JOUR, 30),
   };
 }

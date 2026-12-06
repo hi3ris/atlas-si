@@ -2,6 +2,7 @@
 // creerApp({ sql, config }) renvoie une application Hono, sans écouter de port (voir index.mjs).
 import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
+import { ENTETES_SECURITE } from './statique.mjs';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import { streamSSE } from 'hono/streaming';
 import { compress } from 'hono/compress';
@@ -100,6 +101,8 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   const app = new Hono();
   // Réponses compressées (gzip) au-delà de 1 Ko : pages, scripts, JSON. Les flux continus (SSE) ne le sont jamais.
   app.use('*', compress());
+  // En-têtes de sécurité sur toutes les réponses (HSTS, nosniff, isolation de la fenêtre).
+  app.use('*', async (c, next) => { await next(); for (const [k, v] of Object.entries(ENTETES_SECURITE)) if (!c.res.headers.has(k)) c.header(k, v); });
   const essais = limiteur();
   const aidesAssistant = { assistantPret: async () => false };
   // Webhooks : branchés plus bas ; d'ici là, prévenir ne fait rien.
@@ -117,6 +120,19 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     return jeton;
   }
   const prevenirAdmins = async (nom, email, c) => { for (const a of await sql`select email from utilisateurs where admin and actif and valide_le is not null`) poster(a.email, 'Atlas : un compte attend votre validation', [`${nom} (${email}) a créé un compte et confirmé son adresse.`, '', 'Pour le valider ou le refuser : ' + site(c) + '/#projets, puis « Comptes ».']); };
+  // Plafonds d'un compte non administrateur. Le volume compte toutes les versions des projets qu'il a créés.
+  const Q = config.quotas || { projets: 50, diagrammes: 200, mo: 200 };
+  async function quotaVolume(q, diagrammeId) {
+    const [l] = await q`select u.admin, coalesce(sum(pg_column_size(v.contenu)), 0)::bigint as octets
+      from diagrammes d0 join projets p0 on p0.id = d0.projet_id join utilisateurs u on u.id = p0.cree_par
+      join projets p on p.cree_par = p0.cree_par join diagrammes d on d.projet_id = p.id join versions v on v.diagramme_id = d.id
+      where d0.id = ${diagrammeId} group by u.admin`;
+    if (l && !l.admin && Number(l.octets) > Q.mo * 1024 * 1024) refus(413, 'Espace plein : les projets de ce compte dépassent ' + Q.mo + ' Mo, historique compris. Videz ou supprimez un projet.');
+  }
+  async function quotaDiagrammes(q, projetId) {
+    const [l] = await q`select u.admin, (select count(*)::int from diagrammes where projet_id = ${projetId}) as n from projets p left join utilisateurs u on u.id = p.cree_par where p.id = ${projetId}`;
+    if (l && !l.admin && l.n >= Q.diagrammes) refus(409, 'Ce projet compte déjà ' + Q.diagrammes + ' diagrammes : c’est le plafond.');
+  }
   const journal = (q, utilisateurId, projetId, action, details = {}) => q`insert into journal (utilisateur_id, projet_id, action, details) values (${utilisateurId}, ${projetId}, ${action}, ${q.json(details)})`;
 
   app.onError((err, c) => {
@@ -225,6 +241,8 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     const email = texte(b.email, 'email', { max: 320 }).toLowerCase(), nom = texte(b.nom, 'nom', { max: 80 });
     if (!EMAIL.test(email)) refus(400, 'Adresse e-mail invalide.');
     if (typeof b.motDePasse !== 'string' || b.motDePasse.length < 10 || b.motDePasse.length > 200) refus(400, 'Mot de passe : 10 caractères au moins.');
+    // Comptes jamais confirmés depuis une semaine : effacés, l'adresse redevient libre. Hors transaction : un refus plus bas ne l'annule pas.
+    await sql`delete from utilisateurs where email_verifie_le is null and valide_le is null and not admin and cree_le < now() - interval '7 days'`;
     const courant = await utilisateurCourant(c), moi = courant && courant.a2f ? courant : null;
     // Demandes de compte : cinq par quart d'heure et par adresse IP.
     if (!(moi && moi.admin)) { if (demandesCourriel.bloque('compte|' + adresseIp(c))) refus(429, 'Trop de demandes. Réessayez dans un quart d’heure.'); demandesCourriel.echec('compte|' + adresseIp(c)); }
@@ -513,6 +531,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     if (u.jeton && u.jeton.projet) refus(403, 'Ce jeton est limité à un projet : il ne peut pas en créer d’autres.');
     const nom = texte(b.nom, 'nom', { max: 120 }), description = texte(b.description, 'description', { min: 0, max: 2000, defaut: '' }), diffusion = texte(b.diffusion, 'diffusion', { min: 0, max: 80, defaut: '' });
     const projet = await sql.begin(async tx => {
+      if (!(u.admin || (u.jeton && u.jeton.admin))) { const [{ n }] = await tx`select count(*)::int as n from projets where cree_par = ${u.id}`; if (n >= Q.projets) refus(409, 'Vous avez déjà créé ' + Q.projets + ' projets : c’est le plafond. Supprimez-en un pour en créer un autre.'); }
       const [p] = await tx`insert into projets (nom, description, diffusion, cree_par) values (${nom}, ${description}, ${diffusion}, ${u.id}) returning id, nom, description, diffusion, maj_le`;
       await tx`insert into membres (projet_id, utilisateur_id, role) values (${p.id}, ${u.id}, 'proprietaire')`;
       await journal(tx, u.id, p.id, 'projet.cree', { nom });
@@ -692,9 +711,11 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     if (b.placer === true) b.contenu = mettreEnPage(b.contenu);
     verifierContenu(nom, b.contenu);
     const d = await sql.begin(async tx => {
+      await quotaDiagrammes(tx, pid);
       const [{ pos }] = await tx`select coalesce(max(position), -1) + 1 as pos from diagrammes where projet_id = ${pid}`;
       const [d] = await tx`insert into diagrammes (projet_id, nom, position, contenu, maj_par) values (${pid}, ${nom}, ${pos}, ${tx.json(b.contenu)}, ${u.id}) returning id, projet_id, nom, type, position, version, maj_le`;
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${d.id}, 1, ${tx.json(b.contenu)}, ${u.id}, ${parAgent(u, texte(b.commentaire, 'commentaire', { min: 0, max: 300, defaut: 'Création' }))})`;
+      await quotaVolume(tx, d.id);
       await tx`update projets set maj_le = now() where id = ${pid}`;
       await journal(tx, u.id, pid, 'diagramme.cree', { diagramme: d.id, nom });
       return d;
@@ -726,6 +747,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
         refus(409, `Ce diagramme a été modifié entre-temps${actuel && actuel.auteur ? ' par ' + actuel.auteur : ''}. Rechargez-le avant d’enregistrer.`, { version: actuel && actuel.version });
       }
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${did}, ${r.version}, ${tx.json(b.contenu)}, ${u.id}, ${parAgent(u, texte(b.commentaire, 'commentaire', { min: 0, max: 300, defaut: '' }))})`;
+      await quotaVolume(tx, did);
       await tx`update projets set maj_le = now() where id = ${r.projet_id}`;
       return r;
     });
@@ -761,6 +783,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
       const [r] = await tx`update diagrammes set contenu = ${tx.json(p.contenu)}, version = version + 1, maj_par = ${u.id}, maj_le = now() where id = ${p.diagramme_id} and version = ${p.base_version} returning id, projet_id, nom, version, maj_le`;
       if (!r) refus(409, 'Le diagramme a changé depuis cette proposition. Refusez-la et demandez-en une nouvelle.');
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${r.id}, ${r.version}, ${tx.json(p.contenu)}, ${u.id}, ${('[proposition · ' + p.origine + '] ' + p.commentaire).trim().slice(0, 300)})`;
+      await quotaVolume(tx, r.id);
       await tx`update propositions set etat = 'acceptee', traite_le = now(), traite_par = ${u.id} where id = ${pid}`;
       await tx`update projets set maj_le = now() where id = ${r.projet_id}`;
       await journal(tx, u.id, r.projet_id, 'proposition.acceptee', { diagramme: r.id, proposition: pid });
@@ -795,6 +818,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
       const commentaire = parAgent(u, texte(b.commentaire, 'commentaire', { min: 0, max: 300, defaut: '' }) || (fait.faits.join(' ; ').slice(0, 1).toUpperCase() + fait.faits.join(' ; ').slice(1, 240)));
       const [maj] = await tx`update diagrammes set contenu = ${tx.json(fait.contenu)}, version = version + 1, maj_par = ${u.id}, maj_le = now() where id = ${did} returning id, projet_id, nom, type, position, version, maj_le`;
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${did}, ${maj.version}, ${tx.json(fait.contenu)}, ${u.id}, ${commentaire})`;
+      await quotaVolume(tx, did);
       await tx`update projets set maj_le = now() where id = ${maj.projet_id}`;
       return { maj, faits: fait.faits, avertissements: avertissementsContenu(d.nom, fait.contenu) };
     });
@@ -995,9 +1019,11 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     const nom = b.nom == null || b.nom === '' ? (d.nom + ' (copie)').slice(0, 120) : texte(b.nom, 'nom', { max: 120 });
     const copie = await sql.begin(async tx => {
       const [src] = await tx`select contenu from diagrammes where id = ${did}`;
+      await quotaDiagrammes(tx, pid);
       const [{ pos }] = await tx`select coalesce(max(position), -1) + 1 as pos from diagrammes where projet_id = ${pid}`;
       const [n] = await tx`insert into diagrammes (projet_id, nom, position, contenu, maj_par) values (${pid}, ${nom}, ${pos}, ${tx.json(src.contenu)}, ${u.id}) returning id, projet_id, nom, type, position, version, maj_le`;
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${n.id}, 1, ${tx.json(src.contenu)}, ${u.id}, ${parAgent(u, 'Copie de « ' + d.nom + ' »').slice(0, 300)})`;
+      await quotaVolume(tx, n.id);
       await tx`update projets set maj_le = now() where id = ${pid}`;
       await journal(tx, u.id, pid, 'diagramme.copie', { diagramme: n.id, source: did, nom });
       return n;
@@ -1149,6 +1175,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
       if (!v) refus(404, 'Introuvable.');
       const [r] = await tx`update diagrammes set contenu = ${tx.json(v.contenu)}, version = version + 1, maj_par = ${u.id}, maj_le = now() where id = ${did} returning id, projet_id, nom, type, position, version, maj_le`;
       await tx`insert into versions (diagramme_id, numero, contenu, auteur_id, commentaire) values (${did}, ${r.version}, ${tx.json(v.contenu)}, ${u.id}, ${'Restauration de la version ' + n})`;
+      await quotaVolume(tx, did);
       return r;
     });
     diffuser(did, 'version', { version: maj.version, auteur: u.nom, par: u.id });

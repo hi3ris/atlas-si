@@ -90,6 +90,8 @@ Chaque fichier devient un diagramme du projet nommé. Relancer la commande ne cr
 - `ouverte` : chacun peut demander un compte, et un administrateur le valide avant la première connexion ;
 - `libre` : chacun crée son compte. Il s'ouvre dès que la personne a confirmé son adresse par courriel, sans administrateur. Il faut donc que les courriels soient configurés : sans eux, `libre` se comporte comme `ouverte`.
 
+Un site ouvert à tous garde des garde-fous. Un compte non administrateur crée au plus 50 projets (`ATLAS_MAX_PROJETS`), 200 diagrammes par projet (`ATLAS_MAX_DIAGRAMMES`), et ses projets pèsent au plus 200 Mo, historique compris (`ATLAS_QUOTA_MO`). Il envoie au plus 30 messages par jour à l'assistant (`ATLAS_ASSISTANT_PAR_JOUR`). Un compte dont l'adresse n'est jamais confirmée est effacé au bout de sept jours.
+
 Pour confirmer les adresses et permettre « Mot de passe oublié », Atlas envoie des courriels par SMTP. Avec un compte Google :
 
 1. Activez la validation en deux étapes du compte Google, puis créez un **mot de passe d'application** (Compte Google › Sécurité › Mots de passe des applications).
