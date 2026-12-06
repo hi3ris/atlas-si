@@ -169,7 +169,7 @@ export function brancherAssistant(app, { sql, config, aides, modele }) {
   const { refus, corps, exigerPersonne, exigerAdmin, journal, guide } = aides;
   const debit = limiteur({ max: 40, fenetreMs: 60 * 60 * 1000 });
   // Plafond du jour, hors administrateurs : avec l'inscription libre, chaque compte coûte des appels au modèle.
-  const parJour = limiteur({ max: config.assistantParJour || 30, fenetreMs: 24 * 60 * 60 * 1000 });
+  const parJour = limiteur({ max: config.assistantParJour || 10, fenetreMs: 24 * 60 * 60 * 1000 });
   const SYSTEME = consignes(guide);
   const site = c => config.origine || (() => { const u = new URL(c.req.url); return ((c.req.header('x-forwarded-proto') || '').split(',')[0].trim() || u.protocol.slice(0, -1)) + '://' + (c.req.header('host') || u.host); })();
 

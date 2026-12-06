@@ -31,8 +31,8 @@ export function lireConfig(env = process.env) {
     dureeSessionJours: 14,
     tailleMaxCorps: 3 * 1024 * 1024,
     // Plafonds d'un compte qui n'est pas administrateur : le site peut être ouvert à tous sans qu'un compte remplisse la base.
-    quotas: { projets: entier(env.ATLAS_MAX_PROJETS, 50), diagrammes: entier(env.ATLAS_MAX_DIAGRAMMES, 200), mo: entier(env.ATLAS_QUOTA_MO, 200) },
+    quotas: { projets: entier(env.ATLAS_MAX_PROJETS, 10), diagrammes: entier(env.ATLAS_MAX_DIAGRAMMES, 20), mo: entier(env.ATLAS_QUOTA_MO, 20) },
     // Messages à l'assistant par jour et par compte (hors administrateurs) : la clé d'API est celle de l'instance.
-    assistantParJour: entier(env.ATLAS_ASSISTANT_PAR_JOUR, 30),
+    assistantParJour: entier(env.ATLAS_ASSISTANT_PAR_JOUR, 10),
   };
 }

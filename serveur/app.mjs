@@ -121,7 +121,7 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   }
   const prevenirAdmins = async (nom, email, c) => { for (const a of await sql`select email from utilisateurs where admin and actif and valide_le is not null`) poster(a.email, 'Atlas : un compte attend votre validation', [`${nom} (${email}) a créé un compte et confirmé son adresse.`, '', 'Pour le valider ou le refuser : ' + site(c) + '/#projets, puis « Comptes ».']); };
   // Plafonds d'un compte non administrateur. Le volume compte toutes les versions des projets qu'il a créés.
-  const Q = config.quotas || { projets: 50, diagrammes: 200, mo: 200 };
+  const Q = config.quotas || { projets: 10, diagrammes: 20, mo: 20 };
   async function quotaVolume(q, diagrammeId) {
     const [l] = await q`select u.admin, coalesce(sum(pg_column_size(v.contenu)), 0)::bigint as octets
       from diagrammes d0 join projets p0 on p0.id = d0.projet_id join utilisateurs u on u.id = p0.cree_par
