@@ -966,6 +966,8 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   const photo = demandesModele[avantImage].corps.messages.at(-1), dims = await page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, photo.content[1].image_url.url);
   verifier(photo.role === 'user' && photo.content[0].text.startsWith('Dessine ce schéma dans Atlas.') && /^data:image\/jpeg;base64,/.test(photo.content[1].image_url.url) && dims[0] === 1568 && dims[1] === 784, 'assistant : la photo part au modèle en JPEG réduit (' + dims.join(' × ') + '), avec une demande par défaut');
   verifier(await page.evaluate(() => document.getElementById('assistantImage').hidden && [...document.querySelectorAll('#assistantFil .as-msg.moi .as-joint')].length === 1 && !/base64/.test(sessionStorage.getItem(Object.keys(sessionStorage).find(k => k.startsWith('atlas.assistant.'))))), 'assistant : la bulle signale l’image jointe ; rien n’en est gardé dans le navigateur');
+  await page.waitForSelector('#assistantSaisie:not([disabled])');
+  await page.focus('#assistantSaisie');
   await page.keyboard.press('Escape');
   verifier((await page.isHidden('#assistantPanneau')) && (await page.evaluate(() => document.activeElement.id)) === 'btnAssistant', 'assistant : Échap ferme le panneau et rend le focus au bouton');
   await page.evaluate(async id => { await fetch('/api/projets/' + id, { method: 'DELETE' }); }, paie.id);
