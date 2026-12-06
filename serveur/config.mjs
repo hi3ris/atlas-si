@@ -21,6 +21,8 @@ export function lireConfig(env = process.env) {
       expediteur: (env.ATLAS_SMTP_EXPEDITEUR || env.ATLAS_SMTP_UTILISATEUR || '').trim(),
     },
     // Support : numéro WhatsApp à joindre, au format international, chiffres seuls (les autres signes sont retirés). Vide : pas de lien.
+    // Dépôt du code source, montré sur le site (AGPL : qui utilise l'instance doit pouvoir obtenir le code). Une instance modifiée met le sien.
+    depot: /^https:\/\/[^\s"<>]{4,200}$/.test(env.ATLAS_DEPOT || '') ? env.ATLAS_DEPOT : 'https://github.com/hi3ris/atlas-si',
     supportWhatsapp: (env.ATLAS_SUPPORT_WHATSAPP || '').replace(/\D/g, '').slice(0, 15),
     // Assistant : la clé d'API du fournisseur, donnée par l'environnement (prioritaire), ou enregistrée par un administrateur
     // dans le site : elle est alors chiffrée avec ATLAS_CLE_SECRETS, que seul le serveur connaît.

@@ -4,6 +4,8 @@ Atlas est un éditeur d'architecture de système d'information. Vous lui donnez 
 
 Ce guide est aussi dans le site : menu du compte, « Aide ».
 
+Atlas est un logiciel libre (AGPL-3.0). Son code est sur [github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si) : on peut l'installer chez soi, le lire et y contribuer. Les idées et les bogues vont dans les issues du dépôt.
+
 ## 1. Démarrer
 
 ### Se connecter
