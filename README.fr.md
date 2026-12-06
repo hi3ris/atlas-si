@@ -6,13 +6,41 @@
 
 Éditeur de schémas d'architecture, de flux réseau et de timelines, dans le navigateur.
 
+[![Licence AGPL-3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE) [![CI](https://github.com/hi3ris/atlas-si/actions/workflows/validate.yml/badge.svg)](https://github.com/hi3ris/atlas-si/actions/workflows/validate.yml) [![Serveur MCP](https://img.shields.io/badge/MCP-serveur-6b4fbb)](#branchez-votre-agent) [![Démo sans compte](https://img.shields.io/badge/d%C3%A9mo-sans%20compte-2ea44f)](https://atlas.dagban.tg/?demo) [![Étoiles](https://img.shields.io/github/stars/hi3ris/atlas-si?style=flat)](https://github.com/hi3ris/atlas-si/stargazers)
+
 **[Essayer en ligne : atlas.dagban.tg](https://atlas.dagban.tg)** · **[Code source : github.com/hi3ris/atlas-si](https://github.com/hi3ris/atlas-si)** · Logiciel libre, AGPL-3.0
 
-- **Pour votre agent** : Atlas est un serveur MCP. Ajoutez `https://atlas.dagban.tg/mcp` comme connecteur dans Claude, Claude Code ou Cursor, autorisez l'accès, et l'agent dessine et relit vos schémas.
+- **Sans compte** : la [démonstration publique](https://atlas.dagban.tg/?demo), en lecture seule.
+- **Pour votre agent** : Atlas est un serveur MCP, voir [Branchez votre agent](#branchez-votre-agent).
 - **Chez vous** : `docker compose up -d`, voir [Installer chez soi](#installer-chez-soi-docker).
 - **Contribuer** : idées, bogues et retours dans les [issues](https://github.com/hi3ris/atlas-si/issues), en français ou en anglais. Si Atlas vous sert, une étoile sur GitHub aide à le faire connaître.
 
 <p><img src="docs/images/atlas-demo.gif" alt="Démonstration d'Atlas sur un projet fictif : vue des flux, fiche d'un composant, simulation d'une commande pas à pas, architecture logique, matrice, synthèse, puis les icônes 3D et les chemins d'attaque, le thème sombre avec la baie physique, et l'interface en anglais." width="960"></p>
+
+## Galerie
+
+Chaque image ouvre la vue correspondante de la démonstration, sans compte.
+
+| | |
+|---|---|
+| [![Vue des flux : composants par couches, flux colorés par catégorie, pare-feu entre les couches](docs/images/galerie-flux.png)](https://atlas.dagban.tg/?demo#demo) | [![Chemins d'attaque depuis le serveur web : six cartes joignables, en deux sauts au plus](docs/images/galerie-attaque.png)](https://atlas.dagban.tg/?demo#demo?sel=WEB) |
+| **Flux** : couches, pare-feu, catégories de flux | **Chemins d'attaque** : ce qu'une carte compromise peut joindre (bouton « Chemins d'attaque » de la fiche) |
+| [![Baie physique en thème sombre : équipements, ports et câbles cuivre et fibre](docs/images/galerie-baie.png)](https://atlas.dagban.tg/?demo#demo/architecture/physique) | [![Synthèse en thème sombre : chiffres clés et graphiques en barres](docs/images/galerie-synthese.png)](https://atlas.dagban.tg/?demo#demo/synthese) |
+| **Baie physique** : équipements, ports, câbles | **Synthèse** : chiffres et graphiques calculés du schéma |
+
+## Branchez votre agent
+
+Atlas est un serveur MCP (OAuth 2.1, rien à copier). Dans Claude Code :
+
+```bash
+claude mcp add --transport http atlas https://atlas.dagban.tg/mcp
+```
+
+Dans Claude, Cursor ou un autre client MCP : ajoutez `https://atlas.dagban.tg/mcp` comme connecteur distant, puis autorisez l'accès sur le site. Ou dites simplement à votre agent :
+
+> Lis https://atlas.dagban.tg/llms.txt et branche-toi sur Atlas.
+
+L'agent lit, crée et retouche des diagrammes ; il ne peut rien supprimer. Le guide complet est servi par l'outil `lire_guide`.
 
 > **État : utilisable.** Atlas importe, affiche, simule, se modifie à l'écran, enregistre des versions sur un serveur, se partage et s'exporte. L'édition simultanée fusionnée n'est pas faite : deux personnes ne fusionnent pas leurs modifications.
 
@@ -168,6 +196,10 @@ Les idées se proposent dans les issues.
 ## Contribuer
 
 Lisez [CONTRIBUTING.md](CONTRIBUTING.md) : installation, tests, règles du code. Une faille se signale en privé : [SECURITY.md](SECURITY.md). Le projet suit un [code de conduite](CODE_OF_CONDUCT.md).
+
+## Historique des étoiles
+
+[![Historique des étoiles](https://api.star-history.com/svg?repos=hi3ris/atlas-si&type=Date)](https://star-history.com/#hi3ris/atlas-si&Date)
 
 ## Licence
 

@@ -20,6 +20,8 @@ Un administrateur peut créer votre compte. Si l'instance le permet, vous pouvez
 
 Un compte peut avoir une date de fin de validité.
 
+**Sans compte** : l'adresse `/?demo` ouvre la démonstration, un projet fictif, en lecture seule. On peut viser une vue : `/?demo#demo/architecture/physique` ouvre la baie.
+
 ### Créer un premier projet
 
 Sur « Mes projets », trois chemins :
@@ -281,6 +283,8 @@ Un agent (Claude ou un autre) peut lire, créer et modifier vos diagrammes à vo
 1. Page « Agents » : copiez l'**adresse du connecteur** (elle finit par `/mcp`).
 2. Dans Claude ou une autre application compatible MCP, ajoutez un connecteur personnalisé avec cette adresse.
 3. Atlas vous demande votre accord. Choisissez lecture seule ou écriture, tous vos projets ou un seul.
+
+Une présentation courte pour les agents est publique, à l'adresse `/llms.txt` : elle donne l'adresse du connecteur et la marche à suivre.
 
 L'accès accordé apparaît dans la liste des jetons, marqué « Connecteur ». Il se renouvelle seul tant qu'il sert, et s'éteint après 90 jours sans usage.
 

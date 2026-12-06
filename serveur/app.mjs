@@ -24,6 +24,7 @@ const { pointsDe } = createRequire(import.meta.url)('../lib/export.js');
 const { drawioVersFeuilles, mermaidVersFeuilles } = createRequire(import.meta.url)('../lib/diagrammes.js');
 const INFRA = createRequire(import.meta.url)('../lib/infra.js');
 // Guide des agents : le seul fichier de documentation servi, et seulement à qui est authentifié.
+const LLMS = (() => { try { return readFileSync(new URL('../docs/llms.txt', import.meta.url), 'utf8'); } catch (x) { return '# Atlas\n'; } })();
 const GUIDE_AGENTS = (() => { try { return readFileSync(new URL('../docs/agents.md', import.meta.url), 'utf8'); } catch (x) { return '# Atlas pour les agents\n\nGuide indisponible sur cette instance.\n'; } })();
 const VERSION = createRequire(import.meta.url)('../package.json').version.replace(/\.0$/, '');
 
@@ -1099,6 +1100,11 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
     return c.json({ a: { numero: na, commentaire: va.commentaire, cree_le: va.cree_le }, b: { numero: nb, commentaire: vb.commentaire, cree_le: vb.cree_le }, differences: differ(va.contenu, vb.contenu) });
   });
 
+  // Présentation pour les agents (convention llms.txt) : publique, sans donnée. L'adresse de l'instance remplace {{ORIGINE}}.
+  app.get('/llms.txt', c => {
+    const origine = site(c);
+    return c.body(LLMS.replaceAll('{{ORIGINE}}', origine), 200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600', 'X-Content-Type-Options': 'nosniff' });
+  });
   // Guide des agents : lisible avec un jeton d'accès (ou une session ouverte sur le site), jamais sans.
   app.get('/agents.md', async c => {
     const u = await utilisateurCourant(c);

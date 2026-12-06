@@ -604,6 +604,11 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   verifier(p.barre.includes('lecture seule') && p.importer && p.suppr && !p.modifier, 'lien public : diagramme visible sans compte, en lecture seule');
   await pub.waitForSelector('#lecteurSim:not([hidden])');
   verifier((await pub.textContent('#lecteurSim .ltexte b')).startsWith('Incident test · étape'), 'lien public : la simulation choisie se joue à l’arrivée');
+  // Démonstration publique : le projet fictif, sans compte, en lecture seule ; l'adresse peut viser une vue.
+  await pub.goto(url + '?demo#demo/architecture/physique');
+  await pub.waitForFunction(() => window.__arch && document.querySelector('#lectureSeule'));
+  const demo = await pub.evaluate(() => ({ tag: document.getElementById('lectureSeule').textContent, compte: document.getElementById('demoCompte')?.getAttribute('href'), modifier: !!document.getElementById('btnModifier'), baie: !!document.querySelector('#viewMerged svg, .baie, [data-baie]'), hash: location.hash }));
+  verifier(demo.tag === 'Démonstration · lecture seule' && demo.compte === '/' && !demo.modifier && demo.hash === '#demo/architecture/physique', 'démonstration : visible sans compte, en lecture seule, avec la vue demandée et un lien pour créer un compte');
   await pub.goto(url);
   await pub.waitForSelector('#aecran h1');
   verifier((await pub.textContent('#aecran h1')) === 'Connectez-vous à Atlas', 'sans lien : écran de connexion');

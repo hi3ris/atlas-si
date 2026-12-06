@@ -485,6 +485,11 @@ test('guide des agents et composition d’un diagramme : avec le jeton seulement
   assert.ok(texteGuide.startsWith('# Atlas pour les agents') && texteGuide.includes('/api/diagrammes/composer'));
   assert.equal((await app.request('/agents.md', { headers: { authorization: 'Bearer atlas_' + 'x'.repeat(43) } })).status, 401);
   assert.equal((await alice.brut('/agents.md')).status, 200, 'une personne connectée lit aussi le guide');
+  // llms.txt : public, sans jeton, avec l'adresse de l'instance à la place de {{ORIGINE}}.
+  const llms = await app.request('http://atlas.test/llms.txt');
+  assert.equal(llms.status, 200); assert.match(llms.headers.get('content-type'), /text\/plain/);
+  const texteLlms = await llms.text();
+  assert.ok(texteLlms.startsWith('# Atlas') && texteLlms.includes('/mcp') && texteLlms.includes('/?demo') && !texteLlms.includes('{{ORIGINE}}'));
   // Compression : gzip quand le navigateur l'accepte, rien sinon. Le texte revient intact.
   const zip = await app.request('/agents.md', { headers: { ...entete, 'accept-encoding': 'gzip, deflate, br' } });
   assert.equal(zip.headers.get('content-encoding'), 'gzip'); assert.match(zip.headers.get('vary') || '', /accept-encoding/i);
