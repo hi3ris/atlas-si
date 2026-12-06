@@ -60,6 +60,7 @@ The interface is available in English and French (account menu). The code, its c
 - **Flow matrix import** (`.xlsx` or `.csv`): "Import" turns it into a diagram, simulations, a matrix and architecture views. The file is read in the browser and the project stays there (localStorage): nothing is sent.
 - **Open items**: in edit mode, add them, rephrase them, mark them closed or remove them. The diagram card lists open items, then closed ones.
 - **Code repository import** (⋯ menu): pick a JavaScript, TypeScript, Python or Go folder. Each code folder becomes a card, each import a link; databases and third-party services are recognised from the imported packages.
+- **Architecture before / after a PR**: `tools/atlas-avant-apres.mjs` compares the base branch and the PR, and comments on the PR with a diagram of the folders added, removed and the new dependency cycles. See [`docs/avant-apres.md`](docs/avant-apres.md) (in French).
 - **Open formats** (⋯ menu): flows as CSV, draw.io drawing (cards in place), Mermaid flowchart, JSON data. draw.io and Mermaid exports can be imported back.
 - **Everything in Excel** (⋯ menu): one workbook with flows, cards, matrix, simulations, equipment, cabling and open items. Sheets use the template's headers, so the workbook can be imported back.
 - **Summary**: key figures and bar charts computed from the diagram (links by category and status, cards per layer, most connected cards, most used ports, busy ports per device).
@@ -172,6 +173,7 @@ The test database is wiped on every run: never put real data in it.
 | `lib/xlsx.js` | reads and writes `.xlsx`, reads `.csv`, no dependency |
 | `lib/export.js` | full export of a diagram as workbook sheets; reads open items |
 | `lib/diagrammes.js` | reads draw.io drawings and Mermaid flowcharts, no dependency |
+| `tools/atlas-avant-apres.mjs` | architecture before / after a PR |
 | `lib/import.js` | turns a flow matrix into a project; holds the template |
 | `lib/assets.js` | isometric equipment icons (SVG) |
 | `lib/editeur.js` | diagram editor: draft, undo, inspector forms |
