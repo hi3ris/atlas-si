@@ -69,7 +69,7 @@ The interface is available in English and French (account menu). The code, its c
 - **Security analysis**: attack paths, blast radius, exposure score, MITRE ATT&CK layer, firewall rules ready to paste, drift against firewall rules and logs (FortiGate, OPNsense, pfSense).
 - **Project JSON import and export.**
 - **Editor**: everything happens on the diagram. Dragging a card moves it (edit mode opens by itself), dragging the arrow on its right edge to another card creates a link, dragging the dot of a line bends it, double-clicking empty space adds a component. "✎ Edit" also lets you add components, edit their card, create, reverse or delete links, with undo. Simulations (steps, UTC dates, highlighted links, chronological order), layers (name, color, height, add, remove) and the physical architecture (servers, firewalls and their rules, links, drag and drop) are edited there too. Work stays a draft in the tab until "Save": a new version on the server, or in the browser for a project imported without a server.
-- **Exports**: PNG, SVG, PDF, PowerPoint, Excalidraw, print.
+- **Exports**: PNG, SVG, PDF, PowerPoint, Excalidraw, standalone HTML page (one interactive file that works offline), print.
 
 No dependencies, nothing loaded from a third party: fonts are in `fonts/`.
 

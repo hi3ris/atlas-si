@@ -577,6 +577,21 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   const aVerifier = lu.find(f => f.nom === 'À vérifier').lignes;
   verifier(/^matrice-exemple-\d{4}-\d\d-\d\d\.xlsx$/.test(classeur.suggestedFilename()) && ['Projet', 'Flux', 'Cartes', 'À vérifier'].every(n => lu.some(f => f.nom === n)) && lu.find(f => f.nom === 'Flux').lignes.length === nbLiens + 1
     && aVerifier.some(l => l[0].includes('8443 ou 443') && l[1] === 'Ouvert') && aVerifier.some(l => l[0] === 'Sauvegarde hors site' && l[1] === 'Clos'), 'export Excel complet : flux, cartes et points avec leur état');
+  // Page HTML autonome : un seul fichier, ouvert hors ligne, qui affiche le même diagramme sans rien demander au serveur.
+  await page.click('#menuExport > summary');
+  const [pageHtml] = await Promise.all([page.waitForEvent('download'), page.click('#btnHtml')]);
+  // Le fichier téléchargé n'a pas d'extension : on l'enregistre en .html pour que le navigateur l'ouvre comme une page.
+  const cheminHtml = (await pageHtml.path()) + '.html'; await pageHtml.saveAs(cheminHtml);
+  const texteHtml = readFileSync(cheminHtml, 'utf8');
+  const horsLigne = await (await navigateur.newContext({ viewport: { width: 1200, height: 800 }, offline: true })).newPage(), erreursHtml = [], requetes = [];
+  horsLigne.on('pageerror', e => erreursHtml.push(e.message));
+  horsLigne.on('request', r => { if (!/^(file|data|blob):/.test(r.url())) requetes.push(r.url()); });
+  await horsLigne.goto('file://' + cheminHtml);
+  await horsLigne.waitForFunction(() => window.__arch && document.querySelectorAll('#svg .node').length > 0);
+  const vuHtml = await horsLigne.evaluate(() => ({ cartes: document.querySelectorAll('#svg .node').length, liens: window.__arch.P.E.length, autonome: window.ATLAS_AUTONOME === true }));
+  verifier(/^matrice-exemple-\d{4}-\d\d-\d\d\.html$/.test(pageHtml.suggestedFilename()) && vuHtml.autonome && vuHtml.liens === nbLiens && !erreursHtml.length && !requetes.length
+    && !/AtlasClient|\/api\/|atlas_[A-Za-z0-9_-]{20}/.test(texteHtml), 'page HTML autonome : le diagramme s’ouvre hors ligne, sans erreur ni requête, sans trace du serveur (' + (texteHtml.length / 1e6).toFixed(1) + ' Mo)');
+  await horsLigne.close();
   await page.keyboard.press('Escape');
 
   await page.click('#abtnPartage');

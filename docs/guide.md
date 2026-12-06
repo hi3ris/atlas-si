@@ -231,6 +231,7 @@ Dans le menu « Exporter » :
 | Export | Contenu |
 |---|---|
 | PNG, SVG | Le schéma affiché |
+| Page HTML autonome | Le diagramme dans un seul fichier `.html`, interactif : vues, fiches, filtres, simulations, baie. Il s'ouvre hors ligne, sans compte ni serveur. Refusé pour un projet TLP:RED |
 | Simulation animée (SVG) | Une simulation qui se rejoue seule, en boucle : un seul fichier, sans script, à ouvrir dans un navigateur ou à poser dans une page |
 | Tout en Excel | Un classeur : projet, flux, cartes, matrice, simulations, équipements, câblage, zones détaillées, points ouverts |
 | Flux en CSV | Une ligne par lien, pour un tableur |
