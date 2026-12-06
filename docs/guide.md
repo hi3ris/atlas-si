@@ -96,6 +96,8 @@ Seuls les noms, les images et les ports sont lus. La valeur d'une variable d'env
 
 Les dépendances (`node_modules`, `vendor`…), les tests, la documentation et les fichiers de plus de 512 Ko sont ignorés. Seuls les imports sont lus : aucune valeur du code n'entre dans le diagramme. Le dossier est lu dans votre navigateur ; rien n'est envoyé avant la création du projet, et seul le diagramme l'est alors. 4 000 fichiers et 8 Mo au plus : choisissez un sous-dossier pour un gros dépôt.
 
+Pour voir ce qu'une PR change à cette architecture, voir [l'outil avant / après](avant-apres.md).
+
 ## 3. Lire un diagramme
 
 Cinq onglets, en haut :

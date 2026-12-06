@@ -56,6 +56,7 @@ L'agent lit, crée et retouche des diagrammes ; il ne peut rien supprimer. Le gu
 - **Import d'une matrice de flux** (`.xlsx` ou `.csv`) : le bouton « Importer » la transforme en schéma, simulations, matrice et vues Architecture. Le fichier est lu dans le navigateur et le projet y reste (localStorage) : rien n'est envoyé.
 - **Points ouverts** : en mode modification, on les ajoute, on les reformule, on les coche « clos » ou on les retire. La fiche du diagramme montre les ouverts puis les clos.
 - **Import d'un dépôt de code** (menu ⋯) : choisissez un dossier JavaScript, TypeScript, Python ou Go. Chaque dossier de code devient une carte, chaque import un lien ; les bases et services tiers sont reconnus d'après les paquets importés.
+- **Architecture avant / après d'une PR** : `tools/atlas-avant-apres.mjs` compare la branche de base et la PR, et commente la PR avec le schéma des dossiers ajoutés, retirés et des cycles nouveaux. Voir [`docs/avant-apres.md`](docs/avant-apres.md).
 - **Formats ouverts** (menu ⋯) : flux en CSV, dessin draw.io (cartes à leur place), organigramme Mermaid, données JSON. Les exports draw.io et Mermaid se réimportent.
 - **Tout en Excel** (menu ⋯) : un classeur avec les flux, les cartes, la matrice, les simulations, les équipements, le câblage et les points ouverts. Les feuilles reprennent les titres du modèle : le classeur peut être réimporté.
 - **Synthèse** : chiffres clés et graphiques en barres calculés à partir du schéma (liens par catégorie et par statut, cartes par couche, cartes les plus reliées, ports les plus utilisés, ports occupés par équipement).
@@ -167,6 +168,7 @@ La base des tests est vidée à chaque lancement : ne jamais y mettre de vraies 
 | `lib/xlsx.js` | lecture et écriture des fichiers `.xlsx`, lecture des `.csv`, sans dépendance |
 | `lib/export.js` | export complet d'un diagramme en feuilles de classeur ; lecture des points ouverts |
 | `lib/diagrammes.js` | lecture des dessins draw.io et des organigrammes Mermaid, sans dépendance |
+| `tools/atlas-avant-apres.mjs` | architecture avant / après d'une PR |
 | `lib/import.js` | transforme une matrice de flux en projet ; contient le modèle à remplir |
 | `lib/assets.js` | icônes d'équipement en perspective isométrique (SVG) |
 | `lib/editeur.js` | éditeur de schéma : brouillon, annulation, formulaires de l'Inspecteur |

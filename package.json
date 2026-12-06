@@ -19,7 +19,7 @@
     "migrer": "node serveur/migrer.mjs",
     "a2f:reinitialiser": "node serveur/reinitialiser-a2f.mjs",
     "test": "node --test serveur/tests/*.test.mjs",
-    "valider": "node tools/validate.mjs && node tools/contraste.mjs && node tests/import.test.mjs && node tests/langue.test.mjs"
+    "valider": "node tools/validate.mjs && node tools/contraste.mjs && node tests/import.test.mjs && node tests/langue.test.mjs && node tests/avant-apres.test.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.16.0",

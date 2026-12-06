@@ -1,0 +1,46 @@
+name: Architecture avant / après
+
+# Sur chaque PR : le schéma des dossiers de code et de leurs imports, avant et après, avec ce qui change.
+# Le résumé va dans le récapitulatif de l'exécution et, pour une branche de ce dépôt, dans un commentaire de la PR
+# (un seul, mis à jour à chaque poussée). Le schéma SVG et le projet Atlas sont joints à l'exécution.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  avant-apres:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Comparer les deux états
+        env:
+          BASE: ${{ github.base_ref }}
+        run: node tools/atlas-avant-apres.mjs --avant="origin/$BASE" --apres=HEAD --sortie=atlas-avant-apres
+      - name: Récapitulatif de l'exécution
+        run: cat atlas-avant-apres/resume.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: atlas-avant-apres
+          path: atlas-avant-apres/
+      - name: Commentaire sur la PR
+        # Une PR venue d'un fork n'a pas le droit d'écrire : le récapitulatif suffit.
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" --jq '[.[] | select(.body | startswith("<!-- atlas-avant-apres -->"))][0].id // empty')
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@atlas-avant-apres/resume.md > /dev/null
+          elif ! grep -q "Aucun changement d’architecture" atlas-avant-apres/resume.md; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@atlas-avant-apres/resume.md > /dev/null
+          fi

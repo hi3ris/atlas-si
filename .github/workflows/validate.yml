@@ -24,6 +24,8 @@ jobs:
         run: node tools/contraste.mjs
       - name: Import d'une matrice de flux
         run: node tests/import.test.mjs
+      - name: Architecture avant / après
+        run: node tests/avant-apres.test.mjs
       - name: Pages de partage
         run: node tools/partage.mjs
 
