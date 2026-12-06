@@ -70,12 +70,13 @@ try {
   await page.goto(url);
   await page.waitForSelector('#aecran h1');
   verifier((await page.textContent('#aecran h1')) === 'Créez le compte administrateur', 'première visite : création du compte administrateur');
+  verifier(await page.evaluate(() => { const l = document.getElementById('lienDepotCx'); return !!l && l.href === 'https://github.com/hi3ris/atlas-si' && l.target === '_blank' && /noopener/.test(l.rel) && l.textContent.includes('Code source sur GitHub'); }), 'code source : lien vers le dépôt GitHub sur l’écran de connexion');
   const logos = await page.evaluate(async () => ({ favicon: (await fetch('/assets/favicon.svg')).headers.get('content-type'), icone: (await fetch('/assets/atlas-icone-180.png')).status, barre: !!document.querySelector('#aecran .auth-marque img') && document.querySelector('#aecran .auth-aside').getAttribute('aria-hidden') === 'true' && document.querySelectorAll('#aecran .auth-aside svg.globe path.grat').length === 33 && !document.getElementById('abarre'), docs: (await fetch('/docs/refonte-ui/HANDOVER.md')).status }));
   verifier(/svg/.test(logos.favicon) && logos.icone === 200 && logos.barre && logos.docs === 404, 'logo : favicon et icônes servis ; connexion en deux volets, panneau de marque décoratif avec son globe ; la documentation n’est pas servie');
   if (process.env.ATLAS_CAPTURES) await page.screenshot({ path: process.env.ATLAS_CAPTURES + '/connexion.png' });
   const planche = await page.evaluate(() => ({ etiquette: document.querySelector('#aecran .tag.acc')?.textContent, pied: document.getElementById('cx-version').textContent, releve: document.querySelector('#aecran .auth-pied .coord').textContent, accroche: document.getElementById('cx-accroche').textContent, apercu: document.querySelectorAll('#aecran .mock .mock-card').length, atouts: document.querySelectorAll('#aecran .feat').length, titre: document.querySelector('#aecran h1').textContent, bascule: !!document.getElementById('btnBasculeCompte'), aide: document.getElementById('cx-motDePasse').getAttribute('aria-describedby'), debord: document.documentElement.scrollWidth > innerWidth }));
   verifier(planche.etiquette === 'Premier lancement' && planche.titre === 'Créez le compte administrateur' && /^Atlas 0\.1 · logiciel libre \(AGPL-3\.0\)$/.test(planche.pied) && /^Centre 22°N · \d+°[EO]$/.test(planche.releve) && !planche.bascule && planche.aide === 'cx-motDePasse-aide' && !planche.debord, 'connexion : premier lancement, pied de page, relevé du globe');
-  verifier((await page.textContent('#aecran .auth-pied .asigne')) === 'Conçu par hibris · ramses.dagban.tg', 'connexion : la signature est dans le pied de page');
+  verifier((await page.textContent('#aecran .auth-pied .asigne')) === 'Conçu par hibris · ramses.dagban.tg · Code source sur GitHub', 'connexion : la signature est dans le pied de page, avec le code source');
   verifier(planche.accroche === 'Votre SI, cartographié.' && planche.apercu === 6 && planche.atouts === 3, 'connexion : panneau de marque avec accroche, aperçu du produit et trois atouts');
   // Adaptatif : sous 860 px, le panneau disparaît et le formulaire prend toute la largeur
   await page.setViewportSize({ width: 800, height: 900 });
@@ -965,6 +966,8 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   const photo = demandesModele[avantImage].corps.messages.at(-1), dims = await page.evaluate(async u => { const i = new Image(); i.src = u; await i.decode(); return [i.naturalWidth, i.naturalHeight]; }, photo.content[1].image_url.url);
   verifier(photo.role === 'user' && photo.content[0].text.startsWith('Dessine ce schéma dans Atlas.') && /^data:image\/jpeg;base64,/.test(photo.content[1].image_url.url) && dims[0] === 1568 && dims[1] === 784, 'assistant : la photo part au modèle en JPEG réduit (' + dims.join(' × ') + '), avec une demande par défaut');
   verifier(await page.evaluate(() => document.getElementById('assistantImage').hidden && [...document.querySelectorAll('#assistantFil .as-msg.moi .as-joint')].length === 1 && !/base64/.test(sessionStorage.getItem(Object.keys(sessionStorage).find(k => k.startsWith('atlas.assistant.'))))), 'assistant : la bulle signale l’image jointe ; rien n’en est gardé dans le navigateur');
+  await page.waitForSelector('#assistantSaisie:not([disabled])');
+  await page.focus('#assistantSaisie');
   await page.keyboard.press('Escape');
   verifier((await page.isHidden('#assistantPanneau')) && (await page.evaluate(() => document.activeElement.id)) === 'btnAssistant', 'assistant : Échap ferme le panneau et rend le focus au bouton');
   await page.evaluate(async id => { await fetch('/api/projets/' + id, { method: 'DELETE' }); }, paie.id);
@@ -985,8 +988,8 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   await page.click('#btnSupport');
   const wa = await page.getAttribute('#lienWhatsapp', 'href');
   verifier(bas.fixe === 'fixed' && bas.bas < 30 && bas.droite < 30 && wa.startsWith('https://wa.me/22890000000?text=') && (await page.getAttribute('#lienWhatsapp', 'rel')).includes('noopener'), 'support : bouton en bas de l’écran, lien WhatsApp vers le numéro configuré');
-  const signe = await page.evaluate(() => ({ bas: document.querySelector('#apied .asigne')?.textContent, lien: document.querySelector('#apied .asigne a')?.href, menu: document.querySelector('#signatureMenu .asigne')?.textContent, rel: document.querySelector('#apied .asigne a')?.rel }));
-  verifier(signe.bas === 'Conçu par hibris · ramses.dagban.tg' && signe.lien === 'https://ramses.dagban.tg/' && signe.rel === 'noopener' && signe.menu === signe.bas, 'signature : en bas du site et dans le menu « Aide et avis », avec son lien');
+  const signe = await page.evaluate(() => ({ bas: document.querySelector('#apied .asigne')?.textContent, lien: document.querySelector('#apied .asigne a')?.href, menu: document.querySelector('#signatureMenu .asigne')?.textContent, rel: document.querySelector('#apied .asigne a')?.rel, depot: document.querySelector('#apied .asigne a.lien-depot')?.href }));
+  verifier(signe.bas === 'Conçu par hibris · ramses.dagban.tg · Code source sur GitHub' && signe.depot === 'https://github.com/hi3ris/atlas-si' && signe.lien === 'https://ramses.dagban.tg/' && signe.rel === 'noopener' && signe.menu === signe.bas, 'signature : en bas du site et dans le menu « Aide et avis », avec son lien');
   await page.keyboard.press('Escape');
   verifier(!(await page.evaluate(() => document.getElementById('asupport').open)) && (await page.evaluate(() => document.activeElement.id)) === 'btnSupport', 'support : Échap ferme le menu et rend le focus au bouton');
   await page.click('#btnSupport'); await page.click('#btnDonnerAvis');

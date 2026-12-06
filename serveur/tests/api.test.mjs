@@ -65,7 +65,7 @@ before(async () => {
 after(() => sql.end());
 
 test('comptes : le premier est administrateur, puis les inscriptions sont fermées', async () => {
-  assert.deepEqual((await anonyme('GET', '/api/etat')).corps, { initialise: false, inscription: 'ouverte', version: '0.1', courriel: false });
+  assert.deepEqual((await anonyme('GET', '/api/etat')).corps, { initialise: false, inscription: 'ouverte', version: '0.1', courriel: false, depot: 'https://github.com/hi3ris/atlas-si' });
   assert.equal((await alice('POST', '/api/comptes', { email: 'a@x.tg', nom: 'A', motDePasse: 'court' })).statut, 400);
   const r = await alice('POST', '/api/comptes', { email: 'Alice@Exemple.tg', nom: 'Alice', motDePasse: MDP });
   assert.equal(r.statut, 201);
