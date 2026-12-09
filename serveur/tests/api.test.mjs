@@ -743,6 +743,13 @@ test('sorties : aperçu et lisibilité, règles à créer, recherche globale, du
   assert.equal((plat.match(/data-icone=/g) || []).length, 6); assert.doesNotMatch(plat, /ic3d-/); assert.match(plat, /<animate id="atlasHorloge"/);
   assert.equal((await robot('POST', '/api/diagrammes/apercu', { contenu: SIM, habillage: 'neon' })).statut, 400);
   assert.doesNotMatch(apercuSvg(C, null, 'cartes'), /data-icone=/);
+  // En mode icônes, les traits s'arrêtent à l'icône, plus près du centre ; le nom des couches passe au-dessus des flux
+  const bout = x => [...x.matchAll(/<polyline data-flux="[^"]+" points="([^"]+)"/g)].map(m => m[1].split(' ').pop().split(',').map(Number));
+  const [carte0, icone0] = [bout(apercuSvg(C)), bout(apercuSvg(C, null, '3d'))], cible = C.N.find(n => n.id === C.E[0].t);
+  assert.ok(Math.hypot(icone0[0][0] - cible.x, icone0[0][1] - cible.y) < Math.hypot(carte0[0][0] - cible.x, carte0[0][1] - cible.y));
+  const couche = Object.keys(C.TIER)[0], avecBande = apercuSvg({ ...C, BANDS: [{ t: couche, y0: 10, y1: 200 }] });
+  assert.ok(avecBande.lastIndexOf('<polyline') < avecBande.indexOf('paint-order="stroke">' + String(C.TIER[couche].n).toUpperCase()));
+  assert.equal((await import('node:module')).createRequire(import.meta.url)('../../lib/icones-3d.js').pour('malware'), 'malware', 'le malware a sa version 3D');
   const vu = await mcp('apercu_diagramme', { diagramme: did, sans_svg: true });
   assert.equal(vu.erreur, false); assert.equal(vu.json.svg, undefined); assert.equal(vu.json.lisibilite.traversees.length, 2);
   assert.match((await mcp('apercu_diagramme', { contenu: C })).json.svg, /^<svg /);
@@ -1520,7 +1527,7 @@ test('icônes : champ « ic » contrôlé, devinette d’après le nom, retouche
   const I = createRequire(import.meta.url)('../../lib/icones.js'), regles = createRequire(import.meta.url)('../../lib/regles.js');
   const { retoucher, differ } = await import('../contenu.mjs');
   const I3 = createRequire(import.meta.url)('../../lib/icones-3d.js');
-  assert.equal(Object.keys(I3.SERIE).length, 77); assert.equal(I.LISTE.filter(x => x[2] === 'social').every(x => !!I3.SERIE[x[0]]), true, 'chaque réseau social a sa tuile 3D'); assert.equal(I.LISTE.every(x => !!I3.SERIE[I3.pour(x[0])]), true, 'chaque icône au trait a une jumelle 3D');
+  assert.equal(Object.keys(I3.SERIE).length, 78); assert.equal(I3.pour('malware'), 'malware'); assert.equal(I.LISTE.filter(x => x[2] === 'social').every(x => !!I3.SERIE[x[0]]), true, 'chaque réseau social a sa tuile 3D'); assert.equal(I.LISTE.every(x => !!I3.SERIE[I3.pour(x[0])]), true, 'chaque icône au trait a une jumelle 3D');
   assert.deepEqual(['pare-feu', 'waf', 'cache', 'inconnue'].map(I3.pour), ['pare-feu', 'pare-feu', 'stockage', 'serveur']); assert.equal(Object.values(I3.SERIE).every(([, d]) => !/<script|href|url\(|\son[a-z]+=/i.test(d)), true);
   assert.equal(I.LISTE.length, 181); assert.equal(new Set(I.LISTE.map(x => x[0])).size, 181); assert.equal(I.LISTE.filter(x => x[2] === 'social').length, 16); assert.equal(I.LISTE.every(x => !!I.CATEGORIES[x[2]] && /^[MmLlHhVvAaCcSsQqTtZz0-9 .,-]+$/.test(x[3])), true);
   assert.deepEqual([['Page Facebook', ''], ['Compte X (Twitter)', ''], ['WhatsApp Business', 'API'], ['Chaîne YouTube', ''], ['Signalement', ''], ['Portail', 'LinkedIn']].map(([l, s]) => I.pourCarte({ l, s }, '')), ['facebook', 'x-twitter', 'whatsapp', 'youtube', 'serveur', 'application-web'], 'les marques passent avant les mots vagues');

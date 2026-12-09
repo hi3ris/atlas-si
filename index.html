@@ -109,7 +109,7 @@ header{position:relative;z-index:3;padding:16px 24px 12px;border-bottom:1px soli
 .stage{overflow:auto;padding:8px}
 #svg{width:100%;height:auto;display:block;min-width:760px}
 .band rect{opacity:.5}
-.bandlabel{font-family:var(--f-ui);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;fill:var(--muted)}
+.bandlabel{font-family:var(--f-ui);font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;fill:var(--muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
 .band rect.bandpuce{opacity:1}
 .fwbar rect{filter:drop-shadow(0 0 8px rgba(255,93,108,.25))}
 .fwlabel{font-family:'JetBrains Mono',monospace;font-size:10.5px;fill:#ffd2d6;letter-spacing:.4px;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
@@ -878,7 +878,7 @@ try{const R=JSON.parse(sessionStorage.getItem('atlas.rapport')||'null');sessionS
  const poserIcones=()=>{const v=iconesChoisies();document.body.classList.toggle('mode-icones',v!=='non');document.body.classList.toggle('mode-icones-3d',v==='3d');
   $('habillage').dataset.habillage=v;$('habillage').querySelectorAll('button').forEach(b=>{const on=b.dataset.habillage===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));});};
  poserIcones();
- $('habillage').addEventListener('click',e=>{const b=e.target.closest('button[data-habillage]');if(!b)return;const v=b.dataset.habillage;if(v===iconesChoisies())return;try{localStorage.setItem('atlas.icones',v);}catch(x){}poserIcones();annonce(ANNONCE_HABILLAGE[v]);},{signal:FIN.signal});
+ $('habillage').addEventListener('click',e=>{const b=e.target.closest('button[data-habillage]');if(!b)return;const v=b.dataset.habillage;if(v===iconesChoisies())return;try{localStorage.setItem('atlas.icones',v);}catch(x){}poserIcones();document.dispatchEvent(new Event('atlas:habillage'));annonce(ANNONCE_HABILLAGE[v]);},{signal:FIN.signal});
  $('btnThemeSombre').addEventListener('click',()=>{const s=!themeChoisi();try{localStorage.setItem('atlas.theme',s?'sombre':'clair');}catch(x){}poserTheme();annonce(s?'Thème sombre activé':'Thème clair activé');},{signal:FIN.signal});
  window.addEventListener('beforeprint',()=>document.body.classList.remove('dark'),{signal:FIN.signal});window.addEventListener('afterprint',poserTheme,{signal:FIN.signal});
  $('btnEviter').addEventListener('click',()=>{const v=document.querySelector('[data-view]:not([hidden])');if(v){v.tabIndex=-1;v.focus();}},{signal:FIN.signal});
@@ -1101,7 +1101,11 @@ function lancer(P){
  mini.addEventListener('keydown',ev=>{const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(!d)return;ev.preventDefault();ev.stopPropagation();deplacerVue(d[0]*W/VUE.z/5,d[1]*H/VUE.z/5);});
  window.addEventListener('beforeprint',()=>svg.setAttribute('viewBox',`0 0 ${W} ${H}`),{signal:FIN.signal});window.addEventListener('afterprint',appliquerVue,{signal:FIN.signal});
  appliquerVue();
- function border(n,tx,ty){const dx=tx-n.x,dy=ty-n.y,hw=n.w/2+3,hh=n.h/2+3;if(!dx&&!dy)return{x:n.x,y:n.y};const sx=dx?hw/Math.abs(dx):1e9,sy=dy?hh/Math.abs(dy):1e9,s=Math.min(sx,sy);return{x:n.x+dx*s,y:n.y+dy*s};}
+ // Où s'arrête un trait : au bord de la carte, ou, en mode icônes, au bord de l'icône et de son nom (EMPRISE_ICONE : gauche, droite, haut, bas).
+ const EMPRISE_ICONE={g:22,d:22,h:31,b:25};
+ function border(n,tx,ty){const dx=tx-n.x,dy=ty-n.y;if(!dx&&!dy)return{x:n.x,y:n.y};
+  const e=document.body.classList.contains('mode-icones')?EMPRISE_ICONE:{g:n.w/2,d:n.w/2,h:n.h/2,b:n.h/2};
+  const sx=dx?((dx>0?e.d:e.g)+3)/Math.abs(dx):1e9,sy=dy?((dy>0?e.b:e.h)+3)/Math.abs(dy):1e9,s=Math.min(sx,sy);return{x:n.x+dx*s,y:n.y+dy*s};}
  // Courbe directe (Bézier) ou polyligne à coins arrondis si le flux a des points de passage « via ».
  function courbe(a,b){const vert=Math.abs(b.y-a.y)>=Math.abs(b.x-a.x);let c1,c2;
   if(vert){const my=(a.y+b.y)/2;c1=[a.x,my];c2=[b.x,my];}else{const mx=(a.x+b.x)/2;c1=[mx,a.y];c2=[mx,b.y];}
@@ -1123,15 +1127,16 @@ function lancer(P){
  function dessinerFlux(){
   svg.innerHTML='';
   const defs=el('defs');defs.innerHTML=`<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a97ab"/></marker><marker id="arrowhi" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--sel)"/></marker>`;svg.appendChild(defs);
-  const gB=el('g',{class:'band'});svg.appendChild(gB);
+  const gB=el('g',{class:'band'}),gBT=el('g',{class:'band'});svg.appendChild(gB);
   P.BANDS.forEach(b=>{gB.appendChild(el('rect',{x:24,y:b.y0,width:W-48,height:b.y1-b.y0,rx:14,fill:'rgba(255,255,255,.012)',stroke:TIER[b.t].c,'stroke-width':1,'stroke-dasharray':'2 5'}));
-   gB.appendChild(el('rect',{x:38,y:b.y0+8,width:8,height:8,rx:2,class:'bandpuce',style:'fill:'+TIER[b.t].c}));
-   const t=el('text',{x:52,y:b.y0+16,class:'bandlabel'});t.textContent=TIER[b.t].n;gB.appendChild(t);});
+   // Le nom de la couche passe au-dessus des flux, détouré : un trait ne le barre plus.
+   gBT.appendChild(el('rect',{x:38,y:b.y0+8,width:8,height:8,rx:2,class:'bandpuce',style:'fill:'+TIER[b.t].c}));
+   const t=el('text',{x:52,y:b.y0+16,class:'bandlabel'});t.textContent=TIER[b.t].n;gBT.appendChild(t);});
   const gF=el('g');svg.appendChild(gF);
   P.FW.forEach(f=>{const g=el('g',{class:'fwbar'});g.appendChild(el('rect',{x:24,y:f.y,width:W-48,height:24,rx:6,fill:'rgba(255,93,108,.10)',stroke:'var(--fw)','stroke-width':1,'stroke-opacity':.6}));
    const a=el('text',{x:34,y:f.y+16,class:'fwlabel',style:'font-weight:700'});a.textContent=f.n;g.appendChild(a);gF.appendChild(g);});
   gEdges=el('g');gHit=el('g');gLab=el('g');gNodes=el('g');const gTop=el('g');packetsG=el('g');
-  [gEdges,gNodes,gHit,gTop,gLab,packetsG].forEach(g=>svg.appendChild(g));
+  [gEdges,gBT,gNodes,gHit,gTop,gLab,packetsG].forEach(g=>svg.appendChild(g));
   // flux + étiquettes de port (passe anti-collision)
   const etiq=[];
   E.forEach(e=>{const g=geom(e);
@@ -1743,6 +1748,8 @@ function lancer(P){
  $('btnRevue').addEventListener('click',()=>{$('menuAffichage').open=false;voirRevue();});
  $('btnExpo').addEventListener('click',()=>{EXPO=!EXPO;$('btnExpo').setAttribute('aria-checked',String(EXPO));render();annonce(EXPO?"Scores d'exposition affichés sur les cartes":"Scores d'exposition masqués");});
  $('btnPorts').addEventListener('click',()=>{ST.ports=!ST.ports;majBoutons();render();ecrireURL();});
+ // Mode icônes : les traits s'arrêtent à l'icône, il faut les retracer.
+ document.addEventListener('atlas:habillage',()=>render(),{signal:FIN.signal});
  $('btnPanel').addEventListener('click',()=>{const on=document.body.classList.toggle('wide');$('btnPanel').setAttribute('aria-checked',String(!on));annonce(on?'Inspecteur masqué':'Inspecteur affiché');if(ST.tab==='merged')requestAnimationFrame(dessinerSurcouche);});
  $('btnFit').addEventListener('click',()=>{const on=document.body.classList.toggle('fit');$('btnFit').setAttribute('aria-pressed',String(on));});
  // Page de garde du dossier : titre, chiffres, sommaire, cartes les plus exposées. Remplie au moment d'imprimer.

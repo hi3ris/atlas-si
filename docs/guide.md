@@ -438,7 +438,7 @@ Seule l'interface change : boutons, menus, messages, aide en ligne. Vos diagramm
 
 En bas à droite du schéma, à côté du zoom, un sélecteur propose trois habillages : « Cartes », « Icônes » (au trait) et « 3D » (en couleur). Le choix est gardé sur votre navigateur ; il ne change pas le diagramme.
 
-Atlas choisit l'icône d'après le nom et le sous-titre de la carte. Pour en imposer une, ouvrez la carte en mode modification : « Icône (mode icônes) », dans « Identité ». Le pack compte 181 icônes au trait, dont 16 de réseaux sociaux et de messageries (Facebook, Instagram, X, LinkedIn, YouTube, TikTok, WhatsApp, Telegram, Signal…), et 77 icônes 3D, dont une tuile aux couleurs de chaque réseau social ; une icône sans version 3D prend la plus proche (un WAF devient un pare-feu). Les couleurs des icônes 3D sont fixes : elles ne suivent pas le thème.
+Atlas choisit l'icône d'après le nom et le sous-titre de la carte. Pour en imposer une, ouvrez la carte en mode modification : « Icône (mode icônes) », dans « Identité ». Le pack compte 181 icônes au trait, dont 16 de réseaux sociaux et de messageries (Facebook, Instagram, X, LinkedIn, YouTube, TikTok, WhatsApp, Telegram, Signal…), et 78 icônes 3D, dont une tuile aux couleurs de chaque réseau social ; une icône sans version 3D prend la plus proche (un WAF devient un pare-feu). Les couleurs des icônes 3D sont fixes : elles ne suivent pas le thème.
 
 ## Comparer un schéma au pare-feu
 
