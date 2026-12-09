@@ -243,9 +243,13 @@ export function differ(a, b) {
 const echap = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const boite = n => ({ x0: n.x - (n.w || LARGEUR) / 2, x1: n.x + (n.w || LARGEUR) / 2, y0: n.y - (n.h || 50) / 2, y1: n.y + (n.h || 50) / 2 });
 // Le trait d'un flux : du bord d'une carte au bord de l'autre, par ses points de passage s'il en a.
-function trace(e, parId) {
+// Avec « icones », le trait s'arrête au bord de l'icône et de son nom (gauche, droite, haut, bas), comme sur le site.
+const EMPRISE_ICONE = { g: 22, d: 22, h: 31, b: 25 };
+function trace(e, parId, icones = false) {
   const a = parId.get(e.s), b = parId.get(e.t); if (!a || !b) return null;
-  const bord = (n, vers) => { const dx = vers[0] - n.x, dy = vers[1] - n.y, w = (n.w || LARGEUR) / 2, h = (n.h || 50) / 2; if (!dx && !dy) return [n.x, n.y]; const k = Math.min(dx ? w / Math.abs(dx) : Infinity, dy ? h / Math.abs(dy) : Infinity); return [n.x + dx * k, n.y + dy * k]; };
+  const bord = (n, vers) => { const dx = vers[0] - n.x, dy = vers[1] - n.y; if (!dx && !dy) return [n.x, n.y];
+    const w = (n.w || LARGEUR) / 2, h = (n.h || 50) / 2, m = icones ? EMPRISE_ICONE : { g: w, d: w, h, b: h }, r = icones ? 3 : 0;
+    const k = Math.min(dx ? ((dx > 0 ? m.d : m.g) + r) / Math.abs(dx) : Infinity, dy ? ((dy > 0 ? m.b : m.h) + r) / Math.abs(dy) : Infinity); return [n.x + dx * k, n.y + dy * k]; };
   const via = Array.isArray(e.via) ? e.via.filter(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) : [];
   const milieu = [...via];
   return [bord(a, milieu[0] || [b.x, b.y]), ...milieu, bord(b, milieu[milieu.length - 1] || [a.x, a.y])];
@@ -286,12 +290,14 @@ export function apercuSvg(contenu, simulation, habillage = 'cartes') {
   const P = contenu || {}, N = (Array.isArray(P.N) ? P.N : []).filter(n => n && Number.isFinite(n.x) && Number.isFinite(n.y)), parId = new Map(N.map(n => [n.id, n]));
   const w = Math.max(320, Math.min(6000, (P.view && P.view.w) || 900)), h = Math.max(200, Math.min(6000, (P.view && P.view.h) || 420)), H = h + (pl ? ANIME.HAUT_BANDEAU : 0);
   const couleur = t => { const c = (P.TIER && P.TIER[t] && P.TIER[t].c) || '#666'; return COULEURS_APERCU[c] || (/^#[0-9a-f]{3,8}$/i.test(c) ? c : '#666'); };
-  const paquets = [];
+  const paquets = [], nomsCouches = [];
   const o = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${H}" width="${w}" height="${H}" font-family="sans-serif">`, pl ? ANIME.description(pl) + ANIME.horloge(pl.duree) : '', `<rect width="${w}" height="${H}" fill="#F3F5F9"/>`,
     '<defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#66758C"/></marker></defs>'];
-  for (const b of Array.isArray(P.BANDS) ? P.BANDS : []) if (b && Number.isFinite(b.y0) && Number.isFinite(b.y1)) o.push(`<rect x="24" y="${b.y0}" width="${w - 48}" height="${b.y1 - b.y0}" rx="14" fill="none" stroke="${couleur(b.t)}" stroke-dasharray="2 5"/>`, `<text x="52" y="${b.y0 + 16}" font-size="11" font-weight="700" fill="#44546A">${echap(((P.TIER || {})[b.t] || {}).n || b.t).toUpperCase()}</text>`);
+  for (const b of Array.isArray(P.BANDS) ? P.BANDS : []) if (b && Number.isFinite(b.y0) && Number.isFinite(b.y1)) { o.push(`<rect x="24" y="${b.y0}" width="${w - 48}" height="${b.y1 - b.y0}" rx="14" fill="none" stroke="${couleur(b.t)}" stroke-dasharray="2 5"/>`);
+    // Le nom de la couche est posé après les flux, détouré : un trait ne le barre pas.
+    nomsCouches.push(`<text x="52" y="${b.y0 + 16}" font-size="11" font-weight="700" fill="#44546A" stroke="#F3F5F9" stroke-width="4" stroke-linejoin="round" paint-order="stroke">${echap(((P.TIER || {})[b.t] || {}).n || b.t).toUpperCase()}</text>`); }
   for (const e of Array.isArray(P.E) ? P.E : []) {
-    const pts = e && trace(e, parId); if (!pts) continue;
+    const pts = e && trace(e, parId, hab !== 'cartes'); if (!pts) continue;
     const m = pts.length % 2 ? pts[(pts.length - 1) / 2] : [(pts[pts.length / 2 - 1][0] + pts[pts.length / 2][0]) / 2, (pts[pts.length / 2 - 1][1] + pts[pts.length / 2][1]) / 2];
     const st = e.statut || (e.ferme ? 'ferme' : ''), eti = [e.p || (e.interne ? 'appel interne' : ''), SIGNES[st] ? SIGNES[st] + ' ' + st : ''].filter(Boolean).join(' · ');
     const cle = e.s + '>' + e.t, points = pts.map(p => p.map(v => Math.round(v * 10) / 10).join(',')), ici = quand[cle];
@@ -303,6 +309,7 @@ export function apercuSvg(contenu, simulation, habillage = 'cartes') {
     o.push(`<polyline data-flux="${echap(cle)}" points="${points.join(' ')}" fill="none" stroke="${st === 'ferme' ? '#B3261E' : '#66758C'}" stroke-width="1.5"${st || e.interne ? ' stroke-dasharray="5 4"' : ''} marker-end="url(#f)"${pl ? ' opacity="0.15"' : ''}>${anime}</polyline>`);
     if (eti) o.push(`<text x="${Math.round(m[0])}" y="${Math.round(m[1]) - 4}" font-size="10" text-anchor="middle" fill="#15243B" stroke="#F3F5F9" stroke-width="3" paint-order="stroke"${pl ? ' opacity="0"' : ''}>${pl && ici ? ANIME.pose('opacity', '1', ici.debut) : ''}${echap(eti)}</text>`);
   }
+  o.push(...nomsCouches);
   for (const n of N) { const c = boite(n);
     const vue = pl && cartesVues[n.id], al = (pl && alertes[n.id]) || [];
     if (hab !== 'cartes') { o.push(carteIcone(n, c, couleur(n.t), ((P.TIER || {})[n.t] || {}).n || n.t, hab, symboles, !!pl, vue, al)); continue; }
