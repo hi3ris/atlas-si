@@ -547,6 +547,8 @@ body.main-vue #svg,body[data-outil="main"] #svg,body[data-outil="main"] #svg .no
   .search input{width:170px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Capture d'images (GIF) : l'état final de chaque étape, sans transition en cours. */
+body.capture *{transition:none!important;animation:none!important}
 /* ---- Impression ---- */
 @page{size:A4 landscape;margin:10mm}
 @media print{
@@ -637,6 +639,7 @@ body.main-vue #svg,body[data-outil="main"] #svg,body[data-outil="main"] #svg .no
       <button class="tool" id="btnSvg" title="Exporter le schéma affiché en SVG"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> Dessin SVG</button>
       <button class="tool" id="btnHtml" title="Exporter le diagramme en page HTML autonome : un seul fichier, interactif, qui s’ouvre hors ligne sans Atlas"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12"/></svg> Page HTML autonome</button>
       <button class="tool" id="btnAnime" title="Exporter une simulation en SVG animé : elle se rejoue seule, en boucle, dans un navigateur ou une page. Lancez une simulation pour choisir laquelle." hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M10 8.5v7l6-3.5z"/></svg> Simulation animée (SVG)</button>
+      <button class="tool" id="btnGif" title="Exporter une simulation en GIF animé : une image par étape, avec son texte, à coller dans un message, un ticket ou une présentation. Lancez une simulation pour choisir laquelle." hidden><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 9h17M8 5v4M13 5v4"/></svg> Simulation animée (GIF)</button>
       <button class="tool" id="btnDrawio" title="Exporter le schéma pour draw.io (diagrams.net) : cartes à leur place, couches, liens"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> Dessin draw.io</button>
       <button class="tool" id="btnExcalidraw" title="Exporter le schéma pour Excalidraw : cartes, couches, flèches accrochées aux cartes"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> Dessin Excalidraw</button>
       <button class="tool" id="btnPptx" title="Exporter en PowerPoint : le schéma en formes modifiables, puis les flux et les points à vérifier en tableaux"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg> Présentation PowerPoint</button>
@@ -698,6 +701,7 @@ window.addEventListener('error',ev=>{const f=(ev.filename||'').split('/').slice(
 <script src="lib/nouveautes.js"></script>
 <script src="lib/attack.js"></script>
 <script src="lib/anime.js"></script>
+<script src="lib/gif.js"></script>
 <script src="lib/consignes.js"></script>
 <script src="lib/xlsx.js"></script>
 <script src="lib/import.js"></script>
@@ -1704,7 +1708,7 @@ function lancer(P){
   $('viewFlux').hidden=t!=='flux';$('viewMerged').hidden=t!=='merged';$('viewMatrix').hidden=t!=='matrix';$('viewInv').hidden=t!=='inv';$('viewSyn').hidden=t!=='syn';
   menuSim.hidden=(TABLEAU()||!Object.keys(SCN).length);
   ctrls.style.display=t==='flux'?'':'none';$('menuFiltres').hidden=t!=='flux';SCENE=t==='merged'?'merged':'flux';
-  ['btnPorts','btnFit','btnExpo','btnRevue'].forEach(id=>$(id).hidden=t!=='flux');['btnPng','btnSvg'].forEach(id=>$(id).hidden=TABLEAU());$('btnAnime').hidden=TABLEAU()||!Object.keys(SCN).length;
+  ['btnPorts','btnFit','btnExpo','btnRevue'].forEach(id=>$(id).hidden=t!=='flux');['btnPng','btnSvg'].forEach(id=>$(id).hidden=TABLEAU());['btnAnime','btnGif'].forEach(id=>$(id).hidden=TABLEAU()||!Object.keys(SCN).length);
   majBoutons();
   if(t==='merged'){$('archLog').hidden=ST.av!=='log';$('archPhy').hidden=ST.av!=='phy';if(ST.av==='log')requestAnimationFrame(dessinerSurcouche);}
   if(t==='flux')render();if(t==='matrix')filtrerMatrice();if(t==='inv')construireInventaire();if(t==='syn')construireSynthese();
@@ -1786,6 +1790,30 @@ function lancer(P){
  function exporterAnime(k){if(ST.tab!=='flux')choisirOnglet('flux');const r=simulationAnimee(k);if(!r){annonce('Aucune simulation à exporter');return;}
   telecharger(`simulation-${P.slug}-${k}-${aujourdhui()}.svg`,r.txt,'image/svg+xml');annonce(`Simulation « ${r.plan.nom} » exportée : ${r.plan.etapes.length} étapes, ${Math.round(r.plan.duree)} secondes, en boucle`);}
  $('btnAnime').addEventListener('click',()=>{const cles=Object.keys(SCN);exporterAnime(scn?scn.key:cles[0]);},{signal:FIN.signal});
+ // GIF : une image par étape, le schéma figé à cette étape et le bandeau du SVG animé. Avant la première étape, une image d'ouverture.
+ const LARGEUR_GIF=1280;
+ const chargerImage=txt=>new Promise((ok,ko)=>{const img=new Image();img.onload=()=>ok(img);img.onerror=()=>ko(new Error('Image illisible'));img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(txt);});
+ async function simulationGif(k){const sc=SCN[k];if(!sc||!(sc.steps||[]).length)return null;
+  const enCours=scn&&scn.key;if(scn)clearScenario();if(finAnalyse()){render();panel();}
+  const pl=AtlasAnime.plan(sc,{vitesse:scnVit}),cs=getComputedStyle(document.body),sel=cs.getPropertyValue('--sel').trim()||'#1f5fbf',danger=cs.getPropertyValue('--danger').trim()||'#b3261e';
+  const vues=[];scn=Object.assign({key:k},sc);document.body.classList.add('capture');
+  try{for(let i=-1;i<pl.etapes.length;i++){scnIdx=i;if(i<0)toutAttenuer();else montrerEtape(false);
+    const r=serialiser(svg,(c,corr,vb,fond)=>{const H=vb.height+AtlasAnime.HAUT_BANDEAU;
+     c.insertAdjacentHTML('beforeend',AtlasAnime.bandeau(pl,{x:vb.x,y:vb.y+vb.height,w:vb.width,etape:i,noms:f=>{const e=edgeMap[f];return e?byId[e.s].l+' → '+byId[e.t].l:f;},couleurs:{accent:sel,danger}}));
+     c.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.width} ${H}`);c.setAttribute('height',H);fond.setAttribute('height',H);});
+    vues.push({txt:r.txt,w:r.w,h:r.h+AtlasAnime.HAUT_BANDEAU,delai:i<0?pl.etapes[0].debut*100+60:(pl.etapes[i].fin-pl.etapes[i].debut)*100+(i===pl.etapes.length-1?150:0)});}}
+  finally{document.body.classList.remove('capture');clearScenario(true);if(SCENE==='merged')mergedApply();else render();panel();if(enCours)jouerScenario(enCours);}
+  // Taille : 1280 px de large au plus, 1,5 fois le schéma au plus.
+  const k2=Math.min(1.5,LARGEUR_GIF/vues[0].w),w=Math.round(vues[0].w*k2),h=Math.round(vues[0].h*k2),cv=document.createElement('canvas');cv.width=w;cv.height=h;const cx=cv.getContext('2d',{willReadFrequently:true});
+  const images=[];for(const v of vues){const img=await chargerImage(v.txt);cx.fillStyle='#ffffff';cx.fillRect(0,0,w,h);cx.drawImage(img,0,0,w,h);images.push({pixels:cx.getImageData(0,0,w,h).data,delai:v.delai});}
+  return{octets:AtlasGif.encoder(w,h,images),plan:pl,w,h};}
+ async function exporterGif(k){if(ST.tab!=='flux')choisirOnglet('flux');const b=$('btnGif');b.disabled=true;annonce('Préparation du GIF…');
+  try{const r=await simulationGif(k);if(!r){annonce('Aucune simulation à exporter');return;}
+   telecharger(`simulation-${P.slug}-${k}-${aujourdhui()}.gif`,new Blob([r.octets],{type:'image/gif'}));
+   annonce(`Simulation « ${r.plan.nom} » exportée en GIF : ${r.plan.etapes.length} étapes, ${r.w} × ${r.h} px, ${Math.round(r.octets.length/1024)} Ko, en boucle`);}
+  catch(x){console.error(x);annonce('Export GIF impossible : '+(x.message||x));}
+  finally{b.disabled=false;}}
+ $('btnGif').addEventListener('click',()=>{const cles=Object.keys(SCN);exporterGif(scn?scn.key:cles[0]);},{signal:FIN.signal});
  $('btnPrint').addEventListener('click',()=>{preparerDossier();document.body.classList.add('printall');if(ST.tab==='merged'&&ST.av==='log')dessinerSurcouche();window.print();});
  window.addEventListener('afterprint',()=>document.body.classList.remove('printall'),{signal:FIN.signal});
  document.addEventListener('keydown',ev=>{const dansChamp=/INPUT|TEXTAREA|SELECT/.test((document.activeElement||{}).tagName||'');
@@ -1816,6 +1844,7 @@ function lancer(P){
  function serialiserEntier(src,apres){const vb=src.viewBox.baseVal;const c=src.cloneNode(true);
   const o=[src,...src.querySelectorAll('*')],k=[c,...c.querySelectorAll('*')];
   o.forEach((n,i)=>{if(!(n instanceof SVGElement))return;const cs=getComputedStyle(n);k[i].setAttribute('style',PROPS.map(p=>`${p}:${cs.getPropertyValue(p)}`).join(';')+(n.getAttribute('marker-end')||cs.getPropertyValue('marker-end')!=='none'?';marker-end:'+cs.getPropertyValue('marker-end'):''));
+   const tf=cs.getPropertyValue('transform');if(tf&&tf!=='none'&&!n.hasAttribute('transform'))k[i].setAttribute('transform',tf);
    if(n.classList&&(n.classList.contains('ehit')||n.classList.contains('hidden')))k[i].remove();});
   c.querySelectorAll('marker path').forEach((m,i)=>{const src2=src.querySelectorAll('marker path')[i];if(src2)m.setAttribute('fill',getComputedStyle(src2).getPropertyValue('fill'));});
   const t=el('text',{x:vb.x+12,y:vb.y+vb.height-8,style:'font-family:JetBrains Mono,monospace;font-size:10px;fill:#566479'});t.textContent=`${P.nom} · ${enTete()}`;c.appendChild(t);
@@ -1831,7 +1860,7 @@ function lancer(P){
  // ---------- Démarrage ----------
  dessinerFlux();construireArchi();construireMatrice();
  appliquerURL(U0);majBoutons();
- window.__arch={simulationAnimee,poserExpose,preparerDossier,lancerAnalyse,marquer,voirRevue,poserNotes,P,panel,serialiser,VUE,eclairer,choisirPhys,construirePhysique,actionSim,ST,render,choisirOnglet,choisirVue,jouerScenario,clearScenario,selectionnerNoeud,selectionnerFlux,reinitialiser,dessinerSurcouche,MATRIX_TXT,MX_LIGNES};
+ window.__arch={simulationAnimee,simulationGif,poserExpose,preparerDossier,lancerAnalyse,marquer,voirRevue,poserNotes,P,panel,serialiser,VUE,eclairer,choisirPhys,construirePhysique,actionSim,ST,render,choisirOnglet,choisirVue,jouerScenario,clearScenario,selectionnerNoeud,selectionnerFlux,reinitialiser,dessinerSurcouche,MATRIX_TXT,MX_LIGNES};
 }
 };
 </script>

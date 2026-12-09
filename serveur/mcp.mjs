@@ -35,6 +35,8 @@ function memeRedirection(inscrite, demandee) {
 const defiDe = verificateur => createHash('sha256').update(verificateur).digest('base64url');
 
 // Les outils. « appel » donne la requête faite à l'API d'Atlas ; la réponse est rendue telle quelle à l'agent.
+// Paramètres d'URL : seuls ceux qui ont une valeur.
+const requete = o => { const q = Object.entries(o).filter(([, v]) => v != null && v !== '').map(([k, v]) => k + '=' + encodeURIComponent(String(v))).join('&'); return q ? '?' + q : ''; };
 const idDe = (v, champ) => { if (typeof v !== 'string' || !UUID.test(v)) throw new Error(`« ${champ} » : identifiant attendu (voir lister_projets ou lire_projet).`); return v.toLowerCase(); };
 const numDe = v => { if (!Number.isInteger(v) || v < 1 || v > 1e9) throw new Error('« version » : numéro entier attendu (voir lister_versions).'); return v; };
 const OBJ = (proprietes, requis = []) => ({ type: 'object', properties: proprietes, required: requis, additionalProperties: false });
@@ -66,10 +68,10 @@ export const OUTILS = [
     inputSchema: OBJ({ diagramme: ID_DIAGRAMME, a: { type: 'integer', minimum: 1, description: 'Version de départ.' }, b: { type: 'integer', minimum: 1, description: 'Version d’arrivée.' } }, ['diagramme']),
     appel: a => ['GET', '/api/diagrammes/' + idDe(a.diagramme, 'diagramme') + '/diff' + (a.a != null || a.b != null ? '?' + [a.a != null ? 'a=' + numDe(a.a) : '', a.b != null ? 'b=' + numDe(a.b) : ''].filter(Boolean).join('&') : '')] },
   { name: 'apercu_diagramme', title: 'Aperçu et lisibilité', lecture: true,
-    description: 'Rend un dessin simple du schéma (SVG) et ce qui s’y lit mal : flux qui se croisent, flux passant sous une carte, cartes qui se chevauchent. Donnez « diagramme » (enregistré) ou « contenu » (pas encore enregistré, avec « placer » si besoin). À utiliser avant de livrer, pour corriger la mise en page. Avec « simulation » (la clé d’une simulation du diagramme), le dessin la rejoue en boucle : un SVG animé, sans script, à remettre tel quel à la personne.',
-    inputSchema: OBJ({ diagramme: ID_DIAGRAMME, contenu: CONTENU, placer: PLACER, sans_svg: { type: 'boolean', description: 'Ne rendre que l’analyse de lisibilité, sans le dessin.' }, simulation: { type: 'string', maxLength: 80, description: 'Clé d’une simulation (dans SCN) : le dessin devient un SVG animé qui la rejoue en boucle.' } }),
+    description: 'Rend un dessin simple du schéma (SVG) et ce qui s’y lit mal : flux qui se croisent, flux passant sous une carte, cartes qui se chevauchent. Donnez « diagramme » (enregistré) ou « contenu » (pas encore enregistré, avec « placer » si besoin). À utiliser avant de livrer, pour corriger la mise en page. Avec « simulation » (la clé d’une simulation du diagramme), le dessin la rejoue en boucle : un SVG animé, sans script, à remettre tel quel à la personne. Avec « habillage » (icones ou 3d), les cartes prennent leurs icônes, comme le mode icônes du site.',
+    inputSchema: OBJ({ diagramme: ID_DIAGRAMME, contenu: CONTENU, placer: PLACER, sans_svg: { type: 'boolean', description: 'Ne rendre que l’analyse de lisibilité, sans le dessin.' }, simulation: { type: 'string', maxLength: 80, description: 'Clé d’une simulation (dans SCN) : le dessin devient un SVG animé qui la rejoue en boucle.' }, habillage: { type: 'string', enum: ['cartes', 'icones', '3d'], description: 'Rendu des cartes : cartes (défaut), icones (au trait) ou 3d (isométriques).' } }),
     apres: (v, a) => { if (a.sans_svg === true) delete v.svg; },
-    appel: a => a.diagramme != null ? ['GET', '/api/diagrammes/' + idDe(a.diagramme, 'diagramme') + '/apercu' + (a.simulation ? '?simulation=' + encodeURIComponent(String(a.simulation)) : '')] : ['POST', '/api/diagrammes/apercu', { contenu: a.contenu, placer: a.placer === true, simulation: a.simulation }] },
+    appel: a => a.diagramme != null ? ['GET', '/api/diagrammes/' + idDe(a.diagramme, 'diagramme') + '/apercu' + requete({ simulation: a.simulation, habillage: a.habillage })] : ['POST', '/api/diagrammes/apercu', { contenu: a.contenu, placer: a.placer === true, simulation: a.simulation, habillage: a.habillage }] },
   { name: 'rechercher', title: 'Chercher dans tous les projets', lecture: true,
     description: 'Cherche une carte, un flux, un port, une fiche, un point ouvert ou un équipement dans tous les diagrammes accessibles. Un nombre cherche un port exact.',
     inputSchema: OBJ({ question: { type: 'string', description: 'De 2 à 80 caractères.' } }, ['question']),

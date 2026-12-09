@@ -736,6 +736,13 @@ test('sorties : aperçu et lisibilité, règles à créer, recherche globale, du
   assert.equal((await robot('GET', `/api/diagrammes/${did}/apercu?simulation=absente`)).statut, 422);
   assert.equal((await mcp('apercu_diagramme', { contenu: SIM, simulation: 'visite' })).json.simulation.etapes, 2);
   assert.doesNotMatch((await robot('POST', '/api/diagrammes/apercu', { contenu: SIM })).corps.svg, /atlasHorloge/);
+  // Habillage : icônes au trait ou isométriques, comme le mode icônes du site
+  const i3 = await robot('GET', `/api/diagrammes/${did}/apercu?habillage=3d`);
+  assert.equal(i3.statut, 200); assert.equal((i3.corps.svg.match(/<use href="#ic3d-/g) || []).length, 6); assert.match(i3.corps.svg, /<symbol id="ic3d-[a-z-]+" viewBox="0 0 64 64">/);
+  const plat = (await mcp('apercu_diagramme', { contenu: SIM, simulation: 'visite', habillage: 'icones' })).json.svg;
+  assert.equal((plat.match(/data-icone=/g) || []).length, 6); assert.doesNotMatch(plat, /ic3d-/); assert.match(plat, /<animate id="atlasHorloge"/);
+  assert.equal((await robot('POST', '/api/diagrammes/apercu', { contenu: SIM, habillage: 'neon' })).statut, 400);
+  assert.doesNotMatch(apercuSvg(C, null, 'cartes'), /data-icone=/);
   const vu = await mcp('apercu_diagramme', { diagramme: did, sans_svg: true });
   assert.equal(vu.erreur, false); assert.equal(vu.json.svg, undefined); assert.equal(vu.json.lisibilite.traversees.length, 2);
   assert.match((await mcp('apercu_diagramme', { contenu: C })).json.svg, /^<svg /);

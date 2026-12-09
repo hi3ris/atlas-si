@@ -247,6 +247,7 @@ Dans le menu « Exporter » :
 | PNG, SVG | Le schéma affiché |
 | Page HTML autonome | Le diagramme dans un seul fichier `.html`, interactif : vues, fiches, filtres, simulations, baie. Il s'ouvre hors ligne, sans compte ni serveur. Refusé pour un projet TLP:RED |
 | Simulation animée (SVG) | Une simulation qui se rejoue seule, en boucle : un seul fichier, sans script, à ouvrir dans un navigateur ou à poser dans une page |
+| Simulation animée (GIF) | La même simulation en image animée : une image par étape, avec le texte de l'étape, en boucle. À coller dans un message, un ticket ou une présentation |
 | Tout en Excel | Un classeur : projet, flux, cartes, matrice, simulations, équipements, câblage, zones détaillées, points ouverts |
 | Flux en CSV | Une ligne par lien, pour un tableur |
 | Dessin draw.io | Le schéma pour draw.io : cartes à leur place, couches, liens |
@@ -257,6 +258,8 @@ Dans le menu « Exporter » :
 | Imprimer | Le dossier : page de garde (chiffres, sommaire, cartes les plus exposées), schéma, architecture, matrice. Choisissez « Enregistrer en PDF » dans la fenêtre d'impression pour un fichier |
 
 La simulation animée exporte la simulation en cours, ou la première du diagramme ; le bouton « SVG animé » du panneau de simulation fait de même. Chaque étape affiche son texte, son heure et ses techniques ATT&CK ; un flux en échec est en pointillé rouge et son nom est écrit. Le fichier contient aussi le déroulé en texte.
+
+Le GIF montre le schéma figé à chaque étape : ce qui est déjà passé reste allumé, le reste est atténué, et le bandeau du bas donne le texte de l'étape. Une image d'ouverture précède la première étape ; chaque image dure le temps de l'étape dans le lecteur. Le GIF n'a pas les paquets en mouvement : pour eux, prenez le SVG animé. 1 280 pixels de large au plus.
 
 Le classeur Excel reprend les titres du modèle : vous pouvez le corriger et le réimporter. Les exports draw.io et Mermaid se réimportent aussi. La matrice et l'inventaire ont aussi leurs propres exports, dans leur onglet. Les exports et l'impression se font toujours en thème clair.
 

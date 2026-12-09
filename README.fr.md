@@ -65,7 +65,7 @@ L'agent lit, crée et retouche des diagrammes ; il ne peut rien supprimer. Le gu
 - **Architecture physique** : équipements typés avec une icône en perspective (serveur, switch, pare-feu, routeur, stockage, HSM), nombre de ports, câbles de port à port. La fiche d'un équipement liste ses câbles, ses ports libres et tout ce qui tourne dessus. Atlas refuse un câble quand il n'y a plus de port libre, et le signale à l'import.
 - **Import et export JSON** d'un projet.
 - **Éditeur** : tout se fait sur le schéma. Glisser une carte la déplace (le mode modification s'ouvre tout seul), tirer la flèche de son bord droit vers une autre carte crée un lien, glisser le rond d'un trait le plie, un double-clic dans le vide ajoute un composant. « ✎ Modifier » permet aussi de glisser les composants, d'en ajouter, de modifier leur fiche, de créer, inverser ou supprimer des liens, avec annulation. On y modifie aussi les simulations (étapes, dates en UTC, liens allumés, tri chronologique) les couches (nom, couleur, hauteur, ajout, suppression) et l'architecture physique (serveurs, pare-feu et leurs règles, liens, glisser-déposer). Le travail reste un brouillon dans l'onglet jusqu'à « Enregistrer » : nouvelle version sur le serveur, ou dans le navigateur pour un projet importé sans serveur.
-- **Exports** : PNG, SVG, page HTML autonome (un seul fichier interactif, lisible hors ligne), impression.
+- **Exports** : PNG, SVG, page HTML autonome (un seul fichier interactif, lisible hors ligne), simulation animée en SVG ou en GIF, impression.
 
 Aucune dépendance, aucune ressource chargée chez un tiers : les polices sont dans `fonts/`.
 

@@ -13,7 +13,7 @@ import { creerCourriel } from './courriel.mjs';
 import { brancherAssistant } from './assistant.mjs';
 import { lireTerrain, comparerRegles, actifsCommuns, MAX_CSV, MAX_LIGNES } from './parefeu.mjs';
 import { brancherWebhooks } from './webhooks.mjs';
-import { placer, conseils, retoucher, differ, apercuSvg, resumeSimulation, lisibilite, reglesACreer, chercher } from './contenu.mjs';
+import { placer, conseils, retoucher, differ, apercuSvg, HABILLAGES_APERCU, resumeSimulation, lisibilite, reglesACreer, chercher } from './contenu.mjs';
 import { hacher, verifier, nouveauJeton, empreinte, limiteur, verifierTotp, nouveauSecretTotp, adresseTotp, nouveauxCodesSecours, normaliserCodeSecours } from './securite.mjs';
 
 const { controler, deplier, STATUTS: STATUTS_FLUX } = createRequire(import.meta.url)('../lib/regles.js');
@@ -884,18 +884,19 @@ export function creerApp({ sql, config, courriel = creerCourriel(config.courriel
   };
   // Aperçu : un dessin simple du schéma (SVG) et ce qui s'y lit mal (croisements, flux sous une carte, chevauchements).
   // Sur un contenu non enregistré (POST), ou sur un diagramme (GET).
+  const habillageDemande = v => { if (v == null || v === '') return 'cartes'; if (!HABILLAGES_APERCU.includes(v)) refus(400, `Habillage inconnu : ${HABILLAGES_APERCU.join(', ')}.`); return v; };
   app.post('/api/diagrammes/apercu', async c => {
     await exiger(c);
     const b = await corps(c), contenu = b.placer === true ? mettreEnPage(b.contenu) : b.contenu;
     if (!contenu || typeof contenu !== 'object' || Array.isArray(contenu)) refus(400, 'Champ « contenu » manquant.');
     const sim = simulationDemandee(contenu, b.simulation);
-    return c.json({ svg: apercuSvg(contenu, sim && sim.cle), simulation: sim || undefined, lisibilite: lisibilite(contenu), contenu: b.placer === true ? contenu : undefined });
+    return c.json({ svg: apercuSvg(contenu, sim && sim.cle, habillageDemande(b.habillage)), simulation: sim || undefined, lisibilite: lisibilite(contenu), contenu: b.placer === true ? contenu : undefined });
   });
   app.get('/api/diagrammes/:id/apercu', async c => {
     const u = await exiger(c), did = id(c); await diagramme(u, did);
     const [d] = await sql`select contenu from diagrammes where id = ${did}`;
     const sim = simulationDemandee(d.contenu, c.req.query('simulation'));
-    return c.json({ svg: apercuSvg(d.contenu, sim && sim.cle), simulation: sim || undefined, lisibilite: lisibilite(d.contenu) });
+    return c.json({ svg: apercuSvg(d.contenu, sim && sim.cle, habillageDemande(c.req.query('habillage'))), simulation: sim || undefined, lisibilite: lisibilite(d.contenu) });
   });
   // Règles à créer : ce que les flux prévus et demandés exigent du pare-feu. ?statuts=prevu,demande (par défaut).
   app.get('/api/diagrammes/:id/regles', async c => {

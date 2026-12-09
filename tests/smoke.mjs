@@ -82,6 +82,18 @@ verifier(await page.evaluate(() => !document.querySelector('#svg .nbadge.marque'
 const anime = await page.evaluate(() => { const r = window.__arch.simulationAnimee('rejeu'), d = new DOMParser().parseFromString(r.txt, 'image/svg+xml');
   return { faute: !!d.querySelector('parsererror'), etapes: r.plan.etapes.length, duree: r.plan.duree, horloge: d.querySelectorAll('#atlasHorloge').length, poses: d.querySelectorAll('set').length, paquets: d.querySelectorAll('animateMotion').length, script: d.querySelectorAll('script').length, titre: (d.querySelector('title') || {}).textContent, desc: (d.querySelector('desc') || {}).textContent || '', textes: [...d.querySelectorAll('text')].filter(t => /étape \d sur 6/.test(t.textContent)).length, bouton: !document.getElementById('btnAnime').hidden, encore: !document.getElementById('titreAnalyse') }; });
 verifier(!anime.faute && anime.etapes === 6 && anime.duree > 10 && anime.horloge === 1 && anime.poses > 30 && anime.paquets >= 4 && anime.script === 0 && /simulation animée/.test(anime.titre) && /^1\. /.test(anime.desc) && anime.textes === 6 && anime.bouton, 'simulation animée : SVG valide, horloge en boucle, ' + anime.paquets + ' paquets, texte de chaque étape, aucun script');
+// Simulation en GIF : une image d'ouverture puis une par étape, en boucle, lisible par le navigateur ; la simulation en cours reprend
+const gif = await page.evaluate(async () => { const r = await window.__arch.simulationGif('rejeu'), o = r.octets;
+  // Lecture des blocs du GIF : on compte les images et on relève leurs délais.
+  let i = 13 + (o[10] & 0x80 ? 3 * (2 << (o[10] & 7)) : 0), images = 0, boucle = false; const delais = [];
+  const sauter = () => { while (o[i]) i += o[i] + 1; i++; };
+  while (i < o.length && o[i] !== 0x3b) {
+    if (o[i] === 0x21) { const l = o[i + 1]; if (l === 0xf9) delais.push(o[i + 4] | (o[i + 5] << 8)); if (l === 0xff && String.fromCharCode(...o.slice(i + 3, i + 14)) === 'NETSCAPE2.0') boucle = true; i += 2; sauter(); }
+    else if (o[i] === 0x2c) { images++; i += 10 + (o[i + 9] & 0x80 ? 3 * (2 << (o[i + 9] & 7)) : 0); i++; sauter(); }
+    else break; }
+  const img = new Image(); img.src = URL.createObjectURL(new Blob([o], { type: 'image/gif' })); await img.decode();
+  return { entete: String.fromCharCode(...o.slice(0, 6)), images, boucle, delais, fin: o[o.length - 1] === 0x3b, largeur: img.naturalWidth, w: r.w, h: r.h, etapes: r.plan.etapes.length, ko: o.length / 1024 }; });
+verifier(gif.entete === 'GIF89a' && gif.fin && gif.boucle && gif.images === gif.etapes + 1 && gif.delais.length === gif.images && gif.delais.every(d => d >= 60) && gif.largeur === gif.w && gif.w <= 1280, 'simulation en GIF : ' + gif.images + ' images, en boucle, ' + gif.w + ' × ' + gif.h + ' px, ' + Math.round(gif.ko) + ' Ko');
 // Mode exposé : le schéma seul, la barre pour choisir une simulation, Échap pour quitter
 await page.click('#menuAffichage > summary'); await page.click('#btnExpose');
 const expo1 = await page.evaluate(() => ({ corps: document.body.classList.contains('expose'), barre: !document.getElementById('exposeBarre').hidden, entete: getComputedStyle(document.getElementById('appbar')).display, panneau: getComputedStyle(document.getElementById('panelBox')).display, choix: document.querySelectorAll('#exposeSim option').length, focus: document.activeElement.id }));
