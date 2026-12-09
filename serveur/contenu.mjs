@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 const { STATUTS } = createRequire(import.meta.url)('../lib/regles.js');
 const ICONES = createRequire(import.meta.url)('../lib/icones.js');
 const ANIME = createRequire(import.meta.url)('../lib/anime.js');
+const ICONES3D = createRequire(import.meta.url)('../lib/icones-3d.js');
 // Une icône du pack, par son identifiant. La liste est dans le guide des agents.
 const icone = v => { if (!ICONES.connue(v)) throw new Error('« icone » inconnue. Exemples : serveur, base-de-donnees, pare-feu, application-web, utilisateur. La liste complète est dans le guide.'); return v; };
 
@@ -275,7 +276,10 @@ const COULEURS_APERCU = { 'var(--internet)': '#4A7AB5', 'var(--edge)': '#B5651D'
 const SIGNES = { ferme: '✕', demande: '!', 'a-confirmer': '?', 'a-definir': '?', optionnel: '○', repli: '↺', prevu: '+' };
 // Un dessin fidèle aux positions, pas au style du site : il sert à vérifier une mise en page, pas à être publié.
 // Avec « simulation » (la clé d'une simulation de SCN), le dessin la rejoue en boucle : flux allumés étape par étape, paquets, cartes en alerte, texte de l'étape.
-export function apercuSvg(contenu, simulation) {
+// « habillage » reprend le mode icônes du site : 'cartes' (défaut), 'icones' (au trait) ou '3d' (isométriques).
+export const HABILLAGES_APERCU = ['cartes', 'icones', '3d'];
+export function apercuSvg(contenu, simulation, habillage = 'cartes') {
+  const hab = HABILLAGES_APERCU.includes(habillage) ? habillage : 'cartes', symboles = new Set();
   const sc = simulation != null ? ((contenu || {}).SCN || {})[simulation] : null, pl = sc ? ANIME.plan(sc) : null;
   const quand = {}, alertes = {}, cartesVues = {}; // flux → première étape ; carte → étapes en alerte ; carte → première étape
   if (pl) pl.etapes.forEach(e => { e.flux.forEach(k => { if (!quand[k]) quand[k] = e; const [a, b] = k.split('>'); [a, b].forEach(i => { if (!cartesVues[i]) cartesVues[i] = e; }); }); e.alertes.forEach(i => { (alertes[i] = alertes[i] || []).push(e); if (!cartesVues[i]) cartesVues[i] = e; }); });
@@ -301,11 +305,23 @@ export function apercuSvg(contenu, simulation) {
   }
   for (const n of N) { const c = boite(n);
     const vue = pl && cartesVues[n.id], al = (pl && alertes[n.id]) || [];
+    if (hab !== 'cartes') { o.push(carteIcone(n, c, couleur(n.t), ((P.TIER || {})[n.t] || {}).n || n.t, hab, symboles, !!pl, vue, al)); continue; }
     o.push(`<g data-carte="${echap(n.id)}"${pl ? ' opacity="0.3"' : ''}>${vue ? ANIME.pose('opacity', '1', vue.debut) : ''}<rect x="${c.x0}" y="${c.y0}" width="${c.x1 - c.x0}" height="${c.y1 - c.y0}" rx="8" fill="#FFFFFF" stroke="#C5CEDB">${al.map(x => ANIME.pose('stroke', '#B3261E', x.debut, x.fin) + ANIME.pose('stroke-width', '3', x.debut, x.fin)).join('')}</rect>${al.length ? `<text x="${c.x1 - 6}" y="${c.y0 + 15}" font-size="14" font-weight="700" text-anchor="end" fill="#B3261E" visibility="hidden">${al.map(x => ANIME.pose('visibility', 'visible', x.debut, x.fin)).join('')}!</text>` : ''}<rect x="${c.x0}" y="${c.y0}" width="5" height="${c.y1 - c.y0}" fill="${couleur(n.t)}"/>`,
       `<text x="${n.x}" y="${n.y - 2}" font-size="13" font-weight="700" text-anchor="middle" fill="#15243B">${echap(String(n.l || n.id).slice(0, 24))}</text><text x="${n.x}" y="${n.y + 14}" font-size="10" text-anchor="middle" fill="#55627A">${echap(String(n.s || '').slice(0, 32))}</text></g>`); }
   if (pl) o.push(paquets.join(''), ANIME.bandeau(pl, { x: 0, y: h, w, noms: k => { const [a, b] = k.split('>'); return ((parId.get(a) || {}).l || a) + ' → ' + ((parId.get(b) || {}).l || b); } }));
+  if (symboles.size) o.splice(3, 0, '<defs>' + [...symboles].map(i => `<symbol id="ic3d-${i}" viewBox="0 0 64 64">${ICONES3D.SERIE[i][1]}</symbol>`).join('') + '</defs>');
   o.push('</svg>');
   return o.join('');
+}
+// Une carte en mode icônes : l'icône (au trait sur une pastille, ou isométrique) et le nom dessous, comme sur le site.
+function carteIcone(n, c, teinte, couche, hab, symboles, anime, vue, al) {
+  const ic = ICONES.pourCarte(n, couche);
+  let dessin;
+  if (hab === '3d') { const i3 = ICONES3D.pour(ic); symboles.add(i3); dessin = `<use href="#ic3d-${i3}" x="${n.x - 19}" y="${n.y - 28}" width="38" height="38"/>`; }
+  else dessin = `<circle cx="${n.x}" cy="${n.y - 8}" r="17" fill="${teinte}" opacity="0.16"/><path d="${ICONES.TRACES[ic]}" transform="translate(${n.x - 13.2} ${n.y - 21.2}) scale(1.1)" fill="none" stroke="#15243B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const alerte = al.length ? `<rect x="${c.x0}" y="${c.y0}" width="${c.x1 - c.x0}" height="${c.y1 - c.y0}" rx="8" fill="none" stroke="none">${al.map(x => ANIME.pose('stroke', '#B3261E', x.debut, x.fin) + ANIME.pose('stroke-width', '3', x.debut, x.fin)).join('')}</rect>` : '';
+  return `<g data-carte="${echap(n.id)}" data-icone="${echap(ic)}"${anime ? ' opacity="0.3"' : ''}>${vue ? ANIME.pose('opacity', '1', vue.debut) : ''}${alerte}${dessin}`
+    + `<text x="${n.x}" y="${n.y + 20}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#15243B" stroke="#F3F5F9" stroke-width="3" stroke-linejoin="round" paint-order="stroke">${echap(String(n.l || n.id).slice(0, 24))}</text></g>`;
 }
 // Ce qu'une simulation animée contient : de quoi l'annoncer sans lire le dessin.
 export function resumeSimulation(contenu, simulation) {
