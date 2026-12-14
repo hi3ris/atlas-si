@@ -634,6 +634,20 @@ test('agents : mise en page automatique, avertissements, retouches fines, diffé
   const tlp = await mcp('creer_projet', { nom: 'Projet sensible', diffusion: 'TLP:AMBER' });
   assert.equal(tlp.json.projet.diffusion, 'TLP:AMBER'); assert.equal(tlp.json.lien, 'https://atlas.test/#projet/' + tlp.json.projet.id);
   assert.equal((await mcp('lister_projets', {})).json.projets.every(x => x.lien === 'https://atlas.test/#projet/' + x.id), true);
+  // Simulations : ajoutées et corrigées sans renvoyer le diagramme ; les fiches ne bougent pas
+  const avantSim = (await robot('GET', `/api/diagrammes/${did}`)).corps.diagramme, f0 = avantSim.contenu.E[0].s + '>' + avantSim.contenu.E[0].t;
+  const ajout = await mcp('ajouter_simulation', { diagramme: did, simulation: 'clonage', nom: 'Clonage', etapes: [{ texte: '18:57 : clonage de 36 dépôts depuis 10.0.x', flux: [f0], libelles: { [f0]: 'git 10.0.x' } }] });
+  assert.equal(ajout.erreur, false); assert.equal(ajout.json.faits[0], 'simulation clonage ajoutée (1 étape)');
+  const corrige = await mcp('modifier_simulation', { diagramme: did, simulation: 'clonage', remplacer: [{ de: '18:57 : ', par: '' }, { de: '10.0.x', par: '10.0.4.12' }], etapes: [{ numero: 1, date: '2026-12-09T18:57:00Z' }, { numero: 2, texte: 'Fin du clonage', flux: [f0], echecs: { [f0]: 'refuse' } }] });
+  assert.equal(corrige.erreur, false, corrige.texte);
+  const apresSim = (await robot('GET', `/api/diagrammes/${did}`)).corps.diagramme;
+  assert.deepEqual(apresSim.contenu.SCN.clonage.steps, [{ e: [f0], d: 'clonage de 36 dépôts depuis 10.0.4.12', l: { [f0]: 'git 10.0.4.12' }, t: '2026-12-09T18:57:00Z' }, { d: 'Fin du clonage', e: [f0], x: { [f0]: 'refuse' } }]);
+  assert.deepEqual(apresSim.contenu.D, avantSim.contenu.D, 'fiches intactes'); assert.equal(apresSim.version, avantSim.version + 2);
+  assert.match((await mcp('modifier_simulation', { diagramme: did, simulation: 'clonage', remplacer: [{ de: 'absent', par: 'x' }] })).texte, /ne figure ni dans le nom/);
+  assert.match((await mcp('modifier_simulation', { diagramme: did, simulation: 'inconnue', nom: 'x' })).texte, /Simulation « inconnue » introuvable/);
+  assert.match((await mcp('modifier_simulation', { diagramme: did, simulation: 'clonage', etapes: [{ numero: 1, flux: ['FANTOME>A'] }] })).texte, /flux inconnu : FANTOME>A/);
+  assert.match((await mcp('modifier_simulation', { diagramme: did, simulation: 'clonage', retirer_etapes: [1, 2] })).texte, /au moins une étape/);
+  assert.equal((await robot('GET', `/api/diagrammes/${did}`)).corps.diagramme.version, apresSim.version, 'un refus ne crée pas de version');
   // Ménage
   assert.equal((await alice('DELETE', `/api/diagrammes/${did}`)).statut, 204); assert.equal((await alice('DELETE', `/api/projets/${tlp.json.projet.id}`)).statut, 204);
   for (const j of (await alice('GET', '/api/jetons')).corps.jetons.filter(x => ['Retoucheur', 'Lecteur'].includes(x.nom))) await alice('DELETE', `/api/jetons/${j.id}`);
@@ -1240,7 +1254,7 @@ test('connecteur MCP : autorisation OAuth (code + PKCE), outils, renouvellement,
   assert.equal((await mcp(J, 'inconnue')).corps.error.code, -32601);
   assert.equal((await brut('GET', '/mcp')).statut, 405);
   const outils = (await mcp(J, 'tools/list')).corps.result.tools;
-  assert.deepEqual(outils.map(o => o.name), ['lire_guide', 'lister_projets', 'lire_projet', 'lire_diagramme', 'lister_versions', 'lire_version', 'comparer_versions', 'apercu_diagramme', 'rechercher', 'regles_a_creer', 'comparer_regles', 'analyser_diagramme', 'deposer_journaux', 'lire_derive', 'tableau_de_bord', 'lister_commentaires', 'commenter', 'resoudre_commentaire', 'lister_actifs', 'lister_propositions', 'controler_diagramme', 'composer_diagramme', 'creer_projet', 'renommer_projet', 'creer_diagramme', 'enregistrer_diagramme', 'dupliquer_diagramme', 'renommer_diagramme', 'restaurer_version', 'ajouter_carte', 'modifier_carte', 'ajouter_flux', 'modifier_flux', 'modifier_fiche', 'ajouter_ecart', 'clore_ecart', 'lire_avis', 'traiter_avis']);
+  assert.deepEqual(outils.map(o => o.name), ['lire_guide', 'lister_projets', 'lire_projet', 'lire_diagramme', 'lister_versions', 'lire_version', 'comparer_versions', 'apercu_diagramme', 'rechercher', 'regles_a_creer', 'comparer_regles', 'analyser_diagramme', 'deposer_journaux', 'lire_derive', 'tableau_de_bord', 'lister_commentaires', 'commenter', 'resoudre_commentaire', 'lister_actifs', 'lister_propositions', 'controler_diagramme', 'composer_diagramme', 'creer_projet', 'renommer_projet', 'creer_diagramme', 'enregistrer_diagramme', 'dupliquer_diagramme', 'renommer_diagramme', 'restaurer_version', 'ajouter_carte', 'modifier_carte', 'ajouter_flux', 'modifier_flux', 'modifier_fiche', 'ajouter_ecart', 'clore_ecart', 'modifier_simulation', 'ajouter_simulation', 'lire_avis', 'traiter_avis']);
   assert.equal(outils.every(o => o.inputSchema.type === 'object' && o.description && o.annotations.destructiveHint === false), true);
   const outil = async (nom, args, jeton = J) => { const r = (await mcp(jeton, 'tools/call', { name: nom, arguments: args })).corps.result; return { erreur: r.isError, texte: r.content[0].text, json: (() => { try { return JSON.parse(r.content[0].text); } catch (x) { return null; } })() }; };
   assert.match((await outil('lire_guide', {})).texte, /^# /);
