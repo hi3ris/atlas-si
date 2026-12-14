@@ -5,7 +5,7 @@
 //  - differ(a, b)         : ce qui a changé entre deux versions.
 // Fonctions pures : elles ne touchent ni à la base ni au réseau.
 import { createRequire } from 'node:module';
-const { STATUTS } = createRequire(import.meta.url)('../lib/regles.js');
+const { STATUTS, ECHECS } = createRequire(import.meta.url)('../lib/regles.js');
 const ICONES = createRequire(import.meta.url)('../lib/icones.js');
 const ANIME = createRequire(import.meta.url)('../lib/anime.js');
 const ICONES3D = createRequire(import.meta.url)('../lib/icones-3d.js');
@@ -188,7 +188,79 @@ const OPERATIONS = {
     L[i].clos = o.rouvrir === true ? false : true; P.ecarts = L.map(ecrirePoint);
     return `point ${i + 1} ${L[i].clos ? 'clos' : 'rouvert'}`;
   },
+  // Simulations : retoucher le nom, le texte, la date ou les flux d'une étape, sans renvoyer le diagramme.
+  modifier_simulation(P, o) {
+    const k = String(o.simulation || ''), sc = simulation(P, k), faits = [];
+    if (o.nom !== undefined) { sc.name = txt(o.nom, 'nom', 80, { requis: true }); faits.push('nom'); }
+    if (o.icone !== undefined) { sc.icon = txt(o.icone, 'icone', 8); faits.push('icône'); }
+    sc.steps = Array.isArray(sc.steps) ? sc.steps : [];
+    if (o.remplacer !== undefined) {
+      if (!Array.isArray(o.remplacer) || !o.remplacer.length || o.remplacer.length > 30) throw new Error('« remplacer » : une liste de 1 à 30 { de, par }.');
+      o.remplacer.forEach((r, i) => {
+        const de = r && typeof r.de === 'string' ? r.de : '', par = r && typeof r.par === 'string' ? r.par : null;
+        if (!de || de.length > 300 || par == null || par.length > 300) throw new Error(`« remplacer » ${i + 1} : « de » (non vide) et « par » sont deux textes de 300 caractères au plus.`);
+        let vu = 0; const rem = t => { if (typeof t !== 'string' || !t.includes(de)) return t; vu += t.split(de).length - 1; return t.split(de).join(par); };
+        sc.name = rem(sc.name);
+        sc.steps.forEach(st => { st.d = rem(st.d); if (st.l && typeof st.l === 'object') for (const f of Object.keys(st.l)) st.l[f] = rem(st.l[f]); });
+        if (!vu) throw new Error(`« remplacer » ${i + 1} : « ${de.slice(0, 60)} » ne figure ni dans le nom, ni dans le texte, ni dans les libellés des étapes.`);
+        faits.push(`${vu} remplacement${vu > 1 ? 's' : ''}`);
+      });
+    }
+    if (o.etapes !== undefined) {
+      if (!Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length > 50) throw new Error('« etapes » : une liste de 1 à 50 étapes à retoucher.');
+      o.etapes.forEach((m, i) => {
+        if (!m || typeof m !== 'object' || !Number.isInteger(m.numero) || m.numero < 1 || m.numero > sc.steps.length + 1) throw new Error(`« etapes » ${i + 1} : « numero » va de 1 à ${sc.steps.length + 1} (${sc.steps.length + 1} ajoute une étape à la fin).`);
+        const nouvelle = m.numero === sc.steps.length + 1;
+        if (nouvelle && (m.texte == null || m.flux == null)) throw new Error(`« etapes » ${i + 1} : une étape ajoutée demande « texte » et « flux ».`);
+        const st = nouvelle ? {} : sc.steps[m.numero - 1];
+        try { etape(P, st, m); } catch (x) { throw new Error(`étape ${m.numero} : ${x.message}`); }
+        if (nouvelle) sc.steps.push(st);
+        faits.push(nouvelle ? `étape ${m.numero} ajoutée` : `étape ${m.numero}`);
+      });
+    }
+    if (o.retirer_etapes !== undefined) {
+      const L = o.retirer_etapes;
+      if (!Array.isArray(L) || !L.length || !L.every(x => Number.isInteger(x) && x >= 1 && x <= sc.steps.length) || new Set(L).size !== L.length) throw new Error(`« retirer_etapes » : des numéros distincts, de 1 à ${sc.steps.length}.`);
+      if (L.length >= sc.steps.length) throw new Error('Une simulation garde au moins une étape.');
+      sc.steps = sc.steps.filter((_, i) => !L.includes(i + 1)); faits.push(`${L.length} étape${L.length > 1 ? 's' : ''} retirée${L.length > 1 ? 's' : ''}`);
+    }
+    if (!faits.length) throw new Error('Rien à changer : donnez « nom », « icone », « remplacer », « etapes » ou « retirer_etapes ».');
+    return `simulation ${k} modifiée (${faits.join(', ')})`;
+  },
+  ajouter_simulation(P, o) {
+    const k = String(o.simulation || '');
+    if (!ID.test(k)) throw new Error('« simulation » (la clé) : lettres, chiffres et « _ », 40 caractères au plus.');
+    P.SCN = P.SCN && typeof P.SCN === 'object' && !Array.isArray(P.SCN) ? P.SCN : {};
+    if (Object.hasOwn(P.SCN, k)) throw new Error(`La simulation ${k} existe déjà : utilisez modifier_simulation.`);
+    if (!Array.isArray(o.etapes) || !o.etapes.length || o.etapes.length > 50) throw new Error('« etapes » : une liste de 1 à 50 étapes.');
+    const sc = { name: txt(o.nom, 'nom', 80, { requis: true }), icon: txt(o.icone, 'icone', 8) || '▶', steps: [] };
+    o.etapes.forEach((m, i) => { if (!m || m.texte == null || m.flux == null) throw new Error(`étape ${i + 1} : « texte » et « flux » sont demandés.`); const st = {}; try { etape(P, st, m); } catch (x) { throw new Error(`étape ${i + 1} : ${x.message}`); } sc.steps.push(st); });
+    P.SCN[k] = sc;
+    return `simulation ${k} ajoutée (${sc.steps.length} étape${sc.steps.length > 1 ? 's' : ''})`;
+  },
 };
+const simulation = (P, k) => {
+  const L = P.SCN && typeof P.SCN === 'object' && !Array.isArray(P.SCN) ? P.SCN : {};
+  if (!k || !Object.hasOwn(L, k) || !L[k] || typeof L[k] !== 'object') throw new Error(`Simulation « ${k} » introuvable. Simulations : ${Object.keys(L).join(', ') || 'aucune'}.`);
+  return L[k];
+};
+// Une étape : seuls les champs donnés changent. null ou vide retire un champ facultatif.
+function etape(P, st, m) {
+  const flux = new Set(P.E.map(e => e.s + '>' + e.t)), cartes = new Set(P.N.map(n => n.id)), vide = v => v === null || v === '';
+  const parFlux = (v, champ, ok) => { if (v == null || typeof v !== 'object' || Array.isArray(v)) throw new Error(`« ${champ} » : un objet { "SRC>CIBLE": … }.`); for (const [f, x] of Object.entries(v)) { if (!(st.e || []).includes(f)) throw new Error(`« ${champ} » : le flux ${f} n'est pas dans l'étape.`); ok(x, f); } return v; };
+  if (m.texte !== undefined) st.d = txt(m.texte, 'texte', 1000, { requis: true });
+  if (m.flux !== undefined) {
+    if (!Array.isArray(m.flux) || !m.flux.every(f => typeof f === 'string')) throw new Error('« flux » : une liste de flux « SRC>CIBLE ».');
+    const inconnus = m.flux.filter(f => !flux.has(f)); if (inconnus.length) throw new Error(`flux inconnu : ${inconnus.join(', ')}.`);
+    st.e = [...new Set(m.flux)];
+    for (const c of ['l', 'x']) if (st[c]) { for (const f of Object.keys(st[c])) if (!st.e.includes(f)) delete st[c][f]; if (!Object.keys(st[c]).length) delete st[c]; }
+  }
+  if (m.date !== undefined) { if (vide(m.date)) delete st.t; else if (typeof m.date !== 'string' || isNaN(Date.parse(m.date))) throw new Error('« date » : une date ISO (2026-12-09T18:57:00Z), ou vide pour la retirer.'); else st.t = m.date; }
+  if (m.alertes !== undefined) { if (vide(m.alertes) || (Array.isArray(m.alertes) && !m.alertes.length)) delete st.n; else { if (!Array.isArray(m.alertes)) throw new Error('« alertes » : une liste d\'identifiants de cartes.'); const hors = m.alertes.filter(i => !cartes.has(i)); if (hors.length) throw new Error(`carte inconnue : ${hors.join(', ')}.`); st.n = [...new Set(m.alertes)]; } }
+  if (m.libelles !== undefined) { if (vide(m.libelles)) delete st.l; else st.l = parFlux(m.libelles, 'libelles', (x, f) => { if (typeof x !== 'string' || x.length > 120) throw new Error(`« libelles » : texte de 120 caractères au plus pour ${f}.`); }); }
+  if (m.echecs !== undefined) { if (vide(m.echecs)) delete st.x; else st.x = parFlux(m.echecs, 'echecs', (x, f) => { if (!ECHECS.includes(x)) throw new Error(`« echecs » : ${ECHECS.join(' ou ')} pour ${f}.`); }); }
+  if (m.mitre !== undefined) { if (vide(m.mitre) || (Array.isArray(m.mitre) && !m.mitre.length)) delete st.m; else { if (!Array.isArray(m.mitre) || !m.mitre.every(x => typeof x === 'string' && /^T\d{4}(\.\d{3})?$/.test(x))) throw new Error('« mitre » : des techniques ATT&CK (T1190, T1566.001).'); st.m = [...new Set(m.mitre)]; } }
+}
 export const NOMS_OPERATIONS = Object.keys(OPERATIONS);
 // Applique les opérations dans l'ordre, sur une copie. Renvoie le contenu et le résumé de ce qui a été fait.
 export function retoucher(contenu, operations) {

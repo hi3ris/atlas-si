@@ -945,7 +945,7 @@ const centre = sel => page.evaluate(q => { const r = document.querySelector(q).g
   const mcp = async (methode, params) => (await fetch(url + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', authorization: 'Bearer ' + jetonsOAuth.access_token }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: methode, params }) }));
   const outilsMcp = (await (await mcp('tools/list')).json()).result.tools.map(o => o.name);
   const projetsMcp = JSON.parse((await (await mcp('tools/call', { name: 'lister_projets', arguments: {} })).json()).result.content[0].text);
-  verifier(outilsMcp.length === 38 && projetsMcp.projets.length > 0, 'connecteur : le jeton obtenu ouvre /mcp (trente-huit outils, projets lus)');
+  verifier(outilsMcp.length === 40 && projetsMcp.projets.length > 0, 'connecteur : le jeton obtenu ouvre /mcp (quarante outils, projets lus)');
   // Refus : retour à l'application avec une erreur, sans code
   await page.goto(url + '/oauth/autoriser?' + demandeOAuth);
   await page.waitForSelector('#btnRefuser'); await page.click('#btnRefuser');

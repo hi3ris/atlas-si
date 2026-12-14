@@ -38,7 +38,7 @@ Dans la suite, `SITE` désigne l'adresse de l'instance (par exemple `https://atl
 | `analyser_diagramme` | `GET /api/diagrammes/ID/analyse?type=…&carte=…` |
 | `dupliquer_diagramme` | `POST /api/diagrammes/ID/copie` |
 | `lire_avis`, `traiter_avis` | `GET /api/avis`, `PATCH /api/avis/ID` (administrateur seulement) |
-| `ajouter_carte`, `modifier_carte`, `ajouter_flux`, `modifier_flux`, `modifier_fiche`, `ajouter_ecart`, `clore_ecart` | `POST /api/diagrammes/ID/retouches`, une opération par appel |
+| `ajouter_carte`, `modifier_carte`, `ajouter_flux`, `modifier_flux`, `modifier_fiche`, `ajouter_ecart`, `clore_ecart`, `ajouter_simulation`, `modifier_simulation` | `POST /api/diagrammes/ID/retouches`, une opération par appel |
 
 Chaque outil qui crée ou modifie rend un `lien` : l'adresse du diagramme ou du projet sur le site. Donnez-le à la personne.
 
@@ -188,8 +188,12 @@ Ne renvoyez pas tout le contenu pour changer une fiche. Les retouches sont appli
 | `modifier_fiche` | `id`, puis `role?`, `ports?`, `flux?`, `note?`. Seuls les champs donnés changent |
 | `ajouter_ecart` | `texte` |
 | `clore_ecart` | `numero` (à partir de 1) ou `texte` (un morceau suffit), `rouvrir?` |
+| `ajouter_simulation` | `simulation` (la clé), `nom`, `etapes` (chacune `texte`, `flux`, puis `date?`, `alertes?`, `libelles?`, `echecs?`, `mitre?`), `icone?` |
+| `modifier_simulation` | `simulation`, puis `nom?`, `icone?`, `remplacer?` (`[{ de, par }]`, dans le nom, le texte et les libellés des étapes), `etapes?` (chacune `numero`, puis les champs à changer ; le numéro qui suit la dernière étape en ajoute une), `retirer_etapes?` (numéros) |
 
 Par l'API : `POST /api/diagrammes/ID/retouches` avec `{ "operations": [{ "op": "modifier_fiche", "id": "API", "note": "…" }, …] }`, jusqu'à 50 opérations pour une seule version. `version` est facultative : donnée, la retouche est refusée (`409`) si le diagramme a changé depuis. Aucune opération ne supprime une carte ou un flux : pour cela, passez par « Modifier un diagramme ».
+
+**Corriger une simulation** : `modifier_simulation` plutôt que tout le contenu. Une heure écrite en tête du texte ou une adresse abrégée se corrige partout d'un coup avec `remplacer` : `[{ "de": "18:57 : ", "par": "" }, { "de": "10.0.x", "par": "10.0.4.12" }]`. Un remplacement introuvable est refusé, rien n'est changé. Pour une étape précise : `etapes: [{ "numero": 2, "texte": "…", "date": "2026-12-09T18:57:00Z" }]`. Les fiches ne sont pas touchées.
 
 **Modifier un diagramme**
 
